@@ -1,96 +1,24 @@
 <script setup lang="ts">
 import { Check, Clock, Copy, Share2, X } from '@lucide/vue'
-import { toast } from 'vue-sonner'
 import QrCanvas from '~/components/molecules/QrCanvas.vue'
-import { getCharge } from '~/lib/db/repo'
-import { isAndroid, SoundQrNative } from '~/lib/native'
-import { parseQris } from '~/lib/qris/parse'
-import { shareImageDataUrl } from '~/lib/share'
-import type { QrisCharge } from '~/lib/types'
 
 definePageMeta({ layout: 'plain' })
 
-const route = useRoute()
-const charge = ref<QrisCharge | null>(null)
-const loading = ref(true)
-const now = ref(Date.now())
-const qrCanvas = ref<InstanceType<typeof QrCanvas> | null>(null)
+const {
+  charge,
+  loading,
+  qrCanvas,
+  parsed,
+  remainingLabel,
+  expired,
+  init,
+  dispose,
+  shareQr,
+  copyPayload,
+} = useQrScreen()
 
-let tick: ReturnType<typeof setInterval> | null = null
-
-const parsed = computed(() => (charge.value ? parseQris(charge.value.payloadDynamic) : null))
-
-const remaining = computed(() => {
-  if (!charge.value?.expiresAt) return null
-  return Math.max(0, Math.floor((charge.value.expiresAt - now.value) / 1000))
-})
-
-const remainingLabel = computed(() => {
-  if (remaining.value == null) return 'Tanpa batas waktu'
-  if (remaining.value === 0) return 'Kedaluwarsa'
-  const minutes = Math.floor(remaining.value / 60)
-  const seconds = remaining.value % 60
-  return `${minutes}:${String(seconds).padStart(2, '0')} tersisa`
-})
-
-const expired = computed(() => remaining.value === 0)
-
-onMounted(async () => {
-  const id = String(route.params.id ?? '')
-  charge.value = await getCharge(id)
-  loading.value = false
-  tick = setInterval(() => (now.value = Date.now()), 1000)
-
-  if (isAndroid()) {
-    try {
-      const { KeepAwake } = await import('@capacitor-community/keep-awake')
-      await KeepAwake.keepAwake()
-    } catch {
-      // Keep-awake is optional.
-    }
-    try {
-      await SoundQrNative.setBrightness({ value: 1 })
-    } catch {
-      // Brightness override is optional.
-    }
-  }
-})
-
-onBeforeUnmount(() => {
-  if (tick) clearInterval(tick)
-  void (async () => {
-    if (!isAndroid()) return
-    try {
-      const { KeepAwake } = await import('@capacitor-community/keep-awake')
-      await KeepAwake.allowSleep()
-    } catch {
-      // Ignore.
-    }
-    try {
-      await SoundQrNative.setBrightness({ value: -1 })
-    } catch {
-      // Ignore.
-    }
-  })()
-})
-
-async function shareQr() {
-  const dataUrl = qrCanvas.value?.toDataUrl()
-  if (!dataUrl) return
-  const result = await shareImageDataUrl(dataUrl, `qris-${charge.value?.amount ?? 0}.png`)
-  if (result === 'download') toast.success('Gambar QR diunduh')
-  if (result === 'failed') toast.error('Gagal membagikan QR.')
-}
-
-async function copyPayload() {
-  if (!charge.value) return
-  try {
-    await navigator.clipboard.writeText(charge.value.payloadDynamic)
-    toast.success('Kode QRIS disalin')
-  } catch {
-    toast.error('Gagal menyalin.')
-  }
-}
+onMounted(init)
+onBeforeUnmount(dispose)
 </script>
 
 <template>
@@ -125,7 +53,7 @@ async function copyPayload() {
 
     <div v-else class="flex flex-1 flex-col items-center px-6 pt-4 pb-6">
       <div class="text-center">
-        <p class="micro-label">Nominal pembayaran</p>
+        <TileLabel>Nominal pembayaran</TileLabel>
         <Money :amount="charge.amount" size="display" class="mt-1" />
         <p class="mt-1.5 text-[13px] font-medium">
           {{ parsed?.merchantName || 'Merchant QRIS' }}
@@ -136,11 +64,7 @@ async function copyPayload() {
       </div>
 
       <div class="mt-5 w-full max-w-[320px] rounded-card border border-hairline bg-surface-strong p-4">
-        <QrCanvas
-          ref="qrCanvas"
-          :payload="charge.payloadDynamic"
-          caption=""
-        />
+        <QrCanvas ref="qrCanvas" :payload="charge.payloadDynamic" caption="" />
       </div>
 
       <div
