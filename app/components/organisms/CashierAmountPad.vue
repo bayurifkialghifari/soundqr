@@ -20,9 +20,9 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <section class="rounded-xl border border-hairline bg-surface">
-    <div class="flex items-center justify-between px-4 pt-3.5">
-      <p class="micro-label">Nominal</p>
+  <BentoTile span="wide" padding="sm">
+    <div class="flex items-center justify-between">
+      <TileLabel>Nominal</TileLabel>
       <button
         type="button"
         class="flex items-center gap-1 text-[11.5px] font-medium text-muted-foreground hover:text-foreground"
@@ -33,7 +33,7 @@ const emit = defineEmits<{
       </button>
     </div>
 
-    <div class="flex min-h-[58px] items-baseline px-4 pb-1">
+    <div class="mt-1 flex min-h-[56px] items-baseline">
       <Money
         :amount="amount"
         size="display"
@@ -43,12 +43,12 @@ const emit = defineEmits<{
       <span class="mb-1 ml-1 inline-block h-6 w-[2px] animate-pulse bg-paid" aria-hidden="true" />
     </div>
 
-    <div class="no-scrollbar flex gap-1.5 overflow-x-auto px-4 pb-3.5">
+    <div class="no-scrollbar -mx-0.5 mt-1 flex gap-1.5 overflow-x-auto px-0.5 pb-0.5">
       <button
         v-for="preset in quickAmounts"
         :key="preset"
         type="button"
-        class="shrink-0 rounded-full border border-hairline px-2.5 py-1 text-[11.5px] font-medium text-muted-foreground transition-colors hover:border-ink hover:text-foreground"
+        class="shrink-0 rounded-full border border-hairline bg-paper px-2.5 py-1 text-[11.5px] font-medium text-muted-foreground transition-colors hover:border-ink hover:text-foreground"
         @click="emit('preset', preset)"
       >
         {{ formatNumber(preset) }}
@@ -56,23 +56,33 @@ const emit = defineEmits<{
       <button
         v-if="amount > 0"
         type="button"
-        class="shrink-0 rounded-full border border-hairline px-2.5 py-1 text-[11.5px] font-medium text-muted-foreground hover:text-foreground"
+        class="shrink-0 rounded-full border border-hairline bg-paper px-2.5 py-1 text-[11.5px] font-medium text-muted-foreground hover:text-foreground"
         @click="emit('clear')"
       >
         Hapus
       </button>
     </div>
-  </section>
+  </BentoTile>
 
-  <AmountKeypad :disabled="disabled" @digit="emit('digit', $event)" @backspace="emit('backspace')" />
+  <BentoTile span="wide" padding="sm">
+    <AmountKeypad :disabled="disabled" @digit="emit('digit', $event)" @backspace="emit('backspace')" />
+  </BentoTile>
 
-  <Button
-    size="lg"
-    class="w-full"
+  <BentoTile
+    span="wide"
+    tone="dark"
+    as="button"
+    padding="sm"
+    class="flex min-h-[60px] items-center justify-between gap-3 disabled:opacity-40"
     :disabled="disabled || amount < 1"
     @click="emit('create')"
   >
-    <QrCode class="size-4" />
-    {{ amount > 0 ? `Buat QRIS · Rp${formatNumber(amount)}` : 'Buat QRIS' }}
-  </Button>
+    <span class="flex items-center gap-2.5 text-[14px] font-semibold">
+      <span class="grid size-8 place-items-center rounded-lg bg-paper/10">
+        <QrCode class="size-4" />
+      </span>
+      Buat QRIS
+    </span>
+    <Money v-if="amount > 0" :amount="amount" size="md" class="text-paper" />
+  </BentoTile>
 </template>

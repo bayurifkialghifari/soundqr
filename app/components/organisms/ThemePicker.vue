@@ -2,29 +2,41 @@
 import type { Component } from 'vue'
 import type { AppSettings } from '~/lib/types'
 
-defineProps<{
+const props = defineProps<{
   theme: AppSettings['theme']
   themes: ReadonlyArray<{ id: AppSettings['theme']; label: string; icon: Component }>
 }>()
 
 const emit = defineEmits<{ select: [theme: AppSettings['theme']] }>()
+
+const activeLabel = computed(
+  () => props.themes.find((item) => item.id === props.theme)?.label ?? 'Sistem'
+)
 </script>
 
 <template>
-  <section>
-    <p class="micro-label mb-1.5 px-1">Tampilan</p>
-    <div class="grid grid-cols-3 gap-1 rounded-xl border border-hairline bg-raised/50 p-1">
+  <BentoTile padding="sm" class="flex min-h-[96px] flex-col justify-between">
+    <div class="flex items-center justify-between">
+      <TileLabel>Tema</TileLabel>
+      <span class="text-[10.5px] text-muted-foreground">{{ activeLabel }}</span>
+    </div>
+    <div class="grid grid-cols-3 gap-1 rounded-lg border border-hairline bg-paper p-1">
       <button
         v-for="item in themes"
         :key="item.id"
         type="button"
-        class="flex items-center justify-center gap-1.5 rounded-lg py-2 text-[12px] font-medium transition-colors"
-        :class="theme === item.id ? 'bg-surface text-foreground shadow-sm' : 'text-muted-foreground'"
+        class="grid h-8 place-items-center rounded-md transition-colors"
+        :class="
+          theme === item.id
+            ? 'bg-surface text-foreground shadow-sm'
+            : 'text-muted-foreground hover:text-foreground'
+        "
+        :aria-label="item.label"
+        :title="item.label"
         @click="emit('select', item.id)"
       >
-        <component :is="item.icon" class="size-3.5" />
-        {{ item.label }}
+        <component :is="item.icon" class="size-4" />
       </button>
     </div>
-  </section>
+  </BentoTile>
 </template>

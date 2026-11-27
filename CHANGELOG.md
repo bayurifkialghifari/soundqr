@@ -24,6 +24,11 @@ Semua perubahan penting dicatat di sini. Format mengikuti
 - Smoke test browser via Playwright.
 
 ### Changed
+- Desain diubah ke **bento kasir** mengikuti `DESIGN.md`: token `--brand`,
+  `--surface-strong`, `--ink-soft`, radius kartu 20px, dan primitif `BentoGrid`,
+  `BentoTile`, `TileLabel`, `TileValue`, `StatusDot`, `QrisBadge`.
+- Onboarding, kasir, QRIS saya, riwayat, dan setelan memakai komposisi bento
+  dengan satu hero per layar dan maksimal satu kartu terbalik.
 - Halaman dipecah mengikuti atomic design: page < 150 baris, logic pindah ke
   composable per layar, markup domain pindah ke organism.
 - `kasir`, `riwayat`, `onboarding`, `dev`, dan seluruh halaman `setelan/*`

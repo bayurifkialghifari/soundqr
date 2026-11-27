@@ -18,7 +18,7 @@ const props = withDefaults(
   <section
     :class="
       cn(
-        'overflow-hidden rounded-xl border border-hairline bg-surface',
+        'overflow-hidden rounded-card border border-hairline bg-surface',
         props.class
       )
     "

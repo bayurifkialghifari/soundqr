@@ -4,20 +4,24 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: #f4f1ea;
+  --background: #f2eee5;
   --foreground: #17181a;
-  --surface: #fbfaf6;
-  --raised: #efebe1;
-  --muted: #5e5b54;
-  --hairline: #d9d4c8;
+  --surface: #fbf8f1;
+  --surface-strong: #ffffff;
+  --raised: #e9e3d6;
+  --muted: #5d5a52;
+  --ink-soft: #5d5a52;
+  --hairline: #dcd5c7;
   --ink: #17181a;
-  --paper: #f4f1ea;
+  --paper: #f2eee5;
+  --brand: #c8342b;
+  --brand-soft: #f6e3df;
   --paid: #1e6b4e;
-  --paid-soft: #dfeee5;
-  --review: #8a5a00;
-  --review-soft: #f3e7cd;
-  --danger: #b3261e;
-  --danger-soft: #f7e2df;
+  --paid-soft: #ddebe2;
+  --review: #8a5a12;
+  --review-soft: #f4e8cf;
+  --danger: #a3271f;
+  --danger-soft: #f6ddd9;
 
   --card: var(--surface);
   --card-foreground: var(--foreground);
@@ -38,14 +42,18 @@
 }
 
 .dark {
-  --background: #121316;
-  --foreground: #edeae2;
-  --surface: #191b1f;
-  --raised: #21242a;
-  --muted: #a7a399;
-  --hairline: #2b2e34;
-  --ink: #edeae2;
-  --paper: #121316;
+  --background: #111214;
+  --foreground: #f3efe6;
+  --surface: #191b1e;
+  --surface-strong: #202328;
+  --raised: #24272c;
+  --muted: #a8a49a;
+  --ink-soft: #a8a49a;
+  --hairline: #2c3036;
+  --ink: #f3efe6;
+  --paper: #111214;
+  --brand: #f06a5e;
+  --brand-soft: #3a1e1c;
   --paid: #6fd3a3;
   --paid-soft: #163127;
   --review: #e0b15c;
@@ -90,10 +98,14 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-surface: var(--surface);
+  --color-surface-strong: var(--surface-strong);
   --color-raised: var(--raised);
   --color-hairline: var(--hairline);
   --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
   --color-paper: var(--paper);
+  --color-brand: var(--brand);
+  --color-brand-soft: var(--brand-soft);
   --color-paid: var(--paid);
   --color-paid-soft: var(--paid-soft);
   --color-review: var(--review);
@@ -108,6 +120,8 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --radius-card: 1.25rem;
+  --radius-hero: 1.625rem;
 }
 
 @layer base {

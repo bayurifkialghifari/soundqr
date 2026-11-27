@@ -19,7 +19,7 @@ const sizes: Record<string, string> = {
   md: 'text-[17px]',
   lg: 'text-[26px]',
   xl: 'text-[34px]',
-  display: 'text-[44px] leading-none',
+  display: 'text-[46px] leading-none',
 }
 
 const tones: Record<string, string> = {

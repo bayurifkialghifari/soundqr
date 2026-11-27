@@ -38,7 +38,7 @@ function active(to: string): boolean {
         {{ item.label }}
         <span
           v-if="active(item.to)"
-          class="absolute -top-px h-[2px] w-8 rounded-full bg-paid"
+          class="absolute -top-px h-[2px] w-8 rounded-full bg-foreground"
           aria-hidden="true"
         />
       </NuxtLink>

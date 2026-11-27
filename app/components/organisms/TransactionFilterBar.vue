@@ -12,13 +12,13 @@ const filter = defineModel<TransactionFilter>('filter', { required: true })
 
 <template>
   <div>
-    <div class="flex gap-1 rounded-lg border border-hairline bg-raised/50 p-1">
+    <div class="flex gap-1 rounded-xl border border-hairline bg-raised/60 p-1">
       <button
         v-for="item in filters"
         :key="item.id"
         type="button"
-        class="flex-1 rounded-md py-1.5 text-[12px] font-medium transition-colors"
-        :class="filter === item.id ? 'bg-surface text-foreground shadow-sm' : 'text-muted-foreground'"
+        class="flex-1 rounded-lg py-1.5 text-[12px] font-medium transition-colors"
+        :class="filter === item.id ? 'bg-surface text-foreground' : 'text-muted-foreground'"
         @click="filter = item.id"
       >
         {{ item.label }}

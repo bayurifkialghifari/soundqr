@@ -1,5 +1,5 @@
 import { toast } from 'vue-sonner'
-import { formatDayLabel } from '~/lib/format'
+import { formatDayLabel, sameDay } from '~/lib/format'
 import { buildSpeechText } from '~/lib/tts/terbilang'
 import { statusMeta } from '~/lib/status'
 import type { Transaction, TransactionStatus } from '~/lib/types'
@@ -38,6 +38,14 @@ export function useTransactionReview() {
     }
     return [...map.entries()].map(([label, items]) => ({ label, items }))
   })
+
+  const todayItems = computed(() =>
+    transactions.value.filter((item) => sameDay(new Date(item.capturedAt), new Date()))
+  )
+  const todayTotal = computed(() =>
+    todayItems.value.reduce((sum, item) => sum + item.amount, 0)
+  )
+  const todayCount = computed(() => todayItems.value.length)
 
   const meta = computed(() => (selected.value ? statusMeta(selected.value.status) : null))
 
@@ -121,6 +129,8 @@ export function useTransactionReview() {
     confirmDelete,
     busy,
     groups,
+    todayTotal,
+    todayCount,
     meta,
     init,
     openDetail,

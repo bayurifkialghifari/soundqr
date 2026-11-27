@@ -135,7 +135,7 @@ async function copyPayload() {
         </p>
       </div>
 
-      <div class="mt-5 w-full max-w-[320px] rounded-2xl border border-hairline bg-white p-4 shadow-sm">
+      <div class="mt-5 w-full max-w-[320px] rounded-card border border-hairline bg-surface-strong p-4">
         <QrCanvas
           ref="qrCanvas"
           :payload="charge.payloadDynamic"

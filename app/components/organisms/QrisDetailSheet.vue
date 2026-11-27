@@ -34,7 +34,7 @@ async function shareQr() {
     :description="selected ? selected.merchantName + ' · ' + selected.merchantCity : undefined"
   >
     <div v-if="selected" class="space-y-4">
-      <div class="mx-auto w-[218px] rounded-xl border border-hairline bg-white p-3">
+      <div class="mx-auto w-[218px] rounded-card border border-hairline bg-surface-strong p-3">
         <QrCanvas ref="qrRef" :payload="selected.payloadStatic" caption="" />
       </div>
 

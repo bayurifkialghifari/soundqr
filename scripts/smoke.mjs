@@ -29,7 +29,7 @@ if (page.url().includes('onboarding')) {
   await page.waitForTimeout(400)
   await page.getByRole('button', { name: 'Lanjut' }).click()
   await page.waitForTimeout(400)
-  await page.getByRole('button', { name: 'Atau coba QRIS demo' }).click()
+  await page.getByRole('button', { name: /Pakai demo/ }).click()
   await page.waitForTimeout(1_200)
   await shot('onboarding-3')
   await page.getByRole('button', { name: /Mulai tanpa QRIS|Simpan & mulai|Lanjut ke kasir/ }).click()

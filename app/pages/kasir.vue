@@ -53,39 +53,41 @@ onBeforeUnmount(dispose)
       </template>
     </AppHeader>
 
-    <div class="space-y-4 px-5">
-      <CashierSummary
-        :total="today.total"
-        :count="today.count"
-        :listener-enabled="status.listenerEnabled"
-        :engine="settings.tts.engine"
-      />
+    <div class="px-5">
+      <BentoGrid>
+        <CashierSummary :total="today.total" :count="today.count" />
 
-      <CashierNotice
-        :platform="status.platform"
-        :listener-enabled="status.listenerEnabled"
-        @open="openNotificationAccess"
-        @refresh="refreshStatus"
-      />
+        <CashierNotice
+          :platform="status.platform"
+          :listener-enabled="status.listenerEnabled"
+          :engine="settings.tts.engine"
+          @open="openNotificationAccess"
+          @refresh="refreshStatus"
+        />
 
-      <CashierAmountPad
-        :amount="amount"
-        :fee-label="feeLabel"
-        :disabled="creating"
-        :quick-amounts="quickAmounts"
-        @digit="pushDigit"
-        @backspace="backspace"
-        @preset="setAmount"
-        @clear="clearAmount"
-        @fee="feeOpen = true"
-        @create="createCharge"
-      />
+        <CashierAmountPad
+          :amount="amount"
+          :fee-label="feeLabel"
+          :disabled="creating"
+          :quick-amounts="quickAmounts"
+          @digit="pushDigit"
+          @backspace="backspace"
+          @preset="setAmount"
+          @clear="clearAmount"
+          @fee="feeOpen = true"
+          @create="createCharge"
+        />
 
-      <CashierPendingCharges :primary="primary" :charges="pendingCharges" @open="openCharge" />
+        <CashierPendingCharges
+          :primary="primary"
+          :charges="pendingCharges"
+          @open="openCharge"
+        />
 
-      <CashierRecent :transactions="recent" />
+        <CashierRecent :transactions="recent" />
+      </BentoGrid>
 
-      <div class="flex items-start gap-2 px-1 pb-2 text-[11px] leading-4 text-muted-foreground">
+      <div class="mt-4 flex items-start gap-2 px-1 pb-2 text-[11px] leading-4 text-muted-foreground">
         <CircleQuestionMark class="mt-px size-3.5 shrink-0" />
         <p>
           QRIS dinamis dibuat lokal dan bukan bukti pembayaran. Pengumuman suara berasal dari

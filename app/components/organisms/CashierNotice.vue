@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { BellRing, MonitorSmartphone, RefreshCw } from '@lucide/vue'
+import { BellRing, MonitorSmartphone, RefreshCw, Volume2 } from '@lucide/vue'
 
 const props = defineProps<{
   platform: 'web' | 'android'
   listenerEnabled: boolean
+  engine: string
 }>()
 
 const emit = defineEmits<{ open: []; refresh: [] }>()
@@ -12,15 +13,12 @@ const needsAccess = computed(() => props.platform === 'android' && !props.listen
 </script>
 
 <template>
-  <div
-    v-if="needsAccess"
-    class="flex items-start gap-3 rounded-xl border border-review/30 bg-review-soft px-3.5 py-3"
-  >
+  <BentoTile v-if="needsAccess" span="wide" tone="review" padding="sm" class="flex items-start gap-3">
     <BellRing class="mt-0.5 size-4 shrink-0 text-review" />
     <div class="min-w-0 flex-1">
       <p class="text-[12.5px] font-medium text-review">Akses notifikasi belum aktif</p>
-      <p class="mt-0.5 text-[11.5px] leading-4 text-review/80">
-        Tanpa akses ini, SoundQR tidak bisa membaca pembayaran masuk.
+      <p class="mt-0.5 text-[11px] leading-4 text-review/80">
+        Tanpa akses ini, pembayaran masuk tidak terbaca.
       </p>
       <button
         type="button"
@@ -38,16 +36,40 @@ const needsAccess = computed(() => props.platform === 'android' && !props.listen
     >
       <RefreshCw class="size-4" />
     </button>
-  </div>
+  </BentoTile>
 
-  <div
-    v-else-if="platform === 'web'"
-    class="flex items-center gap-2.5 rounded-xl border border-hairline bg-raised/50 px-3.5 py-2.5"
-  >
-    <MonitorSmartphone class="size-4 shrink-0 text-muted-foreground" />
-    <p class="flex-1 text-[11.5px] leading-4 text-muted-foreground">
-      Mode pratinjau web. Uji notifikasi lewat simulator.
-    </p>
-    <NuxtLink to="/dev" class="text-[11.5px] font-semibold text-paid">Buka</NuxtLink>
-  </div>
+  <template v-else>
+    <BentoTile padding="sm" class="flex min-h-[96px] flex-col justify-between">
+      <div class="flex items-center justify-between">
+        <BellRing class="size-4" :class="platform === 'android' ? 'text-paid' : 'text-muted-foreground'" />
+        <StatusDot :tone="platform === 'android' ? 'paid' : 'neutral'">
+          {{ platform === 'android' ? 'Aktif' : 'Web' }}
+        </StatusDot>
+      </div>
+      <div>
+        <p class="text-[13px] font-semibold">
+          {{ platform === 'android' ? 'Notifikasi aktif' : 'Pratinjau web' }}
+        </p>
+        <NuxtLink
+          v-if="platform === 'web'"
+          to="/dev"
+          class="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-paid"
+        >
+          <MonitorSmartphone class="size-3" />
+          Buka simulator
+        </NuxtLink>
+        <p v-else class="mt-0.5 text-[11px] leading-4 text-muted-foreground">Berjalan di latar</p>
+      </div>
+    </BentoTile>
+
+    <BentoTile padding="sm" class="flex min-h-[96px] flex-col justify-between">
+      <Volume2 class="size-4 text-muted-foreground" />
+      <div>
+        <p class="text-[13px] font-semibold">Suara</p>
+        <p class="mt-0.5 text-[11px] leading-4 text-muted-foreground">
+          {{ engine === 'piper' ? 'Piper · lokal' : 'Suara sistem' }}
+        </p>
+      </div>
+    </BentoTile>
+  </template>
 </template>

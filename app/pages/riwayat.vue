@@ -11,6 +11,8 @@ const {
   confirmDelete,
   busy,
   groups,
+  todayTotal,
+  todayCount,
   meta,
   init,
   openDetail,
@@ -39,7 +41,13 @@ onMounted(init)
       </template>
     </AppHeader>
 
-    <div class="px-5 pt-3">
+    <div class="space-y-4 px-5 pt-3">
+      <HistorySummary
+        :today-total="todayTotal"
+        :today-count="todayCount"
+        :review-count="reviewCount"
+      />
+
       <TransactionFilterBar v-model:filter="filter" :filters="filters" :review-count="reviewCount" />
     </div>
 

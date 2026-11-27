@@ -49,7 +49,7 @@ onMounted(init)
       </template>
     </AppHeader>
 
-    <div class="space-y-4 px-5 pt-3 pb-4">
+    <div class="space-y-5 px-5 pt-3 pb-4">
       <QrisProfileList
         :profiles="profiles"
         @add="openAdd"

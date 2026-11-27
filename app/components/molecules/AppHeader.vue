@@ -41,7 +41,7 @@ function goBack() {
       </button>
       <div class="min-w-0 flex-1">
         <p v-if="props.eyebrow" class="micro-label mb-1">{{ props.eyebrow }}</p>
-        <h1 class="text-[22px] leading-tight font-semibold tracking-tight text-balance">
+        <h1 class="text-[24px] leading-tight font-semibold tracking-tight text-balance">
           {{ props.title }}
         </h1>
         <p v-if="props.subtitle" class="mt-1 text-[13px] leading-5 text-muted-foreground">

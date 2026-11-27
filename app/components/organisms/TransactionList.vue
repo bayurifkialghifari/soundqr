@@ -12,21 +12,23 @@ const emit = defineEmits<{ open: [item: Transaction] }>()
 </script>
 
 <template>
-  <div class="mt-4 pb-6">
-    <div v-if="groups.length" class="space-y-5">
+  <div class="mt-5 pb-6">
+    <div v-if="groups.length" class="space-y-5 px-5">
       <section v-for="group in groups" :key="group.label">
-        <div class="flex items-center justify-between px-5">
+        <div class="flex items-center justify-between px-1">
           <h2 class="micro-label">{{ group.label }}</h2>
           <span class="text-[10.5px] text-muted-foreground">{{ group.items.length }} entri</span>
         </div>
-        <div class="mt-1.5 divide-y divide-hairline border-y border-hairline bg-surface">
-          <TransactionItem
-            v-for="item in group.items"
-            :key="item.id"
-            :transaction="item"
-            show-chevron
-            @click="emit('open', item)"
-          />
+        <div class="mt-1.5 overflow-hidden rounded-card border border-hairline bg-surface">
+          <div class="divide-y divide-hairline">
+            <TransactionItem
+              v-for="item in group.items"
+              :key="item.id"
+              :transaction="item"
+              show-chevron
+              @click="emit('open', item)"
+            />
+          </div>
         </div>
       </section>
     </div>

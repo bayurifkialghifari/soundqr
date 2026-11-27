@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BellRing, Bug, Database, Info, KeyRound, Lock, QrCode, ReceiptText, Volume2 } from '@lucide/vue'
+import { BellRing, Bug, Database, Info, QrCode, ReceiptText, Volume2 } from '@lucide/vue'
 import type { AppSettings, SystemStatus } from '~/lib/types'
 
 defineProps<{
@@ -7,11 +7,7 @@ defineProps<{
   status: SystemStatus
   profilesCount: number
   reviewCount: number
-  hasPin: boolean
-  isUnlocked: boolean
 }>()
-
-const emit = defineEmits<{ lock: [] }>()
 </script>
 
 <template>
@@ -53,7 +49,7 @@ const emit = defineEmits<{ lock: [] }>()
     </SettingRow>
   </SettingsGroup>
 
-  <SettingsGroup label="Riwayat & keamanan">
+  <SettingsGroup label="Riwayat & data">
     <SettingRow
       to="/riwayat"
       label="Riwayat pembayaran"
@@ -63,21 +59,6 @@ const emit = defineEmits<{ lock: [] }>()
       <template #value>
         <StatusPill v-if="reviewCount > 0" tone="review">{{ reviewCount }} tinjau</StatusPill>
       </template>
-    </SettingRow>
-    <SettingRow to="/setelan/keamanan" label="Keamanan" description="PIN dan kunci setelan">
-      <template #icon><KeyRound class="size-4" /></template>
-      <template #value>
-        <span class="text-[11.5px] text-muted-foreground">{{ hasPin ? 'PIN aktif' : 'Tanpa PIN' }}</span>
-      </template>
-    </SettingRow>
-    <SettingRow
-      v-if="hasPin && isUnlocked"
-      :clickable="true"
-      label="Kunci sekarang"
-      description="Minta PIN sebelum membuka setelan"
-      @click="emit('lock')"
-    >
-      <template #icon><Lock class="size-4" /></template>
     </SettingRow>
     <SettingRow
       to="/setelan/data"

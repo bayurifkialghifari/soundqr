@@ -49,19 +49,24 @@ onMounted(init)
         <span
           v-for="(item, index) in steps"
           :key="item.title"
-          class="h-[3px] flex-1 rounded-full transition-colors"
-          :class="index <= step ? 'bg-ink' : 'bg-hairline'"
+          class="h-1 flex-1 rounded-full transition-colors"
+          :class="index <= step ? 'bg-brand' : 'bg-hairline'"
         />
       </div>
-      <p class="micro-label mt-3">Langkah {{ step + 1 }} dari {{ steps.length }}</p>
+      <div class="mt-2 flex items-center justify-between">
+        <p class="micro-label">{{ steps[step]?.title }}</p>
+        <p class="text-[10.5px] font-medium text-muted-foreground">
+          {{ step + 1 }} / {{ steps.length }}
+        </p>
+      </div>
     </div>
 
-    <div class="flex-1 px-5">
+    <div class="flex-1 px-5 pb-4">
       <Transition
         mode="out-in"
-        enter-active-class="transition duration-200"
+        enter-active-class="transition duration-200 ease-out"
         enter-from-class="opacity-0 translate-y-2"
-        leave-active-class="transition duration-100"
+        leave-active-class="transition duration-100 ease-out"
         leave-to-class="opacity-0"
       >
         <div :key="step">
@@ -92,7 +97,9 @@ onMounted(init)
       </Transition>
     </div>
 
-    <footer class="safe-bottom sticky bottom-0 border-t border-hairline bg-paper/95 px-5 py-3.5 backdrop-blur">
+    <footer
+      class="safe-bottom sticky bottom-0 border-t border-hairline bg-paper/95 px-5 py-3.5 backdrop-blur"
+    >
       <Button class="w-full" size="lg" :disabled="busy" @click="next">
         <template v-if="step === 2">
           <Upload v-if="valid" class="size-4" />
@@ -103,7 +110,10 @@ onMounted(init)
           <ArrowRight class="size-4" />
         </template>
       </Button>
-      <p v-if="step === 1 && !status.listenerEnabled" class="mt-2 text-center text-[11px] text-muted-foreground">
+      <p
+        v-if="step === 1 && !status.listenerEnabled"
+        class="mt-2 text-center text-[11px] text-muted-foreground"
+      >
         Kamu bisa mengaktifkan nanti di Setelan → Notifikasi.
       </p>
     </footer>
