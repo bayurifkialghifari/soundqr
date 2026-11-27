@@ -287,11 +287,13 @@ Aturan:
 - Setelan memakai hero gradasi yang sama dengan kasir dan riwayat; ini yang
   membedakan halaman utama setelan dari subhalaman.
 - Kartu merchant menumpuk hero dengan `-mt-10` dan `shadow-float`.
-- Subhalaman setelan memakai header ringkas di atas latar `--background`,
-  bukan hero penuh, agar tetap ringan.
+- QRIS saya memakai hero gradasi ringkas (tombol kembali, judul, jumlah
+  tersimpan) dengan kartu QRIS utama menumpuk hero. Subhalaman lain memakai
+  header ringkas di atas latar `--background` agar tetap ringan.
 - Daftar menu tetap berupa baris, bukan grid, agar mudah dipindai.
 - Status memakai teks + titik; jangan hanya warna.
-- QRIS saya menampilkan kartu utama dengan QR asli dan badge “QRIS utama”.
+- Kartu QRIS utama menampilkan QR asli, badge “QRIS utama”, merchant, kota, dan
+  NMID; QRIS cadangan tampil sebagai kartu kecil dua kolom.
 
 ### 6.6 Sheet dan dialog
 
