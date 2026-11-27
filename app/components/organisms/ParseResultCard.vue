@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { Play, Send } from '@lucide/vue'
+import { Play, ScanSearch, Send } from '@lucide/vue'
 import type { ParsedNotification, Sensitivity } from '~/lib/types'
 
 type Decision = 'announce' | 'review' | 'ignore'
 
-defineProps<{
+const props = defineProps<{
   parsed: ParsedNotification
   decision: Decision
   threshold: number
@@ -13,15 +13,35 @@ defineProps<{
 }>()
 
 const emit = defineEmits<{ ingest: []; play: [] }>()
+
+const decisionLabel = computed(() => {
+  if (props.decision === 'announce') return 'Umumkan'
+  if (props.decision === 'review') return 'Tinjau'
+  return 'Abaikan'
+})
+
+const directionLabel = computed(() => {
+  if (props.parsed.direction === 'in') return 'masuk'
+  if (props.parsed.direction === 'out') return 'keluar'
+  return 'tidak pasti'
+})
 </script>
 
 <template>
-  <section
-    class="overflow-hidden rounded-card border bg-surface"
-    :class="parsed.matched ? 'border-paid/40' : 'border-hairline'"
-  >
-    <div class="flex items-center justify-between px-4 pt-3.5">
-      <p class="micro-label">Hasil parsing</p>
+  <section class="overflow-hidden rounded-card bg-surface shadow-card">
+    <div class="flex items-center gap-3 px-4 pt-4">
+      <span
+        class="grid size-9 shrink-0 place-items-center rounded-xl"
+        :class="parsed.matched ? 'bg-paid-soft text-paid' : 'bg-danger-soft text-danger'"
+      >
+        <ScanSearch class="size-[18px]" />
+      </span>
+      <div class="min-w-0 flex-1">
+        <p class="text-[13px] font-semibold">Hasil parsing</p>
+        <p class="mt-0.5 text-[10.5px] text-muted-foreground">
+          Keyakinan {{ parsed.confidence }}% · ambang {{ sensitivity }} {{ threshold }}%
+        </p>
+      </div>
       <StatusPill
         :tone="parsed.matched ? (decision === 'announce' ? 'paid' : 'review') : 'danger'"
         dot
@@ -38,43 +58,45 @@ const emit = defineEmits<{ ingest: []; play: [] }>()
       </StatusPill>
     </div>
 
-    <div class="px-4 pt-2 pb-3">
+    <div class="px-4 pt-3 pb-4">
       <div class="flex items-baseline justify-between gap-3">
         <Money v-if="parsed.amount != null" :amount="parsed.amount" size="lg" />
         <span v-else class="text-[20px] font-semibold text-muted-foreground">—</span>
-        <div class="text-right">
-          <p class="micro-label">Keyakinan</p>
-          <p class="font-mono text-[13px] font-semibold">{{ parsed.confidence }}%</p>
-        </div>
+        <p class="font-mono text-[11px] text-muted-foreground">
+          {{ parsed.kind }} · {{ directionLabel }}
+        </p>
       </div>
 
       <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-raised">
         <div
           class="h-full rounded-full transition-all"
-          :class="parsed.confidence >= threshold ? 'bg-paid' : parsed.confidence >= 50 ? 'bg-review' : 'bg-danger'"
+          :class="
+            parsed.confidence >= threshold
+              ? 'bg-paid'
+              : parsed.confidence >= 50
+                ? 'bg-review'
+                : 'bg-danger'
+          "
           :style="{ width: parsed.confidence + '%' }"
         />
       </div>
-      <p class="mt-1 text-[10.5px] text-muted-foreground">
-        Ambang {{ sensitivity }}: {{ threshold }}% · keputusan: {{ decision }}
-      </p>
 
-      <dl class="mt-3 grid grid-cols-2 gap-2 border-t border-hairline pt-3">
+      <dl class="mt-3 grid grid-cols-2 gap-2 rounded-xl bg-raised/40 p-2.5">
         <div>
           <dt class="micro-label">Pengirim</dt>
           <dd class="mt-0.5 truncate text-[12px] font-medium">{{ parsed.sender || '—' }}</dd>
         </div>
         <div>
-          <dt class="micro-label">Jenis</dt>
-          <dd class="mt-0.5 text-[12px] font-medium uppercase">
-            {{ parsed.kind }} · {{ parsed.direction }}
-          </dd>
+          <dt class="micro-label">Keputusan</dt>
+          <dd class="mt-0.5 text-[12px] font-medium">{{ decisionLabel }}</dd>
         </div>
       </dl>
 
       <p
         class="mt-2.5 rounded-lg px-2.5 py-2 text-[11px] leading-4"
-        :class="parsed.matched ? 'bg-paid-soft/70 text-muted-foreground' : 'bg-danger-soft/60 text-danger'"
+        :class="
+          parsed.matched ? 'bg-paid-soft/70 text-muted-foreground' : 'bg-danger-soft/60 text-danger'
+        "
       >
         {{ parsed.reason }}
       </p>

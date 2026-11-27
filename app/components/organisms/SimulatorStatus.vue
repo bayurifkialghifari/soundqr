@@ -11,26 +11,36 @@ const emit = defineEmits<{ access: []; refresh: [] }>()
 </script>
 
 <template>
-  <section class="flex items-center gap-3 rounded-card border border-hairline bg-surface px-3.5 py-3">
-    <BellRing class="size-4 shrink-0" :class="status.listenerEnabled ? 'text-paid' : 'text-review'" />
+  <section class="flex items-center gap-3 rounded-card bg-surface px-4 py-3.5 shadow-float">
+    <span
+      class="grid size-10 shrink-0 place-items-center rounded-xl"
+      :class="status.listenerEnabled ? 'bg-paid-soft text-paid' : 'bg-review-soft text-review'"
+    >
+      <BellRing class="size-[18px]" />
+    </span>
     <div class="min-w-0 flex-1">
-      <p class="text-[12.5px] font-medium">
+      <p class="text-[13px] font-semibold">
         {{ status.listenerEnabled ? 'Layanan notifikasi terhubung' : 'Layanan notifikasi belum aktif' }}
       </p>
-      <p class="mt-0.5 text-[10.5px] text-muted-foreground">
-        Platform: {{ status.platform }} · mesin suara: {{ engine }}
+      <p class="mt-0.5 text-[11px] text-muted-foreground">
+        Platform {{ status.platform }} · suara {{ engine === 'piper' ? 'Piper' : 'sistem' }}
       </p>
     </div>
     <Button
       v-if="status.platform === 'android' && !status.listenerEnabled"
       size="sm"
-      variant="outline"
       @click="emit('access')"
     >
       Aktifkan
     </Button>
-    <Button v-else size="sm" variant="ghost" @click="emit('refresh')">
-      <RefreshCw class="size-3.5" />
-    </Button>
+    <button
+      v-else
+      type="button"
+      class="grid size-8 shrink-0 place-items-center rounded-lg text-muted-foreground transition-colors hover:bg-raised hover:text-foreground"
+      aria-label="Cek ulang status"
+      @click="emit('refresh')"
+    >
+      <RefreshCw class="size-4" />
+    </button>
   </section>
 </template>
