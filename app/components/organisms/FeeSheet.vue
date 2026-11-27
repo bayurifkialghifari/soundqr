@@ -22,7 +22,7 @@ const options = [
   <SheetModal
     v-model="open"
     title="Biaya layanan"
-    description="Opsional. Dikirim di dalam QRIS dinamis."
+    description="Opsional. Tip atau biaya tambahan yang ikut ditagihkan saat pelanggan memindai."
   >
     <div class="space-y-2">
       <button
@@ -37,7 +37,8 @@ const options = [
         <Check v-if="feeType === option.type" class="size-4 text-paid" />
       </button>
       <p class="pt-1 text-[11.5px] leading-4 text-muted-foreground">
-        Sebagian akuirer menolak biaya tambahan. Uji dulu dengan nominal kecil.
+        Biaya ini ditulis di dalam QRIS, bukan dipotong SoundQR. Sebagian akuirer menolak biaya
+        tambahan; uji dulu dengan nominal kecil.
       </p>
     </div>
   </SheetModal>
