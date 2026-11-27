@@ -12,7 +12,7 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <section class="overflow-hidden rounded-xl border border-hairline bg-surface">
+  <section class="overflow-hidden rounded-card border border-hairline bg-surface">
     <div class="flex items-start gap-3 px-4 py-4">
       <span
         class="grid size-10 shrink-0 place-items-center rounded-lg"

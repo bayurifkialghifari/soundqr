@@ -17,7 +17,7 @@ const emit = defineEmits<{ ingest: []; play: [] }>()
 
 <template>
   <section
-    class="overflow-hidden rounded-xl border bg-surface"
+    class="overflow-hidden rounded-card border bg-surface"
     :class="parsed.matched ? 'border-paid/40' : 'border-hairline'"
   >
     <div class="flex items-center justify-between px-4 pt-3.5">

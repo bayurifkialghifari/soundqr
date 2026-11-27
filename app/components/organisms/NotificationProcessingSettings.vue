@@ -24,7 +24,7 @@ const emit = defineEmits<{
         <button
           type="button"
           class="rounded-md py-1.5 text-[12px] font-medium"
-          :class="settings.sensitivity === 'normal' ? 'bg-surface text-foreground shadow-sm' : 'text-muted-foreground'"
+          :class="settings.sensitivity === 'normal' ? 'bg-surface text-foreground ' : 'text-muted-foreground'"
           @click="emit('sensitivity', 'normal')"
         >
           Normal
@@ -32,7 +32,7 @@ const emit = defineEmits<{
         <button
           type="button"
           class="rounded-md py-1.5 text-[12px] font-medium"
-          :class="settings.sensitivity === 'strict' ? 'bg-surface text-foreground shadow-sm' : 'text-muted-foreground'"
+          :class="settings.sensitivity === 'strict' ? 'bg-surface text-foreground ' : 'text-muted-foreground'"
           @click="emit('sensitivity', 'strict')"
         >
           Ketat

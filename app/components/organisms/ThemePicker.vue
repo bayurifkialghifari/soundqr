@@ -28,7 +28,7 @@ const activeLabel = computed(
         class="grid h-8 place-items-center rounded-md transition-colors"
         :class="
           theme === item.id
-            ? 'bg-surface text-foreground shadow-sm'
+            ? 'bg-surface text-foreground '
             : 'text-muted-foreground hover:text-foreground'
         "
         :aria-label="item.label"

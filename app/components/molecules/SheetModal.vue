@@ -60,7 +60,7 @@ onBeforeUnmount(() => {
             role="dialog"
             aria-modal="true"
             :aria-label="props.title"
-            class="relative z-10 max-h-[88dvh] w-full max-w-[29rem] overflow-y-auto rounded-t-2xl border border-hairline bg-paper pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-xl sm:rounded-2xl"
+            class="relative z-10 max-h-[88dvh] w-full max-w-[29rem] overflow-y-auto rounded-t-2xl border border-hairline bg-paper pb-[calc(1rem+env(safe-area-inset-bottom))]  sm:rounded-2xl"
           >
             <div class="sticky top-0 z-10 flex items-start gap-3 border-b border-hairline bg-paper/95 px-5 py-3.5 backdrop-blur">
               <div class="min-w-0 flex-1">

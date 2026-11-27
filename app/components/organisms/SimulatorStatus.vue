@@ -11,7 +11,7 @@ const emit = defineEmits<{ access: []; refresh: [] }>()
 </script>
 
 <template>
-  <section class="flex items-center gap-3 rounded-xl border border-hairline bg-surface px-3.5 py-3">
+  <section class="flex items-center gap-3 rounded-card border border-hairline bg-surface px-3.5 py-3">
     <BellRing class="size-4 shrink-0" :class="status.listenerEnabled ? 'text-paid' : 'text-review'" />
     <div class="min-w-0 flex-1">
       <p class="text-[12.5px] font-medium">

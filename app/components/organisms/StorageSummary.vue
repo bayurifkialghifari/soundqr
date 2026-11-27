@@ -16,7 +16,7 @@ const cards = [
     <div
       v-for="card in cards"
       :key="card.key"
-      class="rounded-xl border border-hairline bg-surface p-3.5"
+      class="rounded-card border border-hairline bg-surface p-3.5"
     >
       <p class="micro-label">{{ card.label }}</p>
       <p class="font-tabular mt-1 text-[22px] font-semibold">{{ counts[card.key] }}</p>

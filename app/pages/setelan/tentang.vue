@@ -30,7 +30,7 @@ const facts = [
     />
 
     <div class="space-y-6 px-5 pt-3 pb-6">
-      <section class="flex flex-col items-center rounded-xl border border-hairline bg-surface px-5 py-7 text-center">
+      <section class="flex flex-col items-center rounded-card border border-hairline bg-surface px-5 py-7 text-center">
         <AppLogo :size="58" />
         <h2 class="mt-3 text-[20px] font-semibold tracking-tight">SoundQR</h2>
         <p class="mt-1 text-[11.5px] text-muted-foreground">Karuhun Developer · 2026</p>
@@ -40,7 +40,7 @@ const facts = [
         </div>
       </section>
 
-      <section class="overflow-hidden rounded-xl border border-hairline bg-surface">
+      <section class="overflow-hidden rounded-card border border-hairline bg-surface">
         <dl class="divide-y divide-hairline">
           <div v-for="fact in facts" :key="fact.label" class="flex items-center justify-between px-4 py-2.5">
             <dt class="text-[12px] text-muted-foreground">{{ fact.label }}</dt>
@@ -50,7 +50,7 @@ const facts = [
       </section>
 
       <div class="space-y-2.5">
-        <section class="rounded-xl border border-hairline bg-surface p-4">
+        <section class="rounded-card border border-hairline bg-surface p-4">
           <div class="flex items-center gap-2">
             <WifiOff class="size-4 text-paid" />
             <h3 class="text-[13px] font-semibold">Tanpa jaringan</h3>
@@ -61,7 +61,7 @@ const facts = [
           </p>
         </section>
 
-        <section class="rounded-xl border border-hairline bg-surface p-4">
+        <section class="rounded-card border border-hairline bg-surface p-4">
           <div class="flex items-center gap-2">
             <ShieldCheck class="size-4 text-paid" />
             <h3 class="text-[13px] font-semibold">Data tetap di perangkat</h3>
@@ -75,7 +75,7 @@ const facts = [
 
       <section>
         <h2 class="micro-label mb-1.5 px-1">Catatan penting</h2>
-        <div class="rounded-xl border border-review/30 bg-review-soft/70 p-4 text-[12px] leading-5 text-review">
+        <div class="rounded-card border border-review/30 bg-review-soft/70 p-4 text-[12px] leading-5 text-review">
           <p>
             QRIS dinamis adalah alat bantu menagih, bukan bukti pembayaran.
             Status lunas berasal dari notifikasi aplikasi pembayaran. Sebagian
@@ -92,7 +92,7 @@ const facts = [
 
       <section>
         <h2 class="micro-label mb-1.5 px-1">Lisensi & kredit</h2>
-        <div class="overflow-hidden rounded-xl border border-hairline bg-surface">
+        <div class="overflow-hidden rounded-card border border-hairline bg-surface">
           <div class="divide-y divide-hairline">
             <div v-for="item in licenses" :key="item.name" class="px-4 py-2.5">
               <p class="text-[12.5px] font-medium">{{ item.name }}</p>

@@ -17,7 +17,7 @@ const engine = defineModel<TtsEngine>('engine', { required: true })
         v-for="item in engines"
         :key="item.id"
         type="button"
-        class="flex w-full items-start gap-3 rounded-xl border px-3.5 py-3 text-left transition-colors"
+        class="flex w-full items-start gap-3 rounded-card border px-3.5 py-3 text-left transition-colors"
         :class="engine === item.id ? 'border-ink bg-surface' : 'border-hairline bg-surface/60'"
         @click="engine = item.id"
       >

@@ -66,7 +66,7 @@ const emit = defineEmits<{ preset: [template: string] }>()
           :key="count"
           type="button"
           class="rounded px-2.5 py-1 text-[11.5px] font-medium"
-          :class="repeat === count ? 'bg-surface text-foreground shadow-sm' : 'text-muted-foreground'"
+          :class="repeat === count ? 'bg-surface text-foreground ' : 'text-muted-foreground'"
           @click="repeat = count"
         >
           {{ count }}×

@@ -9,7 +9,7 @@ const amounts = [1_000, 50_000, 1_250_000]
 </script>
 
 <template>
-  <section class="rounded-xl border border-hairline bg-surface p-4">
+  <section class="rounded-card border border-hairline bg-surface p-4">
     <div class="flex items-center justify-between gap-3">
       <div>
         <p class="micro-label">Pratinjau</p>

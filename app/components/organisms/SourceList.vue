@@ -20,7 +20,7 @@ const emit = defineEmits<{
       <p class="text-[10.5px] text-muted-foreground">{{ enabledCount }} aktif</p>
     </div>
 
-    <div class="overflow-hidden rounded-xl border border-hairline bg-surface">
+    <div class="overflow-hidden rounded-card border border-hairline bg-surface">
       <div v-if="loading && !sources.length" class="px-4 py-8 text-center text-[12px] text-muted-foreground">
         Memuat sumber…
       </div>
