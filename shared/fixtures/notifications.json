@@ -1,0 +1,110 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "dana-qris-in",
+      "package": "id.dana",
+      "templateId": "dana",
+      "title": "DANA",
+      "text": "Pembayaran QRIS berhasil. Rp50.000 telah diterima dari Budi.",
+      "expect": { "matched": true, "amount": 50000, "sender": "Budi", "minConfidence": 70 }
+    },
+    {
+      "id": "dana-transfer-in",
+      "package": "id.dana",
+      "templateId": "dana",
+      "title": "Dana masuk",
+      "text": "Kamu menerima Rp125.000 dari Siti Rahma.",
+      "expect": { "matched": true, "amount": 125000, "sender": "Siti Rahma", "minConfidence": 70 }
+    },
+    {
+      "id": "dana-out",
+      "package": "id.dana",
+      "templateId": "dana",
+      "title": "DANA",
+      "text": "Kamu berhasil mengirim Rp50.000 ke Budi.",
+      "expect": { "matched": false }
+    },
+    {
+      "id": "dana-promo",
+      "package": "id.dana",
+      "templateId": "dana",
+      "title": "Promo spesial",
+      "text": "Cashback Rp20.000 untuk pembelian berikutnya. Pakai voucher sekarang.",
+      "expect": { "matched": false }
+    },
+    {
+      "id": "dana-balance",
+      "package": "id.dana",
+      "templateId": "dana",
+      "title": "Saldo DANA",
+      "text": "Sisa saldo kamu Rp350.000.",
+      "expect": { "matched": false }
+    },
+    {
+      "id": "gopay-qris-in",
+      "package": "com.gojek.gopay",
+      "templateId": "gopay",
+      "title": "GoPay",
+      "text": "Pembayaran masuk Rp75.000 diterima.",
+      "expect": { "matched": true, "amount": 75000, "minConfidence": 70 }
+    },
+    {
+      "id": "gopay-out",
+      "package": "com.gojek.gopay",
+      "templateId": "gopay",
+      "title": "GoPay",
+      "text": "Transfer ke Budi berhasil. Rp100.000 telah keluar.",
+      "expect": { "matched": false }
+    },
+    {
+      "id": "shopeepay-in",
+      "package": "com.shopeepay.id",
+      "templateId": "shopeepay",
+      "title": "ShopeePay",
+      "text": "Kamu menerima pembayaran Rp35.000.",
+      "expect": { "matched": true, "amount": 35000, "minConfidence": 70 }
+    },
+    {
+      "id": "bca-in",
+      "package": "com.bca",
+      "templateId": "bca",
+      "title": "BCA mobile",
+      "text": "Transaksi masuk Rp240.000 pada 24/05 14:32.",
+      "expect": { "matched": true, "amount": 240000, "minConfidence": 70 }
+    },
+    {
+      "id": "bca-otp",
+      "package": "com.bca",
+      "templateId": "bca",
+      "title": "BCA mobile",
+      "text": "Kode OTP kamu 123456. Jangan bagikan kode ini.",
+      "expect": { "matched": false }
+    },
+    {
+      "id": "generic-rb",
+      "package": "com.example.wallet",
+      "templateId": "generic",
+      "title": "Pembayaran diterima",
+      "text": "Pembayaran masuk 50rb dari pelanggan.",
+      "expect": { "matched": true, "amount": 50000, "minConfidence": 50 }
+    },
+    {
+      "id": "generic-jt",
+      "package": "com.example.wallet",
+      "templateId": "generic",
+      "title": "Dana masuk",
+      "text": "Dana masuk 1,2jt dari PT Maju Jaya.",
+      "expect": { "matched": true, "amount": 1200000, "minConfidence": 50 }
+    },
+    {
+      "id": "generic-big-text",
+      "package": "com.example.wallet",
+      "templateId": "generic",
+      "title": "Pembayaran",
+      "text": "Pembayaran QRIS berhasil",
+      "bigText": "Pembayaran QRIS berhasil. Total Rp1.250.000,00 telah diterima.",
+      "expect": { "matched": true, "amount": 1250000, "minConfidence": 70 }
+    }
+  ]
+}

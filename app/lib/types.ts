@@ -1,0 +1,149 @@
+export type QrisSource = 'upload' | 'paste' | 'demo'
+
+export interface QrisProfile {
+  id: string
+  label: string
+  merchantName: string
+  merchantCity: string
+  nmid: string
+  provider: string
+  payloadStatic: string
+  isPrimary: boolean
+  source: QrisSource
+  createdAt: number
+  updatedAt: number
+}
+
+export type ChargeStatus = 'pending' | 'paid' | 'expired' | 'canceled'
+
+export interface QrisCharge {
+  id: string
+  qrisId: string | null
+  amount: number
+  feeType: 'none' | 'fixed' | 'percentage'
+  feeValue: number
+  payloadDynamic: string
+  status: ChargeStatus
+  createdAt: number
+  expiresAt: number | null
+  paidTxId: string | null
+}
+
+export interface NotificationSource {
+  package: string
+  label: string
+  enabled: boolean
+  templateId: string | null
+  custom: CustomRule | null
+  icon: string | null
+  createdAt: number
+  updatedAt: number
+}
+
+export interface CustomRule {
+  triggers: string[]
+  excludes: string[]
+  senderPatterns: string[]
+  amountPattern?: string
+}
+
+export type TransactionStatus = 'announced' | 'review' | 'ignored' | 'linked'
+
+export interface Transaction {
+  id: string
+  sourcePackage: string
+  sourceLabel: string
+  amount: number
+  sender: string | null
+  kind: string
+  confidence: number
+  status: TransactionStatus
+  qrisId: string | null
+  chargeId: string | null
+  rawTitle: string
+  rawText: string
+  notificationKey: string | null
+  postedAt: number
+  capturedAt: number
+  spokenAt: number | null
+  ttsText: string | null
+  dedupeHash: string
+}
+
+export type TtsEngine = 'system' | 'piper'
+
+export interface TtsSettings {
+  engine: TtsEngine
+  speed: number
+  pitch: number
+  volume: number
+  template: string
+  withRupiah: boolean
+  repeat: number
+}
+
+export type Sensitivity = 'strict' | 'normal'
+
+export interface AppSettings {
+  onboardingDone: boolean
+  theme: 'system' | 'light' | 'dark'
+  tts: TtsSettings
+  sensitivity: Sensitivity
+  dedupeWindowSec: number
+  reviewLowConfidence: boolean
+  pinEnabled: boolean
+  captureEnabled: boolean
+  captureUntil: number | null
+}
+
+export interface NotificationInput {
+  package: string
+  templateId?: string | null
+  custom?: CustomRule | null
+  title: string
+  text: string
+  bigText?: string
+  subText?: string
+  postedAt?: number
+  notificationKey?: string | null
+}
+
+export interface ParsedNotification {
+  matched: boolean
+  amount: number | null
+  sender: string | null
+  confidence: number
+  reason: string
+  kind: string
+  direction: 'in' | 'out' | 'unknown'
+  text: string
+}
+
+export interface NativeConfig {
+  sources: Array<{
+    package: string
+    label: string
+    enabled: boolean
+    templateId: string | null
+    custom: CustomRule | null
+  }>
+  tts: TtsSettings
+  sensitivity: Sensitivity
+  dedupeWindowSec: number
+  reviewLowConfidence: boolean
+  captureEnabled: boolean
+  captureUntil: number | null
+}
+
+export interface SystemStatus {
+  listenerEnabled: boolean
+  serviceConnected: boolean
+  batteryOptimized: boolean
+  platform: 'web' | 'android'
+}
+
+export interface InstalledApp {
+  package: string
+  label: string
+  icon: string | null
+}

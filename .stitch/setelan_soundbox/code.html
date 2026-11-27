@@ -1,0 +1,297 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"><meta content="mobile_tab" name="shell-type"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { colors: { "inverse-primary": "#c0c6db", "primary-fixed-dim": "#c0c6db", "surface": "#f8f9fa", "on-secondary-container": "#596c00", "surface-variant": "#e1e3e4", "error": "#ba1a1a", "on-tertiary-fixed-variant": "#005236", "tertiary": "#000000", "surface-container-low": "#f3f4f5", "surface-bright": "#f8f9fa", "tertiary-container": "#002113", "primary-fixed": "#dce2f7", "on-tertiary": "#ffffff", "outline-variant": "#c6c6cd", "secondary": "#546500", "on-error": "#ffffff", "on-primary-fixed": "#141b2b", "surface-tint": "#575e70", "error-container": "#ffdad6", "on-primary-container": "#7d8497", "on-tertiary-fixed": "#002113", "on-surface-variant": "#45464c", "primary": "#000000", "surface-container-highest": "#e1e3e4", "on-secondary-fixed-variant": "#3f4c00", "secondary-container": "#ccf21a", "background": "#f8f9fa", "tertiary-fixed-dim": "#4edea3", "surface-container": "#edeeef", "surface-container-high": "#e7e8e9", "inverse-on-surface": "#f0f1f2", "surface-dim": "#d9dadb", "on-background": "#191c1d", "on-secondary-fixed": "#181e00", "on-primary-fixed-variant": "#404758", "outline": "#76777d", "secondary-fixed-dim": "#b2d400", "primary-container": "#141b2b", "surface-container-lowest": "#ffffff", "on-tertiary-container": "#009668", "on-error-container": "#93000a", "inverse-surface": "#2e3132", "on-primary": "#ffffff", "secondary-fixed": "#ccf21a", "tertiary-fixed": "#6ffbbe", "on-secondary": "#ffffff", "on-surface": "#191c1d" }, borderRadius: { "DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px" }, spacing: { "margin": "1.25rem", "space-md": "1rem", "space-lg": "1.25rem", "space-sm": "0.5rem", "space-xs": "0.25rem", "space-xl": "1.75rem", "gutter": "1rem" }, fontFamily: { "amount-display": ["Plus Jakarta Sans"], "headline-lg": ["Plus Jakarta Sans"], "headline-sm": ["Plus Jakarta Sans"], "body-lg": ["Plus Jakarta Sans"], "body-md": ["Plus Jakarta Sans"], "label-md": ["Plus Jakarta Sans"], "headline-xl": ["Plus Jakarta Sans"], "headline-md": ["Plus Jakarta Sans"], "label-lg": ["Plus Jakarta Sans"], "body-sm": ["Plus Jakarta Sans"], "label-sm": ["Plus Jakarta Sans"] }, fontSize: { "amount-display": ["32px", { lineHeight: "40px", letterSpacing: "-0.02em", fontWeight: "800" }], "headline-lg": ["28px", { lineHeight: "36px", letterSpacing: "-0.02em", fontWeight: "700" }], "headline-sm": ["18px", { lineHeight: "24px", fontWeight: "600" }], "body-lg": ["16px", { lineHeight: "24px", fontWeight: "500" }], "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }], "label-md": ["12px", { lineHeight: "16px", letterSpacing: "0.01em", fontWeight: "600" }], "headline-xl": ["36px", { lineHeight: "44px", letterSpacing: "-0.03em", fontWeight: "800" }], "headline-md": ["22px", { lineHeight: "28px", letterSpacing: "-0.01em", fontWeight: "700" }], "label-lg": ["14px", { lineHeight: "18px", fontWeight: "600" }], "body-sm": ["13px", { lineHeight: "18px", fontWeight: "500" }], "label-sm": ["11px", { lineHeight: "14px", letterSpacing: "0.04em", fontWeight: "700" }] } } } };</script><style>@layer base{html,body{width:100%;margin:0;padding:0;background-color:#f8f9fa;}body{overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style></head><body class="bg-surface font-body-md text-on-surface antialiased flex flex-col min-h-screen"><header class="fixed top-0 inset-x-0 z-50 bg-surface/85 backdrop-blur-xl pt-safe shadow-[0_1px_8px_rgba(0,0,0,0.02)]"><div class="h-16 px-margin flex items-center justify-between"><div class="flex items-center gap-space-sm"><div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-lowest shadow-[0_2px_8px_rgba(0,0,0,0.03)]"><span class="w-2 h-2 rounded-full bg-secondary-fixed animate-pulse"></span><span class="font-label-sm text-on-surface tracking-tight uppercase">Online</span></div><h1 class="font-headline-sm text-headline-sm text-on-surface tracking-tight truncate max-w-[180px]">Setelan Soundbox</h1></div><div class="flex items-center gap-space-xs"><button aria-label="Bantuan" class="w-11 h-11 flex items-center justify-center rounded-full text-on-surface-variant hover:text-on-surface hover:bg-surface-container-low transition-colors"><span class="material-symbols-outlined text-[22px]">support_agent</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shadow-sm"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col relative w-full px-margin pt-16 pb-28 bg-surface"><div class="flex flex-col w-full pb-8 space-y-space-xl">
+<!-- Merchant Soundbox Quick Status Bar (Neobank pill style) -->
+<div class="w-full bg-surface-container-lowest rounded-lg p-space-md shadow-[0_4px_20px_-2px_rgba(17,24,39,0.04)] flex items-center justify-between">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="relative w-11 h-11 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container shrink-0">
+<span class="material-symbols-outlined text-[24px]">volume_up</span>
+<span class="absolute top-0 right-0 w-3 h-3 bg-secondary-fixed rounded-full ring-2 ring-surface-container-lowest animate-ping"></span>
+<span class="absolute top-0 right-0 w-3 h-3 bg-secondary-fixed rounded-full ring-2 ring-surface-container-lowest"></span>
+</div>
+<div class="min-w-0 flex flex-col">
+<span class="font-label-lg text-label-lg text-on-surface truncate">Soundbox Pintar Siap</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Siap umumkan nominal QRIS</span>
+</div>
+</div>
+<div class="px-3 py-1.5 rounded-full bg-surface-container-low flex items-center gap-1.5 shrink-0">
+<span class="w-2 h-2 rounded-full bg-secondary-fixed"></span>
+<span class="font-label-sm text-label-sm text-on-surface">Aktif</span>
+</div>
+</div>
+<!-- SECTION 1: Intercept Apps (Neobank grouped list card) -->
+<div class="flex flex-col space-y-space-sm">
+<div class="flex items-center justify-between px-1">
+<div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Aplikasi Terhubung</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Deteksi otomatis notifikasi pembayaran masuk</p>
+</div>
+</div>
+<div class="w-full bg-surface-container-lowest rounded-lg p-space-md shadow-[0_4px_20px_-2px_rgba(17,24,39,0.04)] space-y-4">
+<!-- GoPay Item -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px] text-on-surface">account_balance_wallet</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg text-on-surface truncate">GoPay Merchant</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">QRIS &amp; transfer masuk</span>
+</div>
+</div>
+<button aria-checked="true" class="toggle-btn w-[52px] h-[32px] rounded-full bg-primary p-1 flex items-center transition-colors duration-200 focus:outline-none" onclick="toggleSwitch(this)" role="switch" type="button">
+<div class="w-6 h-6 rounded-full bg-surface-container-lowest shadow-sm transform translate-x-5 transition-transform duration-200"></div>
+</button>
+</div>
+<div class="h-[1px] bg-surface-container-high w-full"></div>
+<!-- DANA Bisnis Item -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px] text-on-surface">payments</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg text-on-surface truncate">DANA Bisnis</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Notifikasi instan kasir</span>
+</div>
+</div>
+<button aria-checked="true" class="toggle-btn w-[52px] h-[32px] rounded-full bg-primary p-1 flex items-center transition-colors duration-200 focus:outline-none" onclick="toggleSwitch(this)" role="switch" type="button">
+<div class="w-6 h-6 rounded-full bg-surface-container-lowest shadow-sm transform translate-x-5 transition-transform duration-200"></div>
+</button>
+</div>
+<div class="h-[1px] bg-surface-container-high w-full"></div>
+<!-- ShopeePay Merchant Item -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px] text-on-surface">shopping_bag</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg text-on-surface truncate">ShopeePay</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Suara nominal otomatis</span>
+</div>
+</div>
+<button aria-checked="true" class="toggle-btn w-[52px] h-[32px] rounded-full bg-primary p-1 flex items-center transition-colors duration-200 focus:outline-none" onclick="toggleSwitch(this)" role="switch" type="button">
+<div class="w-6 h-6 rounded-full bg-surface-container-lowest shadow-sm transform translate-x-5 transition-transform duration-200"></div>
+</button>
+</div>
+<div class="h-[1px] bg-surface-container-high w-full"></div>
+<!-- BCA Merchant Item -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-10 h-10 rounded-full bg-surface-container-low flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[20px] text-on-surface">account_balance</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-lg text-label-lg text-on-surface truncate">BCA Merchant</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">EDC &amp; QRIS statis/dinamis</span>
+</div>
+</div>
+<button aria-checked="true" class="toggle-btn w-[52px] h-[32px] rounded-full bg-primary p-1 flex items-center transition-colors duration-200 focus:outline-none" onclick="toggleSwitch(this)" role="switch" type="button">
+<div class="w-6 h-6 rounded-full bg-surface-container-lowest shadow-sm transform translate-x-5 transition-transform duration-200"></div>
+</button>
+</div>
+</div>
+</div>
+<!-- SECTION 2: Voice & Tone Profile -->
+<div class="flex flex-col space-y-space-sm">
+<div class="px-1">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Pengaturan Suara</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Pilih karakter pembacaan dan kelantangan suara</p>
+</div>
+<div class="w-full bg-surface-container-lowest rounded-lg p-space-md shadow-[0_4px_20px_-2px_rgba(17,24,39,0.04)] space-y-space-md">
+<!-- Voice Persona Selector Card -->
+<div class="bg-surface-container-low rounded-DEFAULT p-space-md flex items-center justify-between">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-12 h-12 rounded-full bg-surface-container-lowest shadow-sm flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[24px]">record_voice_over</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-label-lg text-label-lg text-on-surface truncate">Siti • Suara Ramah</span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm font-bold">Default</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant truncate">Bahasa Indonesia (Natural)</span>
+</div>
+</div>
+<button aria-label="Dengarkan Suara" class="w-10 h-10 rounded-full bg-primary text-secondary-container flex items-center justify-center shadow-sm active:scale-95 transition-transform" id="previewVoiceBtn" onclick="playVoicePreview()" type="button">
+<span class="material-symbols-outlined text-[20px]" id="previewIcon">play_arrow</span>
+</button>
+</div>
+<!-- Volume Slider -->
+<div class="space-y-2 pt-1">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5 text-on-surface">
+<span class="material-symbols-outlined text-[18px]">volume_up</span>
+<span class="font-label-md text-label-md">Volume Pengumuman</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant" id="volumeValue">85%</span>
+</div>
+<input class="w-full h-2 bg-surface-container-high rounded-full appearance-none cursor-pointer accent-primary" max="100" min="10" oninput="document.getElementById('volumeValue').innerText = this.value + '%'" type="range" value="85">
+</div>
+<!-- Speed Slider -->
+<div class="space-y-2 pt-1">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5 text-on-surface">
+<span class="material-symbols-outlined text-[18px]">speed</span>
+<span class="font-label-md text-label-md">Kecepatan Bicara</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant" id="speedValue">1.0x Normal</span>
+</div>
+<input class="w-full h-2 bg-surface-container-high rounded-full appearance-none cursor-pointer accent-primary" max="1.4" min="0.8" oninput="document.getElementById('speedValue').innerText = this.value + 'x'" step="0.1" type="range" value="1.0">
+</div>
+</div>
+</div>
+<!-- SECTION 3: Output Speaker Selection -->
+<div class="flex flex-col space-y-space-sm">
+<div class="px-1">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Output Speaker</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Tentukan perangkat pemutar suara notifikasi</p>
+</div>
+<div class="w-full bg-surface-container-lowest rounded-lg p-space-md shadow-[0_4px_20px_-2px_rgba(17,24,39,0.04)] flex flex-col space-y-4"><div class="flex items-center justify-between"><div class="flex items-center gap-space-sm min-w-0"><div class="w-12 h-12 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container shrink-0"><span class="material-symbols-outlined text-[24px]">smartphone</span></div><div class="flex flex-col min-w-0"><div class="flex items-center gap-2"><span class="font-label-lg text-label-lg text-on-surface font-bold truncate">Speaker Internal HP</span><span class="px-2 py-0.5 rounded-full bg-surface-container-low text-on-surface font-label-sm text-label-sm">Utama</span></div><span class="font-body-sm text-body-sm text-on-surface-variant truncate">Output suara langsung dari perangkat ini</span></div></div><div class="w-7 h-7 rounded-full bg-secondary-fixed text-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-[18px] font-bold">check</span></div></div><div class="h-[1px] bg-surface-container-high w-full"></div><div class="flex items-center justify-between bg-surface-container-low rounded-DEFAULT px-3 py-2.5"><div class="flex items-center gap-2 min-w-0"><span class="material-symbols-outlined text-[20px] text-on-surface-variant">hearing</span><span class="font-body-sm text-body-sm text-on-surface">Uji kejernihan audio internal</span></div><button type="button" onclick="playVoicePreview()" class="px-3 py-1.5 rounded-full bg-primary text-secondary-container font-label-sm text-label-sm font-bold flex items-center gap-1 active:scale-95 transition-transform"><span class="material-symbols-outlined text-[16px]">volume_up</span><span>Tes Suara</span></button></div></div>
+</div>
+<!-- Primary Test Action Button (Modern tactile neobank pill) -->
+<div class="pt-2 flex flex-col items-center gap-space-sm">
+<button class="w-full h-14 rounded-full bg-primary text-secondary-container font-label-lg text-label-lg flex items-center justify-center gap-2 shadow-[0_8px_24px_rgba(0,0,0,0.15)] active:scale-[0.98] transition-transform" id="testAudioBtn" onclick="runSimulatedPaymentSpeech()" type="button">
+<span class="material-symbols-outlined text-[22px]" id="simAudioIcon">volume_up</span>
+<span id="simAudioText">Simulasi Suara Notifikasi</span>
+</button>
+<!-- Audio Wave Visualizer on Trigger (Hidden initially) -->
+<div class="hidden w-full bg-surface-container-lowest rounded-full py-2.5 px-4 shadow-[0_4px_16px_rgba(0,0,0,0.06)] items-center justify-between transition-all" id="soundWaveToast">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary-fixed animate-ping"></span>
+<span class="font-body-sm text-body-sm text-on-surface">“Pembayaran Rp 25.000 via GoPay Diterima”</span>
+</div>
+<div class="flex items-center gap-1 h-4">
+<span class="w-1 bg-primary rounded-full animate-bounce h-2"></span>
+<span class="w-1 bg-secondary-fixed rounded-full animate-bounce h-4" style="animation-delay: 0.1s"></span>
+<span class="w-1 bg-primary rounded-full animate-bounce h-3" style="animation-delay: 0.2s"></span>
+<span class="w-1 bg-secondary-fixed rounded-full animate-bounce h-4" style="animation-delay: 0.15s"></span>
+</div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant text-center px-4">
+      Tidak perlu membuka layar HP saat bertransaksi. Suara pembacaan langsung diumumkan saat ada uang masuk.
+    </p>
+</div>
+</div>
+<script>
+  // Toggle Switch interactive logic
+  function toggleSwitch(element) {
+    const isChecked = element.getAttribute('aria-checked') === 'true';
+    const knob = element.firstElementChild;
+    
+    if (isChecked) {
+      element.setAttribute('aria-checked', 'false');
+      element.classList.remove('bg-primary');
+      element.classList.add('bg-surface-container-high');
+      knob.classList.remove('translate-x-5');
+      knob.classList.add('translate-x-0');
+    } else {
+      element.setAttribute('aria-checked', 'true');
+      element.classList.remove('bg-surface-container-high');
+      element.classList.add('bg-primary');
+      knob.classList.remove('translate-x-0');
+      knob.classList.add('translate-x-5');
+    }
+  }
+
+  // Speaker Output selection toggle
+  function selectOutput(target) {
+    const cardHp = document.getElementById('targetSpeakerHp');
+    const cardBt = document.getElementById('targetSoundboxBt');
+    const checkHp = document.getElementById('checkHp');
+    const checkBt = document.getElementById('checkBt');
+
+    if (target === 'hp') {
+      // HP Active
+      cardHp.className = "output-card cursor-pointer rounded-lg p-space-md bg-primary-container text-on-primary-fixed shadow-[0_8px_24px_rgba(20,27,43,0.12)] transition-all flex flex-col justify-between h-36";
+      cardHp.querySelector('.text-on-surface')?.classList.replace('text-on-surface', 'text-surface-container-lowest');
+      cardHp.querySelector('.text-on-surface-variant')?.classList.replace('text-on-surface-variant', 'text-primary-fixed-dim');
+      checkHp.className = "w-6 h-6 rounded-full bg-secondary-fixed text-primary flex items-center justify-center";
+      checkHp.innerHTML = '<span class="material-symbols-outlined text-[16px] font-bold">check</span>';
+
+      // BT Inactive
+      cardBt.className = "output-card cursor-pointer rounded-lg p-space-md bg-surface-container-lowest text-on-surface shadow-[0_4px_20px_-2px_rgba(17,24,39,0.04)] transition-all flex flex-col justify-between h-36";
+      cardBt.querySelector('.text-surface-container-lowest')?.classList.replace('text-surface-container-lowest', 'text-on-surface');
+      cardBt.querySelector('.text-primary-fixed-dim')?.classList.replace('text-primary-fixed-dim', 'text-on-surface-variant');
+      checkBt.className = "w-6 h-6 rounded-full bg-surface-container-high flex items-center justify-center";
+      checkBt.innerHTML = '<span class="material-symbols-outlined text-[16px] text-surface-container-highest">check</span>';
+    } else {
+      // BT Active
+      cardBt.className = "output-card cursor-pointer rounded-lg p-space-md bg-primary-container text-on-primary-fixed shadow-[0_8px_24px_rgba(20,27,43,0.12)] transition-all flex flex-col justify-between h-36";
+      cardBt.querySelector('.text-on-surface')?.classList.replace('text-on-surface', 'text-surface-container-lowest');
+      cardBt.querySelector('.text-on-surface-variant')?.classList.replace('text-on-surface-variant', 'text-primary-fixed-dim');
+      checkBt.className = "w-6 h-6 rounded-full bg-secondary-fixed text-primary flex items-center justify-center";
+      checkBt.innerHTML = '<span class="material-symbols-outlined text-[16px] font-bold">check</span>';
+
+      // HP Inactive
+      cardHp.className = "output-card cursor-pointer rounded-lg p-space-md bg-surface-container-lowest text-on-surface shadow-[0_4px_20px_-2px_rgba(17,24,39,0.04)] transition-all flex flex-col justify-between h-36";
+      cardHp.querySelector('.text-surface-container-lowest')?.classList.replace('text-surface-container-lowest', 'text-on-surface');
+      cardHp.querySelector('.text-primary-fixed-dim')?.classList.replace('text-primary-fixed-dim', 'text-on-surface-variant');
+      checkHp.className = "w-6 h-6 rounded-full bg-surface-container-high flex items-center justify-center";
+      checkHp.innerHTML = '<span class="material-symbols-outlined text-[16px] text-surface-container-highest">check</span>';
+    }
+  }
+
+  // Voice Preview Simulation
+  let isPreviewing = false;
+  function playVoicePreview() {
+    const icon = document.getElementById('previewIcon');
+    if (isPreviewing) return;
+    
+    isPreviewing = true;
+    icon.innerText = 'graphic_eq';
+    
+    // Web Speech API if supported
+    if ('speechSynthesis' in window) {
+      const msg = new SpeechSynthesisUtterance('Halo kasir, Siti siap membacakan transaksi QRIS.');
+      msg.lang = 'id-ID';
+      msg.rate = parseFloat(document.getElementById('speedValue').innerText) || 1.0;
+      msg.onend = () => {
+        icon.innerText = 'play_arrow';
+        isPreviewing = false;
+      };
+      window.speechSynthesis.speak(msg);
+    } else {
+      setTimeout(() => {
+        icon.innerText = 'play_arrow';
+        isPreviewing = false;
+      }, 1800);
+    }
+  }
+
+  // Full Simulated Payment Notification speech trigger
+  function runSimulatedPaymentSpeech() {
+    const toast = document.getElementById('soundWaveToast');
+    const btnIcon = document.getElementById('simAudioIcon');
+    const btnText = document.getElementById('simAudioText');
+
+    toast.classList.remove('hidden');
+    toast.classList.add('flex');
+    btnIcon.innerText = 'graphic_eq';
+    btnText.innerText = 'Memutar Notifikasi...';
+
+    if ('speechSynthesis' in window) {
+      const utterance = new SpeechSynthesisUtterance('Pembayaran QRIS dua puluh lima ribu rupiah berhasil diterima via GoPay.');
+      utterance.lang = 'id-ID';
+      utterance.rate = 1.05;
+      utterance.onend = () => {
+        setTimeout(() => {
+          toast.classList.add('hidden');
+          toast.classList.remove('flex');
+          btnIcon.innerText = 'volume_up';
+          btnText.innerText = 'Simulasi Suara Notifikasi';
+        }, 1200);
+      };
+      window.speechSynthesis.speak(utterance);
+    } else {
+      setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+        btnIcon.innerText = 'volume_up';
+        btnText.innerText = 'Simulasi Suara Notifikasi';
+      }, 3000);
+    }
+  }
+</script></main><nav class="fixed bottom-0 inset-x-0 z-50 pb-safe pointer-events-none" data-active-classes="bg-primary text-secondary-container shadow-[0_4px_12px_rgba(0,0,0,0.12)]"><div class="max-w-md mx-auto px-margin pb-3"><div class="pointer-events-auto bg-surface-container-lowest/90 backdrop-blur-xl rounded-full p-1.5 shadow-[0_8px_32px_rgba(17,24,39,0.08)] flex items-center justify-between gap-1"><a class="flex-1 h-12 flex items-center justify-center gap-2 rounded-full text-on-surface-variant hover:text-on-surface transition-all duration-200" data-path="qris-kasir" href="#"><span class="material-symbols-outlined text-[22px]">qr_code_2</span><span class="font-label-md text-label-md">QRIS</span></a><a class="flex-1 h-12 flex items-center justify-center gap-2 rounded-full text-on-surface-variant hover:text-on-surface transition-all duration-200" data-path="riwayat-transaksi" href="#"><span class="material-symbols-outlined text-[22px]">notifications_active</span><span class="font-label-md text-label-md">Riwayat</span></a><a aria-current="page" class="flex-1 h-12 flex items-center justify-center gap-2 rounded-full transition-all duration-200 bg-primary text-secondary-container shadow-[0_4px_12px_rgba(0,0,0,0.12)]" data-path="setelan-soundbox" href="#"><span class="material-symbols-outlined text-[22px]">tune</span><span class="font-label-md text-label-md">Setelan</span></a></div></div></nav>
+
+</body></html>
