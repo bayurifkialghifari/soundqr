@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { ClipboardPaste, Plus } from '@lucide/vue'
-
 const {
   profiles,
   addOpen,
@@ -26,30 +24,17 @@ const {
 } = useQrisProfiles()
 
 onMounted(init)
+
+function goBack() {
+  void navigateTo('/setelan')
+}
 </script>
 
 <template>
   <div>
-    <AppHeader
-      title="QRIS saya"
-      eyebrow="QRIS"
-      subtitle="Satu QRIS utama dipakai untuk nominal dinamis."
-      back="/setelan"
-      sticky
-    >
-      <template #actions>
-        <button
-          type="button"
-          class="grid size-9 place-items-center rounded-md text-muted-foreground hover:bg-raised"
-          aria-label="Tambah QRIS"
-          @click="openAdd"
-        >
-          <Plus class="size-5" />
-        </button>
-      </template>
-    </AppHeader>
+    <QrisHero :count="profiles.length" @add="openAdd" @back="goBack" />
 
-    <div class="space-y-5 px-5 pt-3 pb-4">
+    <div class="relative -mt-10 space-y-4 px-5 pb-4">
       <QrisProfileList
         :profiles="profiles"
         @add="openAdd"
@@ -57,14 +42,6 @@ onMounted(init)
         @detail="openDetail"
         @primary="setPrimary"
       />
-
-      <section class="flex items-start gap-2 px-1 text-[11px] leading-4 text-muted-foreground">
-        <ClipboardPaste class="mt-px size-3.5 shrink-0" />
-        <p>
-          Simpan QRIS statis merchant. Nominal dinamis dibuat saat kasir dan tidak mengubah QRIS
-          asli.
-        </p>
-      </section>
     </div>
 
     <QrisAddSheet
