@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronRight, QrCode } from '@lucide/vue'
+import { ChevronRight, QrCode, X } from '@lucide/vue'
 import { formatNumber } from '~/lib/format'
 
 const props = defineProps<{
@@ -36,14 +36,26 @@ const inactive = computed(() => props.disabled || props.amount < 1)
         </button>
       </div>
 
-      <div class="mt-1 flex min-h-[54px] items-baseline">
-        <Money
-          :amount="amount"
-          size="display"
-          :tone="amount > 0 ? 'default' : 'muted'"
-          :class="amount > 0 ? '' : 'opacity-40'"
-        />
-        <span class="mb-1.5 ml-1 inline-block h-6 w-[2px] animate-pulse bg-cta" aria-hidden="true" />
+      <div class="mt-1 flex min-h-[54px] items-end justify-between gap-3">
+        <div class="flex min-w-0 items-baseline">
+          <Money
+            :amount="amount"
+            size="display"
+            :tone="amount > 0 ? 'default' : 'muted'"
+            :class="amount > 0 ? '' : 'opacity-40'"
+          />
+          <span class="mb-1.5 ml-1 inline-block h-6 w-[2px] animate-pulse bg-cta" aria-hidden="true" />
+        </div>
+
+        <button
+          v-if="amount > 0"
+          type="button"
+          class="mb-1 flex shrink-0 items-center gap-1 rounded-full bg-surface-strong px-3 py-1.5 text-[11.5px] font-medium text-muted-foreground transition-colors hover:text-ink"
+          @click="emit('clear')"
+        >
+          <X class="size-3.5" />
+          Hapus
+        </button>
       </div>
 
       <div class="no-scrollbar -mx-0.5 mt-1 flex gap-1.5 overflow-x-auto px-0.5 pb-0.5">
@@ -55,14 +67,6 @@ const inactive = computed(() => props.disabled || props.amount < 1)
           @click="emit('preset', preset)"
         >
           {{ formatNumber(preset) }}
-        </button>
-        <button
-          v-if="amount > 0"
-          type="button"
-          class="shrink-0 rounded-full bg-surface-strong px-3 py-1.5 text-[11.5px] font-medium text-muted-foreground hover:text-ink"
-          @click="emit('clear')"
-        >
-          Hapus
         </button>
       </div>
     </div>
