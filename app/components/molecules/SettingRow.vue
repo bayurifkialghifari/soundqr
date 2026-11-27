@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { NuxtLink } from '#components'
 import { ChevronRight } from '@lucide/vue'
 
 type Tone = 'neutral' | 'brand' | 'blue' | 'violet' | 'paid' | 'review' | 'cta'
@@ -28,7 +29,7 @@ withDefaults(
 
 <template>
   <component
-    :is="to ? 'NuxtLink' : clickable ? 'button' : 'div'"
+    :is="to ? NuxtLink : clickable ? 'button' : 'div'"
     :to="to"
     :type="clickable && !to ? 'button' : undefined"
     class="flex w-full items-center gap-3 px-4 py-3 text-left transition-colors"
