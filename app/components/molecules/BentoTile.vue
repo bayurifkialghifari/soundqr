@@ -22,7 +22,7 @@ const spans: Record<string, string> = {
 
 const tones: Record<string, string> = {
   surface: 'border-hairline bg-surface text-foreground',
-  dark: 'border-ink bg-ink text-paper',
+  dark: 'border-hero bg-hero text-hero-foreground',
   brand: 'border-brand/20 bg-brand-soft text-foreground',
   review: 'border-review/25 bg-review-soft text-foreground',
   dashed: 'border-dashed border-hairline bg-transparent text-foreground',

@@ -18,17 +18,17 @@ const emit = defineEmits<{ access: [] }>()
         <p class="mt-1 truncate text-[17px] leading-tight font-semibold">
           {{ primary ? primary.label : 'Belum ada QRIS' }}
         </p>
-        <p class="mt-0.5 truncate text-[11px] text-paper/60">
+        <p class="mt-0.5 truncate text-[11px] text-hero-foreground/60">
           {{ primary ? primary.merchantName + ' · ' + primary.merchantCity : 'Tambahkan QRIS merchant' }}
         </p>
       </div>
-      <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-paper/10">
+      <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-hero-foreground/10">
         <Store class="size-4" />
       </span>
     </div>
 
-    <div class="flex items-center justify-between gap-2 border-t border-paper/10 pt-2.5">
-      <span class="flex items-center gap-1.5 text-[11px] text-paper/70">
+    <div class="flex items-center justify-between gap-2 border-t border-hero-foreground/10 pt-2.5">
+      <span class="flex items-center gap-1.5 text-[11px] text-hero-foreground/70">
         <BellRing class="size-3.5" />
         {{
           status.platform === 'android'
@@ -41,19 +41,19 @@ const emit = defineEmits<{ access: [] }>()
       <NuxtLink
         v-if="status.platform === 'web'"
         to="/dev"
-        class="text-[11px] font-semibold text-paper underline underline-offset-2"
+        class="text-[11px] font-semibold text-hero-foreground underline underline-offset-2"
       >
         Simulator
       </NuxtLink>
       <button
         v-else-if="!status.listenerEnabled"
         type="button"
-        class="text-[11px] font-semibold text-paper underline underline-offset-2"
+        class="text-[11px] font-semibold text-hero-foreground underline underline-offset-2"
         @click="emit('access')"
       >
         Aktifkan
       </button>
-      <span v-else class="text-[11px] text-paper/60">Siap</span>
+      <span v-else class="text-[11px] text-hero-foreground/60">Siap</span>
     </div>
   </BentoTile>
 </template>

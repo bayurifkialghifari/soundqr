@@ -26,7 +26,7 @@ withDefaults(
     <p
       v-if="caption"
       class="mt-1 text-[11px] leading-4"
-      :class="invert ? 'text-paper/60' : 'text-muted-foreground'"
+      :class="invert ? 'text-hero-foreground/60' : 'text-muted-foreground'"
     >
       {{ caption }}
     </p>

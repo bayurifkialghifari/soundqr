@@ -16,7 +16,7 @@ withDefaults(
     :class="
       cn(
         'text-[10.5px] font-semibold tracking-[0.09em] uppercase',
-        invert ? 'text-paper/60' : 'text-muted-foreground',
+        invert ? 'text-hero-foreground/60' : 'text-muted-foreground',
         $props.class
       )
     "

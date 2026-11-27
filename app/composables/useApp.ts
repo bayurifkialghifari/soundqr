@@ -35,7 +35,7 @@ function applyTheme(theme: AppSettings['theme']) {
   const dark = theme === 'dark' || (theme === 'system' && prefersDark)
   document.documentElement.classList.toggle('dark', dark)
   const meta = document.querySelector('meta[name="theme-color"]')
-  meta?.setAttribute('content', dark ? '#121316' : '#F4F1EA')
+  meta?.setAttribute('content', dark ? '#0a1120' : '#eef1f6')
 }
 
 async function refreshSummary() {
