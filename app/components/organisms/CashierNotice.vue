@@ -13,7 +13,7 @@ const needsAccess = computed(() => props.platform === 'android' && !props.listen
 </script>
 
 <template>
-  <BentoTile v-if="needsAccess" span="wide" tone="review" padding="sm" class="flex items-start gap-3">
+  <BentoTile v-if="needsAccess" span="wide" tone="review" padding="sm" class="flex items-start gap-3 border-0 shadow-card">
     <BellRing class="mt-0.5 size-4 shrink-0 text-review" />
     <div class="min-w-0 flex-1">
       <p class="text-[12.5px] font-medium text-review">Akses notifikasi belum aktif</p>
@@ -38,38 +38,41 @@ const needsAccess = computed(() => props.platform === 'android' && !props.listen
     </button>
   </BentoTile>
 
-  <template v-else>
-    <BentoTile padding="sm" class="flex min-h-[96px] flex-col justify-between">
-      <div class="flex items-center justify-between">
-        <BellRing class="size-4" :class="platform === 'android' ? 'text-paid' : 'text-muted-foreground'" />
-        <StatusDot :tone="platform === 'android' ? 'paid' : 'neutral'">
-          {{ platform === 'android' ? 'Aktif' : 'Web' }}
-        </StatusDot>
-      </div>
-      <div>
-        <p class="text-[13px] font-semibold">
+  <BentoTile v-else span="wide" padding="none" class="divide-y divide-hairline border-0 shadow-card">
+    <div class="flex items-center gap-3 px-4 py-3">
+      <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand">
+        <BellRing class="size-[18px]" />
+      </span>
+      <div class="min-w-0 flex-1">
+        <p class="text-[12.5px] font-semibold">
           {{ platform === 'android' ? 'Notifikasi aktif' : 'Pratinjau web' }}
         </p>
-        <NuxtLink
-          v-if="platform === 'web'"
-          to="/dev"
-          class="mt-0.5 inline-flex items-center gap-1 text-[11px] font-medium text-paid"
-        >
-          <MonitorSmartphone class="size-3" />
-          Buka simulator
-        </NuxtLink>
-        <p v-else class="mt-0.5 text-[11px] leading-4 text-muted-foreground">Berjalan di latar</p>
+        <p class="mt-0.5 text-[11px] text-muted-foreground">
+          {{ platform === 'android' ? 'Berjalan di latar belakang' : 'Uji notifikasi lewat simulator' }}
+        </p>
       </div>
-    </BentoTile>
+      <NuxtLink
+        v-if="platform === 'web'"
+        to="/dev"
+        class="flex items-center gap-1 rounded-full bg-surface-strong px-2.5 py-1.5 text-[10.5px] font-semibold text-brand"
+      >
+        <MonitorSmartphone class="size-3" />
+        Simulator
+      </NuxtLink>
+      <StatusDot v-else tone="paid">Aktif</StatusDot>
+    </div>
 
-    <BentoTile padding="sm" class="flex min-h-[96px] flex-col justify-between">
-      <Volume2 class="size-4 text-muted-foreground" />
-      <div>
-        <p class="text-[13px] font-semibold">Suara</p>
-        <p class="mt-0.5 text-[11px] leading-4 text-muted-foreground">
+    <div class="flex items-center gap-3 px-4 py-3">
+      <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-review-soft text-review">
+        <Volume2 class="size-[18px]" />
+      </span>
+      <div class="min-w-0 flex-1">
+        <p class="text-[12.5px] font-semibold">Suara</p>
+        <p class="mt-0.5 text-[11px] text-muted-foreground">
           {{ engine === 'piper' ? 'Piper · lokal' : 'Suara sistem' }}
         </p>
       </div>
-    </BentoTile>
-  </template>
+      <NuxtLink to="/setelan/suara" class="text-[11px] font-medium text-brand">Atur</NuxtLink>
+    </div>
+  </BentoTile>
 </template>

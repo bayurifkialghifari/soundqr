@@ -19,7 +19,7 @@ function press(key: string) {
       v-for="key in keys"
       :key="key"
       type="button"
-      class="flex h-[52px] items-center justify-center rounded-lg border border-hairline bg-paper text-[19px] font-medium transition-[background-color,transform] duration-100 select-none hover:bg-raised active:scale-[0.97] active:bg-raised disabled:opacity-40"
+      class="flex h-12 items-center justify-center rounded-xl bg-surface-strong text-[21px] font-medium transition-[background-color,transform] duration-100 select-none hover:bg-raised active:scale-[0.97] active:bg-raised disabled:opacity-40"
       :aria-label="key === 'back' ? 'Hapus' : key"
       :disabled="props.disabled"
       @click="press(key)"

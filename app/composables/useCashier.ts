@@ -1,8 +1,8 @@
 import { MonitorSmartphone, Moon, Sun } from '@lucide/vue'
 import { toast } from 'vue-sonner'
 import { expireStaleCharges } from '~/lib/db/repo'
-import { openNotificationSettings } from '~/lib/native'
 import { formatNumber } from '~/lib/format'
+import { openNotificationSettings } from '~/lib/native'
 import type { QrisCharge } from '~/lib/types'
 
 /**
@@ -16,7 +16,6 @@ export function useCashier() {
     pendingCharges,
     refresh: refreshQris,
     createDynamicCharge,
-    cancelCharge,
   } = useQris()
   const { transactions, refresh: refreshTransactions } = useTransactions()
   const { cycle } = useTheme()
@@ -26,9 +25,6 @@ export function useCashier() {
   const feeValue = ref(0)
   const feeOpen = ref(false)
   const creating = ref(false)
-  const sheetOpen = ref(false)
-  const activeCharge = ref<QrisCharge | null>(null)
-  const now = ref(Date.now())
 
   const quickAmounts = [10_000, 15_000, 20_000, 25_000, 50_000, 100_000]
 
@@ -48,25 +44,10 @@ export function useCashier() {
     return `+${fee.value.value}%`
   })
 
-  const pending = computed(() => pendingCharges.value[0] ?? null)
   const recent = computed(() => transactions.value.slice(0, 6))
   const themeIcon = computed(() =>
     settings.value.theme === 'dark' ? Moon : settings.value.theme === 'light' ? Sun : MonitorSmartphone
   )
-
-  const remaining = computed(() => {
-    if (!activeCharge.value?.expiresAt) return null
-    return Math.max(0, Math.floor((activeCharge.value.expiresAt - now.value) / 1000))
-  })
-
-  const remainingLabel = computed(() => {
-    if (remaining.value == null) return 'Tanpa batas waktu'
-    const minutes = Math.floor(remaining.value / 60)
-    const seconds = remaining.value % 60
-    return `Berlaku ${minutes}:${String(seconds).padStart(2, '0')}`
-  })
-
-  let tick: ReturnType<typeof setInterval> | null = null
 
   async function init() {
     await expireStaleCharges()
@@ -76,21 +57,6 @@ export function useCashier() {
       refreshStatus(),
       refreshSummary(),
     ])
-    tick = setInterval(() => {
-      now.value = Date.now()
-      if (activeCharge.value?.expiresAt && activeCharge.value.expiresAt <= now.value) {
-        sheetOpen.value = false
-        activeCharge.value = null
-        toast.message('QRIS kedaluwarsa', {
-          description: 'Buat nominal baru untuk melanjutkan.',
-        })
-      }
-    }, 1_000)
-  }
-
-  function dispose() {
-    if (tick) clearInterval(tick)
-    tick = null
   }
 
   function pushDigit(value: string) {
@@ -134,10 +100,8 @@ export function useCashier() {
     try {
       await expireStaleCharges()
       const charge = await createDynamicCharge({ amount: amount.value, fee: fee.value })
-      activeCharge.value = charge
-      sheetOpen.value = true
       digits.value = ''
-      toast.success('QRIS dinamis dibuat')
+      await navigateTo(`/qr/${charge.id}`)
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Gagal membuat QRIS.')
     } finally {
@@ -146,16 +110,7 @@ export function useCashier() {
   }
 
   function openCharge(charge: QrisCharge) {
-    activeCharge.value = charge
-    sheetOpen.value = true
-  }
-
-  async function cancelActive() {
-    if (!activeCharge.value) return
-    await cancelCharge(activeCharge.value.id)
-    sheetOpen.value = false
-    activeCharge.value = null
-    toast.message('QRIS dibatalkan')
+    void navigateTo(`/qr/${charge.id}`)
   }
 
   async function openNotificationAccess() {
@@ -169,19 +124,12 @@ export function useCashier() {
     setTimeout(() => void refreshStatus(), 1_200)
   }
 
-  function showRemaining(charge: QrisCharge): string {
-    if (!charge.expiresAt) return '—'
-    const seconds = Math.max(0, Math.floor((charge.expiresAt - Date.now()) / 1_000))
-    return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`
-  }
-
   return {
     settings,
     status,
     today,
     primary,
     pendingCharges,
-    pending,
     recent,
     digits,
     amount,
@@ -190,14 +138,10 @@ export function useCashier() {
     feeLabel,
     feeOpen,
     creating,
-    sheetOpen,
-    activeCharge,
-    remainingLabel,
     themeIcon,
     quickAmounts,
     cycle,
     init,
-    dispose,
     pushDigit,
     backspace,
     setAmount,
@@ -205,9 +149,7 @@ export function useCashier() {
     setPresetFee,
     createCharge,
     openCharge,
-    cancelActive,
     openNotificationAccess,
     refreshStatus,
-    showRemaining,
   }
 }

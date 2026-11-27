@@ -20,7 +20,7 @@ function remainingLabel(charge: QrisCharge): string {
   <BentoTile
     as="button"
     padding="sm"
-    class="flex min-h-[96px] flex-col justify-between hover:bg-raised/40"
+    class="flex min-h-[96px] flex-col justify-between border-0 shadow-card hover:bg-raised/40"
     @click="navigateTo('/setelan/qris')"
   >
     <div class="flex items-center justify-between">
@@ -40,7 +40,7 @@ function remainingLabel(charge: QrisCharge): string {
   <BentoTile
     as="button"
     padding="sm"
-    class="flex min-h-[96px] flex-col justify-between hover:bg-raised/40"
+    class="flex min-h-[96px] flex-col justify-between border-0 shadow-card hover:bg-raised/40"
     @click="charges.length ? emit('open', charges[0]!) : navigateTo('/setelan/qris')"
   >
     <div class="flex items-center justify-between">
@@ -55,7 +55,7 @@ function remainingLabel(charge: QrisCharge): string {
     </div>
   </BentoTile>
 
-  <BentoTile v-if="charges.length" span="wide" padding="none">
+  <BentoTile v-if="charges.length" span="wide" padding="none" class="border-0 shadow-card">
     <div class="flex items-center justify-between px-3.5 pt-3">
       <TileLabel>Menunggu pembayaran</TileLabel>
       <span class="text-[10.5px] font-medium text-muted-foreground">{{ charges.length }} tagihan</span>

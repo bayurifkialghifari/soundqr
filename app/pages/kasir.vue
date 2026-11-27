@@ -14,14 +14,10 @@ const {
   feeLabel,
   feeOpen,
   creating,
-  sheetOpen,
-  activeCharge,
-  remainingLabel,
   themeIcon,
   quickAmounts,
   cycle,
   init,
-  dispose,
   pushDigit,
   backspace,
   setAmount,
@@ -29,65 +25,71 @@ const {
   setPresetFee,
   createCharge,
   openCharge,
-  cancelActive,
   openNotificationAccess,
   refreshStatus,
 } = useCashier()
 
+const merchantName = computed(() => primary.value?.label || 'Kasir')
+
+function showStatic() {
+  if (primary.value) void navigateTo(`/qr/${primary.value.id}`)
+  else void navigateTo('/setelan/qris')
+}
+
+function focusAmount() {
+  document.getElementById('nominal')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+}
+
 onMounted(init)
-onBeforeUnmount(dispose)
 </script>
 
 <template>
   <div>
-    <AppHeader title="Kasir" eyebrow="SoundQR" subtitle="Nominal masuk, langsung diumumkan.">
-      <template #actions>
-        <button
-          type="button"
-          class="grid size-9 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-raised"
-          aria-label="Ganti tema"
-          @click="cycle"
-        >
-          <component :is="themeIcon" class="size-[18px]" />
-        </button>
-      </template>
-    </AppHeader>
+    <CashierHero
+      :total="today.total"
+      :count="today.count"
+      :merchant-name="merchantName"
+      :has-profile="Boolean(primary)"
+      :theme-icon="themeIcon"
+      @theme="cycle"
+      @show="showStatic"
+      @amount="focusAmount"
+    />
 
-    <div class="px-5">
-      <BentoGrid>
-        <CashierSummary :total="today.total" :count="today.count" />
+    <div class="mt-4 space-y-3 px-5">
+      <CashierAmountPad
+        id="nominal"
+        :amount="amount"
+        :fee-label="feeLabel"
+        :disabled="creating"
+        :quick-amounts="quickAmounts"
+        @digit="pushDigit"
+        @backspace="backspace"
+        @preset="setAmount"
+        @clear="clearAmount"
+        @fee="feeOpen = true"
+        @create="createCharge"
+      />
 
-        <CashierNotice
-          :platform="status.platform"
-          :listener-enabled="status.listenerEnabled"
-          :engine="settings.tts.engine"
-          @open="openNotificationAccess"
-          @refresh="refreshStatus"
-        />
+      <CashierNotice
+        :platform="status.platform"
+        :listener-enabled="status.listenerEnabled"
+        :engine="settings.tts.engine"
+        @open="openNotificationAccess"
+        @refresh="refreshStatus"
+      />
 
-        <CashierAmountPad
-          :amount="amount"
-          :fee-label="feeLabel"
-          :disabled="creating"
-          :quick-amounts="quickAmounts"
-          @digit="pushDigit"
-          @backspace="backspace"
-          @preset="setAmount"
-          @clear="clearAmount"
-          @fee="feeOpen = true"
-          @create="createCharge"
-        />
-
+      <div class="grid grid-cols-2 gap-2.5">
         <CashierPendingCharges
           :primary="primary"
           :charges="pendingCharges"
           @open="openCharge"
         />
+      </div>
 
-        <CashierRecent :transactions="recent" />
-      </BentoGrid>
+      <CashierRecent :transactions="recent" />
 
-      <div class="mt-4 flex items-start gap-2 px-1 pb-2 text-[11px] leading-4 text-muted-foreground">
+      <div class="flex items-start gap-2 px-1 pb-2 text-[11px] leading-4 text-muted-foreground">
         <CircleQuestionMark class="mt-px size-3.5 shrink-0" />
         <p>
           QRIS dinamis dibuat lokal dan bukan bukti pembayaran. Pengumuman suara berasal dari
@@ -95,13 +97,6 @@ onBeforeUnmount(dispose)
         </p>
       </div>
     </div>
-
-    <QrisPaymentSheet
-      v-model="sheetOpen"
-      :charge="activeCharge"
-      :remaining-label="remainingLabel"
-      @cancel="cancelActive"
-    />
 
     <FeeSheet
       v-model="feeOpen"

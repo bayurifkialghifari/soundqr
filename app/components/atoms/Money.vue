@@ -7,11 +7,12 @@ const props = withDefaults(
   defineProps<{
     amount: number
     withCurrency?: boolean
+    sign?: 'none' | 'plus' | 'minus'
     size?: 'sm' | 'md' | 'lg' | 'xl' | 'display'
     tone?: 'default' | 'paid' | 'muted' | 'danger'
     class?: HTMLAttributes['class']
   }>(),
-  { withCurrency: true, size: 'md', tone: 'default' }
+  { withCurrency: true, sign: 'none', size: 'md', tone: 'default' }
 )
 
 const sizes: Record<string, string> = {
@@ -41,6 +42,13 @@ const tones: Record<string, string> = {
       )
     "
   >
+    <span
+      v-if="props.sign !== 'none'"
+      class="mr-0.5 text-[0.8em] font-semibold"
+      aria-hidden="true"
+    >
+      {{ props.sign === 'plus' ? '+' : '−' }}
+    </span>
     <span v-if="props.withCurrency" class="mr-1 text-[0.55em] font-medium tracking-normal opacity-55">Rp</span>
     {{ formatNumber(props.amount) }}
   </span>

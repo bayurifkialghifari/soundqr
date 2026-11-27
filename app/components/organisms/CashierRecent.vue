@@ -6,11 +6,11 @@ defineProps<{ transactions: Transaction[] }>()
 </script>
 
 <template>
-  <BentoTile span="wide" padding="none" class="overflow-hidden">
-    <div class="flex items-center justify-between px-3.5 pt-3.5">
+  <section class="overflow-hidden rounded-card bg-surface shadow-card">
+    <div class="flex items-center justify-between px-4 pt-4">
       <div>
         <TileLabel>Terakhir</TileLabel>
-        <h2 class="mt-0.5 text-[15px] font-semibold tracking-tight">Notifikasi masuk</h2>
+        <h2 class="mt-0.5 text-[15px] font-semibold tracking-tight">Transaksi terakhir</h2>
       </div>
       <NuxtLink
         to="/riwayat"
@@ -41,5 +41,5 @@ defineProps<{ transactions: Transaction[] }>()
         Coba simulator
       </Button>
     </div>
-  </BentoTile>
+  </section>
 </template>
