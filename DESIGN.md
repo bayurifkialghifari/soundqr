@@ -267,8 +267,9 @@ Aturan:
 ### 6.4 Riwayat
 
 ```
-header: Riwayat + muat ulang
-hero gradasi: total hari ini + jumlah + rata-rata + perlu tinjau
+hero gradasi: logo + Riwayat + subjudul + muat ulang
+  └─ “Masuk hari ini” + nominal + jumlah transaksi
+kartu ringkasan putih (menumpuk hero): rata-rata + perlu tinjau
 filter: Semua / Tinjau / Cocok QRIS (pill oranye saat aktif)
 grup per hari
   ├─ judul hari + total masuk + jumlah entri
@@ -278,6 +279,10 @@ grup per hari
 
 Aturan:
 
+- Riwayat memakai hero gradasi penuh seperti kasir dan setelan; kartu ringkasan
+  menumpuk hero dengan `-mt-10`.
+- Di tablet, ringkasan dan filter di kolom kiri, daftar transaksi di kolom
+  kanan; daftar mulai di bawah hero (`md:pt-10`).
 - Nominal masuk memakai `--paid` dengan tanda `+`.
 - Setiap baris punya logo brand asli dari `public/brands/`; fallback ke inisial.
 - Baris yang perlu ditinjau memakai `--review`, bukan merah.
@@ -330,7 +335,8 @@ Aturan:
 - Tablet: input di kolom kiri, hasil parsing dan spool di kolom kanan.
 - Chip contoh memakai `brand-soft`; chip aktif memakai `--brand`.
 - Jangan menampilkan payload mentah panjang; ringkas jadi dua kolom metadata.
-- Ingest tetap memakai dedupe produksi dan menulis ke riwayat nyata.
+- Ingest tetap memakai dedupe produksi dan menulis ke riwayat nyata, tetapi
+  jangan menampilkan catatan dedupe/ingest di layar; itu detail internal.
 
 ### 6.7 Data & cadangan
 
@@ -460,7 +466,7 @@ Aturan:
 | Onboarding | `OnboardingStep`, `OnboardingIntro`, `OnboardingArt`, `FeatureArt` |
 | Kasir | `CashierHero`, `CashierAmountPad`, `AmountKeypad`, `CashierNotice`, `CashierPendingCharges`, `CashierRecent` |
 | QRIS | `pages/qr/[id].vue`, `QrCanvas`, `QrisProfileList`, `QrisDetailSheet` |
-| Riwayat | `HistorySummary`, `TransactionFilterBar`, `TransactionList`, `TransactionItem`, `BrandMark` |
+| Riwayat | `HistoryHero`, `HistorySummary`, `TransactionFilterBar`, `TransactionList`, `TransactionItem`, `BrandMark` |
 | Setelan | `SettingsHero`, `SettingsAccountCard`, `SettingsMenu`, `SourceList` |
 | Subhalaman | `SubpageHero`, `StorageSummary`, `DataExportGroup`, `DataCleanupGroup`, `VoiceEnginePicker`, `VoiceTemplatePicker`, `VoiceTuning`, `VoicePreview`, `SecurityStatusCard` |
 | Simulator | `SimulatorStatus`, `FixturePicker`, `SimulatorInput`, `ParseResultCard`, `SpoolPanel` |
