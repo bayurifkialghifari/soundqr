@@ -9,6 +9,8 @@ export interface AmountCandidate {
 }
 
 const CURRENCY_PATTERN = /(?:rp\.?|idr)\s*([0-9][0-9.,\s]*)/gi
+const LABEL_PATTERN =
+  /(?:sebesar|nominal|jumlah|total)\s*:?\s*(?:rp\.?|idr)?\s*([0-9][0-9.,]*)/gi
 const SUFFIX_PATTERN = /([0-9]+(?:[.,][0-9]+)?)\s*(rb|ribu|jt|juta|k)\b/gi
 const PLAIN_PATTERN = /\b([0-9]{1,3}(?:[.,][0-9]{3})+|[0-9]{4,})(?:[.,][0-9]{2})?\b/g
 
@@ -48,7 +50,7 @@ function normalizeNumber(raw: string, unit?: string): number | null {
   } else if (lastDot >= 0 || lastComma >= 0) {
     const separator = lastDot >= 0 ? '.' : ','
     const parts = cleaned.split(separator)
-    const fraction = parts[parts.length - 1]
+    const fraction = parts[parts.length - 1] ?? ''
 
     if (parts.length > 2) {
       normalized = parts.join('')
@@ -106,8 +108,20 @@ export function extractAmountCandidates(text: string): AmountCandidate[] {
     })
   }
 
-  for (const match of text.matchAll(SUFFIX_PATTERN)) {
-    const raw = match[0]
+  for (const match of text.matchAll(LABEL_PATTERN)) {
+    const raw = match[1]?.trim() ?? ''
+    const value = normalizeNumber(raw)
+    if (value == null || match.index == null) continue
+    push({
+      value,
+      raw: match[0],
+      index: match.index,
+      score: 3 + contextScore(text, match.index, match[0]),
+      source: 'plain',
+    })
+  }
+
+  for (const match of text.matchAll(SUFFIX_PATTERN)) {    const raw = match[0]
     const value = normalizeNumber(match[1] ?? '', match[2])
     if (value == null || match.index == null) continue
     push({

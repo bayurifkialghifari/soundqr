@@ -174,6 +174,37 @@
     border-color: var(--hairline);
   }
 
+  .micro-label {
+    font-size: 10.5px;
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .soundwave {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    height: 22px;
+  }
+
+  .soundwave .soundbar {
+    display: block;
+    width: 3px;
+    height: 20px;
+    border-radius: 999px;
+    background: var(--paid);
+  }
+
+  .receipt-edge {
+    background-image: radial-gradient(circle at 6px 0, transparent 5px, var(--surface) 5.5px);
+    background-size: 12px 12px;
+    background-repeat: repeat-x;
+    background-position: top;
+  }
+
   .text-balance {
     text-wrap: balance;
   }

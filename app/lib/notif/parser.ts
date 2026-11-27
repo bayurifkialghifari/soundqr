@@ -10,8 +10,7 @@ const SENDER_STOP_WORDS =
   /\s+(?:telah|berhasil|pada|dengan|sebesar|senilai|melalui|untuk|ke|di)\b.*$/i
 
 function cleanSender(raw: string): string | null {
-  let value = raw
-    .split('\n')[0]
+  let value = (raw.split('\n')[0] ?? '')
     .split(/[.,!?]/)[0]
     ?.replace(SENDER_STOP_WORDS, '')
     .trim()

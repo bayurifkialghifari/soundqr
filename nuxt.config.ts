@@ -5,13 +5,6 @@ export default defineNuxtConfig({
   devtools: { enabled: false },
   telemetry: false,
 
-  modules: ['shadcn-nuxt'],
-
-  shadcn: {
-    prefix: '',
-    componentDir: '@/components/ui',
-  },
-
   css: ['~/assets/css/main.css'],
 
   vite: {

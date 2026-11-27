@@ -1,0 +1,60 @@
+<script setup lang="ts">
+import { RotateCcw } from '@lucide/vue'
+
+const {
+  filters,
+  reviewCount,
+  loading,
+  filter,
+  selected,
+  detailOpen,
+  confirmDelete,
+  busy,
+  groups,
+  meta,
+  init,
+  openDetail,
+  updateSelected,
+  replay,
+  deleteSelected,
+  copyRaw,
+  refreshAll,
+} = useTransactionReview()
+
+onMounted(init)
+</script>
+
+<template>
+  <div>
+    <AppHeader title="Riwayat" eyebrow="Pembayaran" subtitle="Semua notifikasi yang pernah dibaca." sticky>
+      <template #actions>
+        <button
+          type="button"
+          class="grid size-9 place-items-center rounded-md text-muted-foreground hover:bg-raised"
+          aria-label="Muat ulang"
+          @click="refreshAll"
+        >
+          <RotateCcw class="size-4" :class="loading ? 'animate-spin' : ''" />
+        </button>
+      </template>
+    </AppHeader>
+
+    <div class="px-5 pt-3">
+      <TransactionFilterBar v-model:filter="filter" :filters="filters" :review-count="reviewCount" />
+    </div>
+
+    <TransactionList :groups="groups" :filter="filter" @open="openDetail" />
+
+    <TransactionDetailSheet
+      v-model="detailOpen"
+      :selected="selected"
+      :meta="meta"
+      :busy="busy"
+      :confirm-delete="confirmDelete"
+      @status="updateSelected"
+      @replay="replay"
+      @copy="copyRaw"
+      @delete="deleteSelected"
+    />
+  </div>
+</template>

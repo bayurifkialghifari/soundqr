@@ -23,12 +23,13 @@ async function installWebComponent(): Promise<void> {
   if (!isWeb()) return
 
   const { defineCustomElements } = await import('jeep-sqlite/loader')
-  defineCustomElements(window)
+  await defineCustomElements(window)
 
   let element = document.querySelector('jeep-sqlite')
   if (!element) {
     element = document.createElement('jeep-sqlite')
     element.setAttribute('style', 'display:none')
+    element.setAttribute('wasmPath', '/assets')
     document.body.appendChild(element)
   }
 
@@ -112,6 +113,11 @@ export async function getDatabase(): Promise<SQLiteDBConnection> {
     await installWebComponent()
 
     sqlite = new SQLiteConnection(CapacitorSQLite)
+
+    if (isWeb()) {
+      await sqlite.initWebStore()
+    }
+
     const consistency = await sqlite.checkConnectionsConsistency()
     const connection = await sqlite.isConnection(DB_NAME, false)
 
@@ -133,7 +139,6 @@ export async function getDatabase(): Promise<SQLiteDBConnection> {
     await seed(db)
 
     if (isWeb() && sqlite) {
-      await sqlite.initWebStore()
       await sqlite.saveToStore(DB_NAME)
     }
 
@@ -188,19 +193,51 @@ export async function execute(statements: string): Promise<void> {
   scheduleWebSave()
 }
 
+/**
+ * Connection handed to `withTransaction` callbacks. Statements run with the
+ * plugin's own transaction flag disabled so the outer transaction is the only
+ * one in play. Passing `BEGIN`/`COMMIT` as raw SQL would nest transactions on
+ * both the web (jeep-sqlite) and native (Android) implementations.
+ */
+export interface TxConnection {
+  query<T = Record<string, unknown>>(
+    statement: string,
+    values?: unknown[]
+  ): Promise<{ values?: T[] }>
+  run(statement: string, values?: unknown[]): Promise<unknown>
+  execute(statements: string): Promise<unknown>
+}
+
+let transactionQueue: Promise<unknown> = Promise.resolve()
+
 export async function withTransaction(
-  callback: (connection: SQLiteDBConnection) => Promise<void>
+  callback: (connection: TxConnection) => Promise<void>
 ): Promise<void> {
-  const connection = await getDatabase()
-  await connection.execute('BEGIN TRANSACTION;')
-  try {
-    await callback(connection)
-    await connection.execute('COMMIT;')
-    scheduleWebSave()
-  } catch (error) {
-    await connection.execute('ROLLBACK;')
-    throw error
-  }
+  const next = transactionQueue.then(async () => {
+    const connection = await getDatabase()
+    const tx: TxConnection = {
+      query: (statement, values = []) => connection.query(statement, values),
+      run: (statement, values = []) => connection.run(statement, values, false),
+      execute: (statements) => connection.execute(statements, false),
+    }
+
+    await connection.beginTransaction()
+    try {
+      await callback(tx)
+      await connection.commitTransaction()
+      scheduleWebSave()
+    } catch (error) {
+      try {
+        await connection.rollbackTransaction()
+      } catch {
+        // The transaction may already be closed by a failed statement.
+      }
+      throw error
+    }
+  })
+
+  transactionQueue = next.catch(() => undefined)
+  return next
 }
 
 export async function resetDatabase(): Promise<void> {

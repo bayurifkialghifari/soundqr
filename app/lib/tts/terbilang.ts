@@ -57,7 +57,7 @@ export function terbilang(value: number): string {
 
   const parts: string[] = []
   for (let index = groups.length - 1; index >= 0; index -= 1) {
-    const group = groups[index]
+    const group = groups[index] ?? 0
     if (group === 0) continue
 
     if (index === 1 && group === 1) {
@@ -65,7 +65,7 @@ export function terbilang(value: number): string {
       continue
     }
 
-    parts.push(`${tigaDigit(group)} ${SKALA[index]}`.trim())
+    parts.push(`${tigaDigit(group)} ${SKALA[index] ?? ''}`.trim())
   }
 
   const result = parts.join(' ').replace(/\s+/g, ' ').trim()

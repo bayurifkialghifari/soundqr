@@ -1,0 +1,122 @@
+import { Capacitor, registerPlugin } from '@capacitor/core'
+import templates from '~~/shared/notification-templates.json'
+import type { InstalledApp, NativeConfig, SystemStatus } from './types'
+
+export interface SoundQrNativePlugin {
+  getStatus(): Promise<SystemStatus>
+  openNotificationSettings(): Promise<void>
+  openAppSettings(): Promise<void>
+  requestBatteryExemption(): Promise<{ granted: boolean }>
+  listInstalledApps(): Promise<{ apps: InstalledApp[] }>
+  syncConfig(options: { config: string; templates: string }): Promise<void>
+  readSpool(): Promise<{ content: string; size: number }>
+  clearSpool(): Promise<void>
+  speak(options: {
+    text: string
+    speed: number
+    pitch: number
+    volume: number
+    engine: string
+  }): Promise<{ engine: string }>
+  stop(): Promise<void>
+  setBrightness(options: { value: number }): Promise<void>
+  getDeviceInfo(): Promise<{
+    model: string
+    manufacturer: string
+    android: string
+    appVersion: string
+  }>
+}
+
+export const SoundQrNative = registerPlugin<SoundQrNativePlugin>('SoundQrNative')
+
+export function isNative(): boolean {
+  return Capacitor.isNativePlatform()
+}
+
+export function isAndroid(): boolean {
+  return Capacitor.getPlatform() === 'android'
+}
+
+export async function getStatus(): Promise<SystemStatus> {
+  if (!isAndroid()) {
+    return {
+      listenerEnabled: false,
+      serviceConnected: false,
+      batteryOptimized: false,
+      platform: 'web',
+    }
+  }
+
+  try {
+    return await SoundQrNative.getStatus()
+  } catch {
+    return {
+      listenerEnabled: false,
+      serviceConnected: false,
+      batteryOptimized: false,
+      platform: 'android',
+    }
+  }
+}
+
+export async function syncNativeConfig(config: NativeConfig): Promise<void> {
+  if (!isAndroid()) return
+  try {
+    await SoundQrNative.syncConfig({
+      config: JSON.stringify(config),
+      templates: JSON.stringify(templates),
+    })
+  } catch {
+    // Listener keeps the last known config when a sync fails.
+  }
+}
+
+export async function openNotificationSettings(): Promise<boolean> {
+  if (!isAndroid()) return false
+  try {
+    await SoundQrNative.openNotificationSettings()
+    return true
+  } catch {
+    return false
+  }
+}
+
+export async function requestBatteryExemption(): Promise<boolean> {
+  if (!isAndroid()) return false
+  try {
+    const result = await SoundQrNative.requestBatteryExemption()
+    return result.granted
+  } catch {
+    return false
+  }
+}
+
+export async function listInstalledApps(): Promise<InstalledApp[]> {
+  if (!isAndroid()) return []
+  try {
+    const result = await SoundQrNative.listInstalledApps()
+    return result.apps ?? []
+  } catch {
+    return []
+  }
+}
+
+export async function readSpool(): Promise<string> {
+  if (!isAndroid()) return ''
+  try {
+    const result = await SoundQrNative.readSpool()
+    return result.content ?? ''
+  } catch {
+    return ''
+  }
+}
+
+export async function clearSpool(): Promise<void> {
+  if (!isAndroid()) return
+  try {
+    await SoundQrNative.clearSpool()
+  } catch {
+    // Nothing to clear.
+  }
+}
