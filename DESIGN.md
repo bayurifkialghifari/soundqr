@@ -274,14 +274,24 @@ Aturan:
 ### 6.5 Setelan
 
 ```
-header: Setelan
-kartu merchant + status
-grup menu: Notifikasi, QRIS, Data, Suara, Keamanan, Lainnya
-baris: ikon + label + nilai ringkas + chevron
+hero gradasi biru → teal
+  ├─ logo + “Setelan” + subjudul
+  └─ tombol simulator
+kartu merchant putih (menumpuk hero)
+  ├─ ikon toko + nama QRIS + merchant · kota
+  └─ status notifikasi + aksi (Simulator / Aktifkan)
+dua kartu: Tema | Keamanan
+grup menu: Notifikasi, QRIS, Riwayat & data, Lainnya
+footer: Offline by design + versi
 ```
 
 Aturan:
 
+- Setelan memakai hero gradasi yang sama dengan kasir dan riwayat; ini yang
+  membedakan halaman utama setelan dari subhalaman.
+- Kartu merchant menumpuk hero dengan `-mt-10` dan `shadow-float`.
+- Subhalaman setelan memakai header ringkas di atas latar `--background`,
+  bukan hero penuh, agar tetap ringan.
 - Daftar menu tetap berupa baris, bukan grid, agar mudah dipindai.
 - Status memakai teks + titik; jangan hanya warna.
 - QRIS saya menampilkan kartu utama dengan QR asli dan badge “QRIS utama”.
