@@ -286,11 +286,24 @@
 
 .app-frame {
   width: 100%;
-  max-width: 29rem;
+  max-width: 100%;
   min-height: 100dvh;
   margin-inline: auto;
   background: var(--background);
   position: relative;
+}
+
+@media (min-width: 768px) {
+  .app-frame {
+    max-width: 48rem;
+    border-inline: 1px solid var(--hairline);
+  }
+}
+
+@media (min-width: 1024px) {
+  .app-frame {
+    max-width: 64rem;
+  }
 }
 
 html [data-sonner-toaster][data-theme] {
@@ -299,12 +312,6 @@ html [data-sonner-toaster][data-theme] {
   --normal-border: var(--hairline);
   --border-radius: 1rem;
   font-family: var(--font-sans);
-}
-
-@media (min-width: 640px) {
-  .app-frame {
-    border-inline: 1px solid var(--hairline);
-  }
 }
 
 .page-enter-active,

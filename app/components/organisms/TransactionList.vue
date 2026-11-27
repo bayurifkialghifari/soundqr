@@ -18,8 +18,8 @@ function paidTotal(items: Transaction[]): number {
 </script>
 
 <template>
-  <div class="mt-4 pb-6">
-    <div v-if="groups.length" class="space-y-4 px-5">
+  <div class="mt-4 pb-6 md:mt-0 md:pb-0">
+    <div v-if="groups.length" class="space-y-4 px-5 md:px-0">
       <section v-for="group in groups" :key="group.label">
         <div class="flex items-center justify-between gap-3 px-1">
           <h2 class="text-[13px] font-semibold">{{ group.label }}</h2>

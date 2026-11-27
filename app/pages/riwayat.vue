@@ -41,17 +41,27 @@ onMounted(init)
       </template>
     </AppHeader>
 
-    <div class="space-y-4 px-5 pt-3">
-      <HistorySummary
-        :today-total="todayTotal"
-        :today-count="todayCount"
-        :review-count="reviewCount"
-      />
+    <div class="px-5 pt-3 md:px-8">
+      <div
+        class="md:grid md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:items-start md:gap-6"
+      >
+        <div class="space-y-4">
+          <HistorySummary
+            :today-total="todayTotal"
+            :today-count="todayCount"
+            :review-count="reviewCount"
+          />
 
-      <TransactionFilterBar v-model:filter="filter" :filters="filters" :review-count="reviewCount" />
+          <TransactionFilterBar
+            v-model:filter="filter"
+            :filters="filters"
+            :review-count="reviewCount"
+          />
+        </div>
+
+        <TransactionList :groups="groups" :filter="filter" @open="openDetail" />
+      </div>
     </div>
-
-    <TransactionList :groups="groups" :filter="filter" @open="openDetail" />
 
     <TransactionDetailSheet
       v-model="detailOpen"

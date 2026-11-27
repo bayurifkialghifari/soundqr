@@ -18,7 +18,7 @@ function active(to: string): boolean {
 
 <template>
   <nav
-    class="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-[29rem] border-t border-hairline bg-surface/95 backdrop-blur-md"
+    class="fixed inset-x-0 bottom-0 z-30 mx-auto w-full max-w-[29rem] border-t border-hairline bg-surface/95 backdrop-blur-md md:bottom-4 md:w-[calc(100%-2rem)] md:max-w-[26rem] md:overflow-hidden md:rounded-2xl md:border md:shadow-float"
     aria-label="Navigasi utama"
   >
     <div class="grid grid-cols-3 pb-[env(safe-area-inset-bottom)]">

@@ -53,37 +53,43 @@ onMounted(init)
       @amount="focusAmount"
     />
 
-    <div class="mt-4 space-y-3 px-5">
-      <CashierAmountPad
-        id="nominal"
-        :amount="amount"
-        :fee-label="feeLabel"
-        :disabled="creating"
-        :quick-amounts="quickAmounts"
-        @digit="pushDigit"
-        @backspace="backspace"
-        @preset="setAmount"
-        @clear="clearAmount"
-        @fee="feeOpen = true"
-        @create="createCharge"
-      />
-
-      <CashierNotice
-        :platform="status.platform"
-        :listener-enabled="status.listenerEnabled"
-        @open="openNotificationAccess"
-        @refresh="refreshStatus"
-      />
-
-      <div class="grid grid-cols-2 gap-2.5">
-        <CashierPendingCharges
-          :primary="primary"
-          :charges="pendingCharges"
-          @open="openCharge"
+    <div class="mt-4 px-5 md:px-8">
+      <div
+        class="space-y-3 md:grid md:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] md:items-start md:gap-5 md:space-y-0"
+      >
+        <CashierAmountPad
+          id="nominal"
+          :amount="amount"
+          :fee-label="feeLabel"
+          :disabled="creating"
+          :quick-amounts="quickAmounts"
+          @digit="pushDigit"
+          @backspace="backspace"
+          @preset="setAmount"
+          @clear="clearAmount"
+          @fee="feeOpen = true"
+          @create="createCharge"
         />
-      </div>
 
-      <CashierRecent :transactions="recent" />
+        <div class="space-y-3">
+          <CashierNotice
+            :platform="status.platform"
+            :listener-enabled="status.listenerEnabled"
+            @open="openNotificationAccess"
+            @refresh="refreshStatus"
+          />
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <CashierPendingCharges
+              :primary="primary"
+              :charges="pendingCharges"
+              @open="openCharge"
+            />
+          </div>
+
+          <CashierRecent :transactions="recent" />
+        </div>
+      </div>
     </div>
 
     <FeeSheet
