@@ -208,10 +208,9 @@ kartu nominal
   ├─ chip nominal cepat
   ├─ keypad 3×4
   └─ CTA “Buat QRIS”
-kartu status notifikasi
+kartu status notifikasi (hanya Android)
 kartu QRIS utama / menunggu (2 kolom)
 kartu transaksi terakhir
-catatan kecil: QRIS lokal, bukan bukti pembayaran
 ```
 
 Aturan:
@@ -239,7 +238,6 @@ kartu gradasi teal
   ├─ dinamis: countdown mm:ss oranye + “Perbarui QR”
   └─ statis: “Simpan QR” | “Bagikan QR”
 aksi sekunder: salin payload (dinamis)
-catatan: QRIS lokal, bukan bukti pembayaran
 “Batalkan QRIS” (dinamis) dan “Selesai”
 ```
 
@@ -282,7 +280,6 @@ kartu merchant putih (menumpuk hero)
   └─ status notifikasi + aksi (Simulator / Aktifkan)
 dua kartu: Tema | Keamanan
 grup menu: Notifikasi, QRIS, Riwayat & data, Lainnya
-footer: Offline by design + versi
 ```
 
 Aturan:
@@ -339,10 +336,11 @@ Aturan:
 - Contoh:
   - “Masuk hari ini”
   - “Menunggu pembayaran”
-  - “QRIS dibuat lokal dan bukan bukti pembayaran.”
   - “Akses notifikasi belum aktif”
 - Jangan memakai tanda seru di status.
 - Jangan menyebut “AI” kecuali memang fitur AI.
+- Jangan menaruh catatan teknis berulang di layar kasir atau QR; jelaskan
+  batasan sekali di Tentang SoundQR.
 
 ---
 
