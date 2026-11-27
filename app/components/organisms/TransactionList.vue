@@ -9,17 +9,26 @@ defineProps<{
 }>()
 
 const emit = defineEmits<{ open: [item: Transaction] }>()
+
+function paidTotal(items: Transaction[]): number {
+  return items
+    .filter((item) => item.status === 'announced' || item.status === 'linked')
+    .reduce((sum, item) => sum + item.amount, 0)
+}
 </script>
 
 <template>
-  <div class="mt-5 pb-6">
-    <div v-if="groups.length" class="space-y-5 px-5">
+  <div class="mt-4 pb-6">
+    <div v-if="groups.length" class="space-y-4 px-5">
       <section v-for="group in groups" :key="group.label">
-        <div class="flex items-center justify-between px-1">
-          <h2 class="micro-label">{{ group.label }}</h2>
-          <span class="text-[10.5px] text-muted-foreground">{{ group.items.length }} entri</span>
+        <div class="flex items-center justify-between gap-3 px-1">
+          <h2 class="text-[13px] font-semibold">{{ group.label }}</h2>
+          <div class="flex items-center gap-2">
+            <Money :amount="paidTotal(group.items)" size="sm" tone="paid" />
+            <span class="text-[10.5px] text-muted-foreground">{{ group.items.length }} entri</span>
+          </div>
         </div>
-        <div class="mt-1.5 overflow-hidden rounded-card border border-hairline bg-surface">
+        <div class="mt-1.5 overflow-hidden rounded-card bg-surface shadow-card">
           <div class="divide-y divide-hairline">
             <TransactionItem
               v-for="item in group.items"

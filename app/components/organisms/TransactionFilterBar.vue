@@ -12,17 +12,25 @@ const filter = defineModel<TransactionFilter>('filter', { required: true })
 
 <template>
   <div>
-    <div class="flex gap-1 rounded-xl border border-hairline bg-raised/60 p-1">
+    <div class="no-scrollbar flex gap-1.5 overflow-x-auto pb-0.5">
       <button
         v-for="item in filters"
         :key="item.id"
         type="button"
-        class="flex-1 rounded-lg py-1.5 text-[12px] font-medium transition-colors"
-        :class="filter === item.id ? 'bg-surface text-foreground' : 'text-muted-foreground'"
+        class="shrink-0 rounded-full px-3.5 py-1.5 text-[12px] font-semibold transition-colors"
+        :class="
+          filter === item.id
+            ? 'bg-cta text-white shadow-card'
+            : 'bg-surface text-muted-foreground hover:text-ink'
+        "
         @click="filter = item.id"
       >
         {{ item.label }}
-        <span v-if="item.id === 'review' && reviewCount > 0" class="ml-1 text-review">
+        <span
+          v-if="item.id === 'review' && reviewCount > 0"
+          class="ml-1"
+          :class="filter === item.id ? 'text-white/80' : 'text-review'"
+        >
           {{ reviewCount }}
         </span>
       </button>
@@ -30,7 +38,7 @@ const filter = defineModel<TransactionFilter>('filter', { required: true })
 
     <div
       v-if="reviewCount > 0 && filter !== 'review'"
-      class="mt-3 flex items-center gap-2.5 rounded-lg border border-review/30 bg-review-soft px-3.5 py-2.5"
+      class="mt-2.5 flex items-center gap-2.5 rounded-xl border border-review/30 bg-review-soft px-3.5 py-2.5"
     >
       <ReceiptText class="size-4 shrink-0 text-review" />
       <p class="flex-1 text-[11.5px] leading-4 text-review">

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { brandFor } from '~/lib/brand'
 import type { NotificationSource } from '~/lib/types'
 
 defineProps<{
@@ -11,6 +12,10 @@ const emit = defineEmits<{
   edit: [source: NotificationSource]
   toggle: [source: NotificationSource, value: boolean]
 }>()
+
+function brandId(source: NotificationSource): string {
+  return brandFor(source.package, source.label) ?? source.label
+}
 </script>
 
 <template>
@@ -30,12 +35,7 @@ const emit = defineEmits<{
           :key="source.package"
           class="flex items-center gap-3 px-3.5 py-2.5"
         >
-          <span
-            class="grid size-9 shrink-0 place-items-center rounded-md text-[12px] font-semibold uppercase"
-            :class="source.enabled ? 'bg-paid-soft text-paid' : 'bg-raised text-muted-foreground'"
-          >
-            {{ source.label.slice(0, 2) }}
-          </span>
+          <BrandMark :id="brandId(source)" :label="source.label" :size="34" />
           <button type="button" class="min-w-0 flex-1 text-left" @click="emit('edit', source)">
             <span class="block truncate text-[13px] font-medium">{{ source.label }}</span>
             <span class="mt-0.5 block truncate font-mono text-[10.5px] text-muted-foreground">
