@@ -73,8 +73,11 @@ const emit = defineEmits<{ upload: []; demo: []; save: [] }>()
       </div>
 
       <div>
-        <label class="micro-label mb-1.5 block" for="qris-label">Nama tampilan</label>
+        <label class="micro-label mb-1.5 block" for="qris-label">Nama QRIS</label>
         <Input id="qris-label" v-model="draftLabel" :placeholder="parsed?.merchantName || 'Kasir utama'" />
+        <p class="mt-1.5 text-[11px] leading-[1.45] text-muted-foreground">
+          Untuk membedakan QRIS di kasir. Boleh dikosongkan.
+        </p>
       </div>
 
       <Button class="w-full" :disabled="saving || !parsed?.valid" @click="emit('save')">

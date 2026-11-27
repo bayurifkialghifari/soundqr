@@ -5,7 +5,7 @@ import { openNotificationSettings, requestBatteryExemption } from '~/lib/native'
 
 export function useOnboarding() {
   const { status, refreshStatus, completeOnboarding } = useApp()
-  const { addFromPayload, refresh, profiles, quickDemo } = useQris()
+  const { addFromPayload, refresh, profiles } = useQris()
   const { ensureLoaded } = useSecurity()
 
   const step = ref(0)
@@ -13,7 +13,6 @@ export function useOnboarding() {
   const payload = ref('')
   const label = ref('')
   const scanError = ref<string | null>(null)
-  const showPaste = ref(false)
 
   const parsed = computed(() =>
     payload.value.trim().length > 20 ? parseQris(payload.value) : null
@@ -44,19 +43,6 @@ export function useOnboarding() {
     }
   }
 
-  async function useDemo() {
-    busy.value = true
-    try {
-      await quickDemo()
-      await refresh()
-      toast.success('QRIS demo siap dipakai')
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Gagal menambah QRIS demo.')
-    } finally {
-      busy.value = false
-    }
-  }
-
   async function finish() {
     busy.value = true
     try {
@@ -81,6 +67,10 @@ export function useOnboarding() {
     await finish()
   }
 
+  function back() {
+    if (step.value > 0) step.value -= 1
+  }
+
   async function skipAll() {
     await completeOnboarding()
     await navigateTo('/kasir', { replace: true })
@@ -101,7 +91,6 @@ export function useOnboarding() {
     payload,
     label,
     scanError,
-    showPaste,
     parsed,
     valid,
     steps,
@@ -109,8 +98,8 @@ export function useOnboarding() {
     refreshStatus,
     init,
     uploadImage,
-    useDemo,
     next,
+    back,
     skipAll,
     openAccess,
     battery,

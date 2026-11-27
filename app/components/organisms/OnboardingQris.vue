@@ -1,142 +1,90 @@
 <script setup lang="ts">
-import { Check, ClipboardPaste, Image, QrCode, Sparkles } from '@lucide/vue'
+import { Image, QrCode } from '@lucide/vue'
+import QrCanvas from '~/components/molecules/QrCanvas.vue'
 import type { ParsedQris } from '~/lib/qris/parse'
-import type { QrisProfile } from '~/lib/types'
 
 defineProps<{
   parsed: ParsedQris | null
   valid: boolean
   scanError: string | null
-  profiles: QrisProfile[]
   busy: boolean
 }>()
 
 const payload = defineModel<string>('payload', { default: '' })
 const label = defineModel<string>('label', { default: '' })
-const showPaste = defineModel<boolean>('showPaste', { default: false })
 
-const emit = defineEmits<{ upload: []; demo: [] }>()
+const emit = defineEmits<{ upload: [] }>()
 </script>
 
 <template>
-  <div>
-    <h1 class="mt-5 text-[26px] leading-[1.15] font-semibold tracking-[-0.02em]">
-      Tambahkan QRIS merchant
-    </h1>
-    <p class="mt-2 text-[13px] leading-6 text-muted-foreground">
-      QRIS ini dipakai untuk membuat nominal dinamis. Semua diproses lokal.
+  <div class="flex flex-col">
+    <h1 class="text-[27px] leading-[1.1] font-bold tracking-[-0.03em]">Tambah QRIS.</h1>
+    <p class="mt-2 text-[12.5px] leading-[1.55] text-muted-foreground">
+      Ambil gambar QRIS statis merchant. Semua diproses di perangkat.
     </p>
 
-    <BentoGrid class="mt-5">
-      <BentoTile
-        span="hero"
-        :tone="parsed ? 'surface' : 'dashed'"
-        padding="md"
-        class="flex min-h-[208px] flex-col justify-between"
-      >
-        <template v-if="parsed">
-          <div class="flex items-start justify-between gap-3">
-            <div class="min-w-0">
-              <TileLabel>QRIS terbaca</TileLabel>
-              <p class="mt-1 truncate text-[16px] font-semibold">
-                {{ parsed.merchantName || 'Tanpa nama' }}
-              </p>
-              <p class="mt-0.5 text-[11.5px] text-muted-foreground">
-                {{ parsed.merchantCity || '—' }} · {{ parsed.provider || 'QRIS' }}
-              </p>
-            </div>
-            <StatusPill :tone="valid ? 'paid' : 'danger'">
-              {{ valid ? 'Valid' : 'Bermasalah' }}
-            </StatusPill>
-          </div>
-
-          <p class="font-mono text-[10.5px] leading-4 text-muted-foreground">
-            {{ parsed.method === 'dynamic' ? 'Dinamis' : 'Statis' }}
-            <template v-if="parsed.nmid"> · {{ parsed.nmid }}</template>
-          </p>
-
-          <ul v-if="parsed.errors.length" class="space-y-1">
-            <li v-for="item in parsed.errors" :key="item" class="text-[11px] leading-4 text-danger">
-              {{ item }}
-            </li>
-          </ul>
-
-          <Button variant="outline" size="sm" @click="emit('upload')">
-            <Image class="size-4" />
-            Ganti gambar
-          </Button>
-        </template>
-
-        <template v-else>
-          <div class="flex flex-col items-center justify-center py-1 text-center">
-            <span class="grid size-14 place-items-center rounded-2xl bg-brand-soft text-brand">
-              <QrCode class="size-7" />
-            </span>
-            <p class="mt-3 text-[15px] font-semibold">Unggah gambar QRIS</p>
-            <p class="mt-1 text-[11.5px] leading-4 text-muted-foreground">
-              JPG atau PNG. Diproses di perangkat.
-            </p>
-          </div>
-          <Button class="w-full" size="sm" @click="emit('upload')">
-            <Image class="size-4" />
-            Pilih gambar
-          </Button>
-        </template>
-      </BentoTile>
-
-      <BentoTile
-        as="button"
-        padding="sm"
-        class="flex min-h-[96px] flex-col justify-between hover:bg-raised/40"
-        @click="showPaste = !showPaste"
-      >
-        <ClipboardPaste class="size-4 text-muted-foreground" />
-        <div>
-          <p class="text-[13px] font-semibold">Tempel kode</p>
-          <p class="mt-0.5 text-[11px] leading-4 text-muted-foreground">Payload mentah</p>
+    <button
+      type="button"
+      class="mt-5 flex w-full flex-col items-center rounded-2xl border border-dashed border-hairline bg-surface-strong px-4 py-5 text-center transition-colors hover:border-brand/50"
+      :disabled="busy"
+      @click="emit('upload')"
+    >
+      <template v-if="parsed">
+        <div class="w-[132px] rounded-xl bg-white p-2">
+          <QrCanvas :payload="payload" caption="" />
         </div>
-      </BentoTile>
+        <p class="mt-3 truncate text-[13px] font-semibold">
+          {{ parsed.merchantName || 'QRIS merchant' }}
+        </p>
+        <p class="mt-0.5 text-[11px] text-muted-foreground">
+          {{ parsed.merchantCity || '—' }} ·
+          {{ parsed.method === 'dynamic' ? 'Dinamis' : 'Statis' }}
+        </p>
+      </template>
 
-      <BentoTile
-        as="button"
-        padding="sm"
-        class="flex min-h-[96px] flex-col justify-between hover:bg-raised/40"
-        :class="busy ? 'opacity-60' : ''"
-        :disabled="busy"
-        @click="emit('demo')"
-      >
-        <Sparkles class="size-4 text-muted-foreground" />
-        <div>
-          <p class="text-[13px] font-semibold">Pakai demo</p>
-          <p class="mt-0.5 text-[11px] leading-4 text-muted-foreground">Coba tanpa QRIS asli</p>
-        </div>
-      </BentoTile>
+      <template v-else>
+        <span class="grid size-12 place-items-center rounded-2xl bg-brand-soft text-brand">
+          <QrCode class="size-6" />
+        </span>
+        <p class="mt-3 text-[13px] font-semibold">Pilih gambar QRIS</p>
+        <p class="mt-0.5 text-[11px] text-muted-foreground">
+          Foto atau tangkapan layar dari galeri
+        </p>
+      </template>
 
-      <BentoTile v-if="showPaste" span="wide" padding="sm">
-        <label class="micro-label mb-1.5 block" for="payload">Payload QRIS</label>
-        <Textarea
-          id="payload"
-          v-model="payload"
-          rows="4"
-          placeholder="00020101021126…"
-          class="font-mono text-[11.5px]"
-          spellcheck="false"
-        />
-      </BentoTile>
+      <span class="mt-3 inline-flex items-center gap-1.5 text-[11.5px] font-medium text-brand">
+        <Image class="size-3.5" />
+        {{ parsed ? 'Ganti gambar' : 'Dari galeri' }}
+      </span>
+    </button>
 
-      <BentoTile span="wide" padding="sm">
-        <label class="micro-label mb-1.5 block" for="label">Nama tampilan (opsional)</label>
+    <template v-if="parsed">
+      <div class="mt-3 flex items-center justify-between gap-3 rounded-2xl border border-hairline px-3.5 py-3">
+        <span class="min-w-0 truncate font-mono text-[10.5px] text-muted-foreground">
+          {{ parsed.nmid || 'Tanpa NMID' }}
+        </span>
+        <StatusPill :tone="valid ? 'paid' : 'danger'">
+          {{ valid ? 'Valid' : 'Bermasalah' }}
+        </StatusPill>
+      </div>
+
+      <ul v-if="parsed.errors.length" class="mt-2 space-y-1 px-1">
+        <li v-for="item in parsed.errors" :key="item" class="text-[11px] leading-[1.5] text-danger">
+          {{ item }}
+        </li>
+      </ul>
+
+      <div class="mt-3">
+        <label class="micro-label mb-1.5 block" for="label">Nama QRIS</label>
         <Input id="label" v-model="label" placeholder="Contoh: Kasir depan" />
-      </BentoTile>
+        <p class="mt-1.5 text-[11px] leading-[1.45] text-muted-foreground">
+          Untuk membedakan QRIS di kasir. Boleh dikosongkan.
+        </p>
+      </div>
+    </template>
 
-      <BentoTile v-if="scanError" span="wide" tone="brand" padding="sm">
-        <p class="text-[12px] leading-4 text-danger">{{ scanError }}</p>
-      </BentoTile>
-    </BentoGrid>
-
-    <p v-if="profiles.length" class="mt-3 flex items-center gap-1.5 px-1 text-[12px] text-paid">
-      <Check class="size-3.5" />
-      {{ profiles.length }} QRIS sudah tersimpan.
+    <p v-if="scanError" class="mt-2.5 px-1 text-[11.5px] leading-[1.5] text-danger">
+      {{ scanError }}
     </p>
   </div>
 </template>
