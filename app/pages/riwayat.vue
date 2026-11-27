@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { RotateCcw } from '@lucide/vue'
-
 const {
   filters,
   reviewCount,
@@ -28,20 +26,14 @@ onMounted(init)
 
 <template>
   <div>
-    <AppHeader title="Riwayat" eyebrow="Pembayaran" subtitle="Semua notifikasi yang pernah dibaca." sticky>
-      <template #actions>
-        <button
-          type="button"
-          class="grid size-9 place-items-center rounded-md text-muted-foreground hover:bg-raised"
-          aria-label="Muat ulang"
-          @click="refreshAll"
-        >
-          <RotateCcw class="size-4" :class="loading ? 'animate-spin' : ''" />
-        </button>
-      </template>
-    </AppHeader>
+    <HistoryHero
+      :total="todayTotal"
+      :count="todayCount"
+      :loading="loading"
+      @refresh="refreshAll"
+    />
 
-    <div class="px-5 pt-3 md:px-8">
+    <div class="relative -mt-10 px-5 pb-8 md:px-8">
       <div
         class="md:grid md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:items-start md:gap-6"
       >
@@ -59,7 +51,9 @@ onMounted(init)
           />
         </div>
 
-        <TransactionList :groups="groups" :filter="filter" @open="openDetail" />
+        <div class="md:pt-10">
+          <TransactionList :groups="groups" :filter="filter" @open="openDetail" />
+        </div>
       </div>
     </div>
 
