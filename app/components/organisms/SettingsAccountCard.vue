@@ -37,26 +37,16 @@ const emit = defineEmits<{ access: [] }>()
       <ChevronRight class="size-4 shrink-0 text-muted-foreground/60" />
     </NuxtLink>
 
-    <div class="flex items-center justify-between gap-2 border-t border-hairline px-4 py-2.5">
+    <div
+      v-if="status.platform === 'android'"
+      class="flex items-center justify-between gap-2 border-t border-hairline px-4 py-2.5"
+    >
       <span class="flex items-center gap-1.5 text-[11px] text-muted-foreground">
         <BellRing class="size-3.5" />
-        {{
-          status.platform === 'android'
-            ? status.listenerEnabled
-              ? 'Notifikasi aktif'
-              : 'Notifikasi belum aktif'
-            : 'Pratinjau web'
-        }}
+        {{ status.listenerEnabled ? 'Notifikasi aktif' : 'Notifikasi belum aktif' }}
       </span>
-      <NuxtLink
-        v-if="status.platform === 'web'"
-        to="/dev"
-        class="text-[11px] font-semibold text-brand"
-      >
-        Simulator
-      </NuxtLink>
       <button
-        v-else-if="!status.listenerEnabled"
+        v-if="!status.listenerEnabled"
         type="button"
         class="text-[11px] font-semibold text-brand"
         @click="emit('access')"

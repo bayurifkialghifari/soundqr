@@ -33,11 +33,6 @@ onMounted(init)
         :profiles-count="profiles.length"
         :review-count="reviewCount"
       />
-
-      <div class="pb-3 text-center">
-        <p class="text-[10.5px] tracking-[0.12em] text-muted-foreground uppercase">Offline by design</p>
-        <p class="mt-1 text-[10.5px] text-muted-foreground">SoundQR 0.1.0 · Karuhun Developer</p>
-      </div>
     </div>
   </div>
 </template>

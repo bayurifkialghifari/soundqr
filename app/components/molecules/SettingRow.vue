@@ -1,6 +1,18 @@
 <script setup lang="ts">
 import { ChevronRight } from '@lucide/vue'
 
+type Tone = 'neutral' | 'brand' | 'blue' | 'violet' | 'paid' | 'review' | 'cta'
+
+const tones: Record<Tone, string> = {
+  neutral: 'bg-raised text-muted-foreground',
+  brand: 'bg-brand-soft text-brand',
+  blue: 'bg-blue-soft text-blue',
+  violet: 'bg-violet-soft text-violet',
+  paid: 'bg-paid-soft text-paid',
+  review: 'bg-review-soft text-review',
+  cta: 'bg-cta/10 text-cta',
+}
+
 withDefaults(
   defineProps<{
     label: string
@@ -8,8 +20,9 @@ withDefaults(
     to?: string
     clickable?: boolean
     danger?: boolean
+    tone?: Tone
   }>(),
-  { clickable: false, danger: false }
+  { clickable: false, danger: false, tone: 'neutral' }
 )
 </script>
 
@@ -26,8 +39,8 @@ withDefaults(
   >
     <span
       v-if="$slots.icon"
-      class="grid size-9 shrink-0 place-items-center rounded-md bg-raised text-muted-foreground"
-      :class="danger ? 'bg-danger-soft text-danger' : ''"
+      class="grid size-9 shrink-0 place-items-center rounded-xl"
+      :class="danger ? 'bg-danger-soft text-danger' : tones[tone]"
     >
       <slot name="icon" />
     </span>
