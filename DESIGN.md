@@ -204,7 +204,7 @@ kartu aksi mengambang (overlap hero)
   └─ Buat nominal (dinamis)
 kartu nominal
   ├─ label + biaya
-  ├─ nominal besar + kursor
+  ├─ nominal besar + kursor + tombol “Hapus” (selalu terlihat)
   ├─ chip nominal cepat
   ├─ keypad 3×4
   └─ CTA “Buat QRIS”
