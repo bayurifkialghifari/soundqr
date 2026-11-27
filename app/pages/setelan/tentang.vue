@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronDown, ExternalLink, ShieldCheck, WifiOff } from '@lucide/vue'
+import { ChevronDown, ShieldCheck, WifiOff } from '@lucide/vue'
 import { appVersion, changelog } from '~/lib/changelog'
 
 const { status } = useApp()
@@ -150,15 +150,6 @@ const facts = [
           </div>
         </div>
       </section>
-
-      <div class="flex items-start gap-2 px-1 text-[11px] leading-4 text-muted-foreground">
-        <ExternalLink class="mt-px size-3.5 shrink-0" />
-        <p>
-          Proyek referensi: verssache/qris-dinamis (MIT) dan
-          karuhun-developer/android-notification-forwarder. Terima kasih untuk komunitas open
-          source Indonesia.
-        </p>
-      </div>
     </div>
   </div>
 </template>
