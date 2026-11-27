@@ -70,7 +70,7 @@ JDK: `C:\Users\bayur\.jdks\temurin-21.0.7+6`. Android SDK:
   bayangan berlebihan.
 - Satu aksen hijau (`--paid`) untuk status uang masuk. Merah hanya untuk bahaya.
 - Angka uang selalu tabular. Label teknis monospace dan huruf kecil.
-- Lihat `docs/design.md` untuk aturan lengkap.
+- Lihat `DESIGN.md` di root untuk aturan lengkap (bento kasir, token, blueprint layar).
 
 ## Commit
 
