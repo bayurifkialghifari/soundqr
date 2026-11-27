@@ -32,6 +32,7 @@ async function run(scheme) {
   await page.waitForTimeout(1200)
 
   if (page.url().includes('onboarding')) {
+    await shot('00-onboarding')
     await page.getByRole('button', { name: 'Lanjut' }).click()
     await page.waitForTimeout(300)
     await page.getByRole('button', { name: /Lanjut tanpa mengaktifkan/ }).click()
@@ -122,6 +123,22 @@ async function run(scheme) {
   })
   await page.waitForTimeout(1000)
   await shot('09-setelan')
+
+  const pages = [
+    ['10-dev', '#/dev'],
+    ['11-tentang', '#/setelan/tentang'],
+    ['12-data', '#/setelan/data'],
+    ['13-suara', '#/setelan/suara'],
+    ['14-keamanan', '#/setelan/keamanan'],
+  ]
+
+  for (const [name, hash] of pages) {
+    await page.evaluate((target) => {
+      window.location.hash = target
+    }, hash)
+    await page.waitForTimeout(1000)
+    await shot(name)
+  }
 
   console.log('ERRORS', scheme, errors.length)
   for (const error of errors.slice(0, 8)) console.log(error)
