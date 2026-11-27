@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { BellRing, Bug, Database, Info, QrCode, ReceiptText, Volume2 } from '@lucide/vue'
-import { appVersion } from '~/lib/changelog'
+import { appVersion } from '~/lib/releases'
 import type { AppSettings, SystemStatus } from '~/lib/types'
 
 defineProps<{

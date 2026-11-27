@@ -25,7 +25,7 @@ function brandId(source: NotificationSource): string {
       <p class="text-[10.5px] text-muted-foreground">{{ enabledCount }} aktif</p>
     </div>
 
-    <div class="overflow-hidden rounded-card border border-hairline bg-surface">
+    <div class="overflow-hidden rounded-card bg-surface shadow-card">
       <div v-if="loading && !sources.length" class="px-4 py-8 text-center text-[12px] text-muted-foreground">
         Memuat sumber…
       </div>

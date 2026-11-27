@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Play } from '@lucide/vue'
+import { Play, Volume2 } from '@lucide/vue'
 
 defineProps<{ speaking: boolean }>()
 
@@ -9,11 +9,14 @@ const amounts = [1_000, 50_000, 1_250_000]
 </script>
 
 <template>
-  <section class="rounded-card border border-hairline bg-surface p-4">
-    <div class="flex items-center justify-between gap-3">
-      <div>
-        <p class="micro-label">Pratinjau</p>
-        <p class="mt-1 text-[12.5px] leading-5 text-muted-foreground">
+  <section class="rounded-card bg-surface p-4 shadow-card">
+    <div class="flex items-center gap-3">
+      <span class="grid size-10 shrink-0 place-items-center rounded-xl bg-cta/10 text-cta">
+        <Volume2 class="size-[18px]" />
+      </span>
+      <div class="min-w-0 flex-1">
+        <p class="text-[13px] font-semibold">Pratinjau</p>
+        <p class="mt-0.5 text-[11px] leading-4 text-muted-foreground">
           Dengarkan hasil sebelum dipakai di kasir.
         </p>
       </div>
@@ -27,7 +30,7 @@ const amounts = [1_000, 50_000, 1_250_000]
         v-for="amount in amounts"
         :key="amount"
         type="button"
-        class="rounded-full border border-hairline px-2.5 py-1 text-[11.5px] font-medium text-muted-foreground hover:border-ink hover:text-foreground"
+        class="rounded-full bg-raised px-3 py-1.5 text-[11.5px] font-medium text-muted-foreground transition-colors hover:text-foreground"
         @click="emit('test', amount)"
       >
         Rp{{ amount.toLocaleString('id-ID') }}
@@ -35,7 +38,7 @@ const amounts = [1_000, 50_000, 1_250_000]
       <button
         v-if="speaking"
         type="button"
-        class="rounded-full border border-danger/30 px-2.5 py-1 text-[11.5px] font-medium text-danger"
+        class="rounded-full bg-danger-soft px-3 py-1.5 text-[11.5px] font-medium text-danger"
         @click="emit('stop')"
       >
         Hentikan

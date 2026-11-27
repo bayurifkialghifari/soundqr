@@ -20,19 +20,19 @@ const emit = defineEmits<{
   <SettingsGroup label="Pemrosesan">
     <div class="px-4 py-3">
       <p class="text-[12.5px] font-medium">Tingkat kepekaan</p>
-      <div class="mt-2 grid grid-cols-2 gap-1 rounded-lg border border-hairline bg-raised/50 p-1">
+      <div class="mt-2 grid grid-cols-2 gap-1 rounded-lg bg-raised/60 p-1">
         <button
           type="button"
-          class="rounded-md py-1.5 text-[12px] font-medium"
-          :class="settings.sensitivity === 'normal' ? 'bg-surface text-foreground ' : 'text-muted-foreground'"
+          class="rounded-md py-1.5 text-[12px] font-medium transition-colors"
+          :class="settings.sensitivity === 'normal' ? 'bg-surface text-foreground shadow-sm' : 'text-muted-foreground'"
           @click="emit('sensitivity', 'normal')"
         >
           Normal
         </button>
         <button
           type="button"
-          class="rounded-md py-1.5 text-[12px] font-medium"
-          :class="settings.sensitivity === 'strict' ? 'bg-surface text-foreground ' : 'text-muted-foreground'"
+          class="rounded-md py-1.5 text-[12px] font-medium transition-colors"
+          :class="settings.sensitivity === 'strict' ? 'bg-surface text-foreground shadow-sm' : 'text-muted-foreground'"
           @click="emit('sensitivity', 'strict')"
         >
           Ketat
@@ -75,7 +75,9 @@ const emit = defineEmits<{
     </div>
 
     <div class="flex items-center gap-3 px-4 py-3">
-      <Mic class="size-4 shrink-0 text-muted-foreground" />
+      <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-cta/10 text-cta">
+        <Mic class="size-4" />
+      </span>
       <div class="min-w-0 flex-1">
         <p class="text-[12.5px] font-medium">Rekam notifikasi 10 menit</p>
         <p class="mt-0.5 text-[11px] text-muted-foreground">

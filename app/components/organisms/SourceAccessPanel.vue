@@ -8,14 +8,19 @@ const emit = defineEmits<{ access: []; battery: [] }>()
 </script>
 
 <template>
-  <div v-if="status.platform === 'android'" class="grid grid-cols-1 gap-2">
+  <div v-if="status.platform === 'android'" class="grid grid-cols-1 gap-2.5">
     <button
       type="button"
-      class="flex items-center gap-3 rounded-card border px-3.5 py-3 text-left"
-      :class="status.listenerEnabled ? 'border-hairline bg-surface' : 'border-review/30 bg-review-soft'"
+      class="flex items-center gap-3 rounded-card px-4 py-3 text-left shadow-card"
+      :class="status.listenerEnabled ? 'bg-surface' : 'bg-review-soft'"
       @click="emit('access')"
     >
-      <BellRing class="size-4 shrink-0" :class="status.listenerEnabled ? 'text-paid' : 'text-review'" />
+      <span
+        class="grid size-9 shrink-0 place-items-center rounded-xl"
+        :class="status.listenerEnabled ? 'bg-paid-soft text-paid' : 'bg-review-soft text-review'"
+      >
+        <BellRing class="size-4" />
+      </span>
       <span class="min-w-0 flex-1">
         <span class="block text-[12.5px] font-medium">Akses notifikasi Android</span>
         <span class="mt-0.5 block text-[11px] text-muted-foreground">
@@ -29,10 +34,12 @@ const emit = defineEmits<{ access: []; battery: [] }>()
 
     <button
       type="button"
-      class="flex items-center gap-3 rounded-card border border-hairline bg-surface px-3.5 py-3 text-left"
+      class="flex items-center gap-3 rounded-card bg-surface px-4 py-3 text-left shadow-card"
       @click="emit('battery')"
     >
-      <BatteryCharging class="size-4 shrink-0 text-muted-foreground" />
+      <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-blue-soft text-blue">
+        <BatteryCharging class="size-4" />
+      </span>
       <span class="min-w-0 flex-1">
         <span class="block text-[12.5px] font-medium">Optimasi baterai</span>
         <span class="mt-0.5 block text-[11px] text-muted-foreground">
@@ -45,8 +52,10 @@ const emit = defineEmits<{ access: []; battery: [] }>()
     </button>
   </div>
 
-  <div v-else class="flex items-center gap-2.5 rounded-card border border-hairline bg-raised/50 px-3.5 py-2.5">
-    <Smartphone class="size-4 text-muted-foreground" />
+  <div v-else class="flex items-center gap-3 rounded-card bg-surface px-4 py-3 shadow-card">
+    <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-blue-soft text-blue">
+      <Smartphone class="size-4" />
+    </span>
     <p class="text-[11.5px] leading-4 text-muted-foreground">
       Daftar aplikasi terpasang hanya tersedia di Android. Tambahkan paket manual di bawah.
     </p>

@@ -19,13 +19,13 @@ const emit = defineEmits<{ preset: [template: string] }>()
         v-for="item in presets"
         :key="item.label"
         type="button"
-        class="flex w-full items-start gap-3 rounded-lg border px-3 py-2.5 text-left"
-        :class="template === item.template ? 'border-paid bg-paid-soft/40' : 'border-hairline'"
+        class="flex w-full items-start gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors"
+        :class="template === item.template ? 'border-brand bg-brand-soft/40' : 'border-hairline hover:bg-raised/40'"
         @click="emit('preset', item.template)"
       >
         <span
           class="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border"
-          :class="template === item.template ? 'border-paid bg-paid text-white' : 'border-hairline'"
+          :class="template === item.template ? 'border-brand bg-brand text-white' : 'border-hairline'"
         >
           <Check v-if="template === item.template" class="size-3" />
         </span>
@@ -60,13 +60,13 @@ const emit = defineEmits<{ preset: [template: string] }>()
         <p class="text-[12.5px] font-medium">Ulangi pengumuman</p>
         <p class="mt-0.5 text-[11px] text-muted-foreground">Berguna di ruang ramai.</p>
       </div>
-      <div class="flex gap-1 rounded-md border border-hairline bg-raised/50 p-0.5">
+      <div class="flex gap-1 rounded-lg bg-raised/60 p-1">
         <button
           v-for="count in [1, 2]"
           :key="count"
           type="button"
-          class="rounded px-2.5 py-1 text-[11.5px] font-medium"
-          :class="repeat === count ? 'bg-surface text-foreground ' : 'text-muted-foreground'"
+          class="rounded-md px-2.5 py-1 text-[11.5px] font-medium transition-colors"
+          :class="repeat === count ? 'bg-surface text-foreground shadow-sm' : 'text-muted-foreground'"
           @click="repeat = count"
         >
           {{ count }}×

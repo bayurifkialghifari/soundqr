@@ -21,7 +21,7 @@ const volume = defineModel<number>('volume', { required: true })
           min="0.6"
           max="1.4"
           step="0.05"
-          class="mt-2 w-full accent-[var(--paid)]"
+          class="mt-2 w-full accent-[var(--brand)]"
         />
       </div>
       <div>
@@ -36,7 +36,7 @@ const volume = defineModel<number>('volume', { required: true })
           min="0.7"
           max="1.3"
           step="0.05"
-          class="mt-2 w-full accent-[var(--paid)]"
+          class="mt-2 w-full accent-[var(--brand)]"
         />
       </div>
       <div>
@@ -53,7 +53,7 @@ const volume = defineModel<number>('volume', { required: true })
             min="0"
             max="1"
             step="0.05"
-            class="w-full accent-[var(--paid)]"
+            class="w-full accent-[var(--brand)]"
           />
           <Volume2 class="size-3.5 text-muted-foreground" />
         </div>

@@ -1,0 +1,39 @@
+export interface ReleaseNote {
+  version: string
+  date: string
+  title: string
+  highlights: string[]
+}
+
+/**
+ * Catatan rilis untuk pengguna. Tulis dengan bahasa sehari-hari, bukan istilah
+ * teknis; `CHANGELOG.md` tetap dipakai untuk riwayat pengembangan.
+ */
+export const releases: ReleaseNote[] = [
+  {
+    version: '0.2.0',
+    date: '27 November 2026',
+    title: 'Tampilan baru yang lebih rapi',
+    highlights: [
+      'Tampilan baru dengan gradasi biru–teal dan kartu yang lebih bersih.',
+      'Kasir lebih cepat: nominal, QRIS statis, dan QRIS dinamis dalam satu layar.',
+      'Riwayat pembayaran dengan ringkasan harian dan filter.',
+      'Setelan sumber notifikasi, suara, QRIS, dan keamanan dirapikan.',
+      'Logo asli aplikasi pembayaran muncul di riwayat dan sumber notifikasi.',
+    ],
+  },
+  {
+    version: '0.1.0',
+    date: '20 November 2026',
+    title: 'Rilis pertama',
+    highlights: [
+      'Soundbox QRIS offline untuk Android.',
+      'Membaca notifikasi pembayaran dari 10 aplikasi populer.',
+      'Membuat QRIS dinamis dari nominal yang diketik di kasir.',
+      'Pengumuman suara dalam bahasa Indonesia.',
+      'Data tersimpan di perangkat, tanpa akun dan tanpa internet.',
+    ],
+  },
+]
+
+export const appVersion = releases[0]?.version ?? '0.0.0'

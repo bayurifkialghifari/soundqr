@@ -10,6 +10,7 @@ const emit = defineEmits<{ clear: []; reset: [] }>()
       :clickable="true"
       label="Hapus riwayat transaksi"
       description="QRIS dan setelan tetap disimpan"
+      tone="review"
       @click="emit('clear')"
     >
       <template #icon><Trash class="size-4" /></template>

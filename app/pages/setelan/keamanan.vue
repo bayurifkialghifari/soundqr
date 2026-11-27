@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { Database } from '@lucide/vue'
+
 const {
   hasPin,
   sheetOpen,
@@ -19,15 +21,16 @@ onMounted(init)
 
 <template>
   <div>
-    <AppHeader
-      title="Keamanan"
+    <SubpageHero
       eyebrow="Setelan"
+      title="Keamanan"
       subtitle="PIN opsional untuk melindungi pengaturan."
       back="/setelan"
-      sticky
     />
 
-    <div class="space-y-6 px-5 pt-3 pb-4">
+    <div
+      class="relative -mt-10 space-y-5 px-5 pb-8 md:mt-0 md:grid md:grid-cols-2 md:items-start md:gap-5 md:space-y-0 md:px-8"
+    >
       <SecurityStatusCard
         :has-pin="hasPin"
         @enable="openFlow('enable')"
@@ -36,24 +39,29 @@ onMounted(init)
         @disable="openFlow('disable')"
       />
 
-      <SettingsGroup label="Catatan">
-        <div class="px-4 py-3.5">
-          <p class="text-[12px] leading-5 text-muted-foreground">
-            PIN disimpan sebagai hash PBKDF2 di perangkat. Tidak ada pemulihan PIN: jika lupa,
-            satu-satunya cara adalah menghapus seluruh data SoundQR dari halaman Data & cadangan.
-          </p>
-        </div>
-        <SettingRow
-          to="/setelan/data"
-          label="Buka Data & cadangan"
-          description="Ekspor dulu sebelum reset"
-        />
-      </SettingsGroup>
+      <div class="space-y-5">
+        <SettingsGroup label="Catatan">
+          <div class="px-4 py-3.5">
+            <p class="text-[12px] leading-5 text-muted-foreground">
+              PIN disimpan sebagai hash PBKDF2 di perangkat. Tidak ada pemulihan PIN: jika lupa,
+              satu-satunya cara adalah menghapus seluruh data SoundQR dari halaman Data & cadangan.
+            </p>
+          </div>
+          <SettingRow
+            to="/setelan/data"
+            label="Buka Data & cadangan"
+            description="Ekspor dulu sebelum reset"
+            tone="blue"
+          >
+            <template #icon><Database class="size-4" /></template>
+          </SettingRow>
+        </SettingsGroup>
 
-      <p class="px-1 text-[10.5px] leading-4 text-muted-foreground">
-        Sesi PIN berakhir saat aplikasi ditutup total. Layar kasir dan pengumuman suara tetap
-        berjalan tanpa PIN.
-      </p>
+        <p class="px-1 text-[10.5px] leading-4 text-muted-foreground">
+          Sesi PIN berakhir saat aplikasi ditutup total. Layar kasir dan pengumuman suara tetap
+          berjalan tanpa PIN.
+        </p>
+      </div>
     </div>
 
     <SecurityPinSheet

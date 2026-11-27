@@ -11,6 +11,7 @@ const emit = defineEmits<{ json: []; csv: []; spool: [] }>()
       :clickable="true"
       label="Cadangan JSON"
       description="Semua tabel, siap diarsipkan"
+      tone="blue"
       @click="emit('json')"
     >
       <template #icon><Database class="size-4" /></template>
@@ -20,6 +21,7 @@ const emit = defineEmits<{ json: []; csv: []; spool: [] }>()
       :clickable="true"
       label="Transaksi CSV"
       description="Untuk pembukuan di spreadsheet"
+      tone="paid"
       @click="emit('csv')"
     >
       <template #icon><FileText class="size-4" /></template>
@@ -30,6 +32,7 @@ const emit = defineEmits<{ json: []; csv: []; spool: [] }>()
       :clickable="true"
       label="Sinkronkan spool"
       description="Tarik event dari layanan notifikasi"
+      tone="cta"
       @click="emit('spool')"
     >
       <template #icon><RefreshCw class="size-4" /></template>
