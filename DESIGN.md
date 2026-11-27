@@ -38,8 +38,9 @@ Yang tidak diambil: efek neon, glassmorphism, dan dekorasi tanpa fungsi.
 
 ### Diperbolehkan
 
-- **Gradasi merek** hanya pada hero kasir, ringkasan riwayat, dan kartu QR.
-  Tidak pada kartu isi, tombol sekunder, atau teks.
+- **Gradasi merek** hanya pada hero (kasir, setelan, subhalaman setelan,
+  onboarding), ringkasan riwayat, dan kartu QR. Tidak pada kartu isi, tombol
+  sekunder, atau teks.
 - Sudut kartu 20–28px, garis rambut 1px, satu bayangan lembut untuk kartu yang
   mengambang di atas hero.
 - Satu aksen oranye (`--cta`) untuk aksi utama; satu aksen hijau (`--paid`)
@@ -88,7 +89,7 @@ komponen kecuali untuk ornamen dekoratif satu kali pakai.
 
 | Token | Nilai | Dipakai di |
 | --- | --- | --- |
-| `--gradient-brand` | `160deg, #07539a → #0d7a90 → #17a08c` | hero kasir, ringkasan riwayat |
+| `--gradient-brand` | `160deg, #07539a → #0d7a90 → #17a08c` | hero kasir, setelan, subhalaman, onboarding, ringkasan riwayat |
 | `--gradient-teal` | `135deg, #0f8f86 → #18a394` | kartu QR |
 
 Kelas utilitas: `.bg-brand-gradient`, `.bg-teal-gradient`.
@@ -150,6 +151,20 @@ Aturan:
   `rounded-card` (24px) untuk kartu, `rounded-hero` (28px) untuk hero/QR.
 - Tinggi tombol utama: 48–52px. Target sentuh minimum 44px.
 - Satu hero per layar. Kartu lain tidak boleh bersaing ukuran.
+
+### Tablet
+
+- Breakpoint `md` (768px). `.app-frame` melebar ke 48rem di tablet dan 64rem
+  di desktop; konten memakai `md:px-8`.
+- Konten padat (kasir, riwayat, sumber, suara, keamanan, data, simulator,
+  tentang) menjadi dua kolom dengan `md:grid`; kolom kiri untuk ringkasan atau
+  input, kolom kanan untuk hasil atau aksi.
+- Bottom nav berubah menjadi bilah mengambang (`md:bottom-4`) agar tidak
+  menempel ke tepi layar.
+- Hero subhalaman memakai `md:pb-8` dan kartu pertama tidak menumpuk hero
+  (`md:mt-0`); di ponsel kartu tetap menumpuk dengan `-mt-10`.
+- Jangan meregangkan satu kartu selebar 64rem tanpa isi; bagi menjadi kolom
+  atau batasi lebar baca.
 
 ---
 
@@ -284,18 +299,108 @@ grup menu: Notifikasi, QRIS, Riwayat & data, Lainnya
 
 Aturan:
 
-- Setelan memakai hero gradasi yang sama dengan kasir dan riwayat; ini yang
-  membedakan halaman utama setelan dari subhalaman.
+- Setelan memakai hero gradasi yang sama dengan kasir dan riwayat.
 - Kartu merchant menumpuk hero dengan `-mt-10` dan `shadow-float`.
+- Subhalaman setelan memakai `SubpageHero`: hero gradasi ringkas berisi tombol
+  kembali, label mikro, judul, subjudul, dan slot aksi. Kartu pertama menumpuk
+  hero dengan `-mt-10`; di tablet hero lebih pendek (`md:pb-8`) dan kartu mulai
+  di bawahnya (`md:mt-0`).
 - QRIS saya memakai hero gradasi ringkas (tombol kembali, judul, jumlah
-  tersimpan) dengan kartu QRIS utama menumpuk hero. Subhalaman lain memakai
-  header ringkas di atas latar `--background` agar tetap ringan.
+  tersimpan) dengan kartu QRIS utama menumpuk hero.
 - Daftar menu tetap berupa baris, bukan grid, agar mudah dipindai.
 - Status memakai teks + titik; jangan hanya warna.
 - Kartu QRIS utama menampilkan QR asli, badge “QRIS utama”, merchant, kota, dan
   NMID; QRIS cadangan tampil sebagai kartu kecil dua kolom.
 
-### 6.6 Sheet dan dialog
+### 6.6 Simulator (`/dev`)
+
+```
+hero SubpageHero: “Alat bantu” / “Simulator”
+kartu status layanan: ikon, platform, mesin suara, muat ulang
+chip contoh notifikasi (geser horizontal)
+kartu input: paket, template, judul, teks, big text
+kartu hasil parsing: nominal, keyakinan, pengirim, keputusan, alasan
+tombol “Proses & simpan” + “Suara”
+panel spool (hanya Android)
+catatan dedupe satu baris
+```
+
+Aturan:
+
+- Tablet: input di kolom kiri, hasil parsing dan spool di kolom kanan.
+- Chip contoh memakai `brand-soft`; chip aktif memakai `--brand`.
+- Jangan menampilkan payload mentah panjang; ringkas jadi dua kolom metadata.
+- Ingest tetap memakai dedupe produksi dan menulis ke riwayat nyata.
+
+### 6.7 Data & cadangan
+
+```
+hero SubpageHero: “Setelan” / “Data & cadangan”
+4 kartu hitungan: transaksi, QRIS, sumber, tagihan
+grup Ekspor: cadangan JSON, transaksi CSV
+grup Pembersihan: hapus riwayat, reset semua data
+catatan satu baris: ekspor lokal, tanpa unggah
+```
+
+Aturan:
+
+- Kartu hitungan 2 kolom di ponsel dan 4 kolom di tablet.
+- Reset wajib lewat konfirmasi kata `HAPUS`; merah hanya untuk reset.
+- “Hapus riwayat” tidak menghapus QRIS dan setelan.
+- Ekspor tidak boleh memanggil jaringan.
+
+### 6.8 Suara & pengumuman
+
+```
+hero SubpageHero: “Suara” / “Suara & pengumuman”
+kartu mesin suara: Sistem / Piper, pilihan aktif brand
+kartu kalimat: preset, template kustom, daftar token
+kartu karakter suara: kecepatan, nada, volume
+kartu pratinjau: tombol “Putar” + chip nominal
+catatan satu baris
+```
+
+Aturan:
+
+- Pilihan aktif memakai `--brand`, bukan `--paid`; hijau tetap khusus uang.
+- Slider memakai aksen brand; nilai ditulis sebagai teks.
+- Jangan memutar suara otomatis saat halaman dibuka.
+- Template hanya berisi token yang didokumentasikan.
+
+### 6.9 Keamanan
+
+```
+hero SubpageHero: “Setelan” / “Keamanan”
+kartu status PIN: status, aksi aktifkan/ubah/kunci/nonaktifkan
+grup Catatan: penjelasan PIN + tautan Data & cadangan
+catatan sesi PIN satu baris
+```
+
+Aturan:
+
+- PIN tidak bisa dipulihkan; satu-satunya jalan adalah reset data.
+- Status terkunci memakai `--review`, bukan merah.
+- Layar kasir dan pengumuman tetap berjalan tanpa PIN.
+
+### 6.10 Tentang SoundQR
+
+```
+hero SubpageHero: “Lainnya” / “Tentang SoundQR”
+kartu identitas: logo, nama, versi, pengembang, paket, platform
+kartu “Tanpa jaringan” dan “Data tetap di perangkat”
+riwayat versi: kartu per rilis + badge versi + tanggal + 3–5 poin
+```
+
+Aturan:
+
+- Riwayat versi ditulis untuk pengguna, bukan changelog teknis. Sumbernya
+  `app/lib/releases.ts`, bukan `CHANGELOG.md`.
+- Jangan menampilkan hash commit, daftar dependensi, atau lisensi pihak ketiga
+  di layar utama; lisensi cukup di repositori.
+- Versi terbaru diberi badge “Terbaru”; tanggal memakai bahasa Indonesia.
+- Di tablet, identitas dan kartu info di kiri, riwayat versi di kanan.
+
+### 6.11 Sheet dan dialog
 
 - Sheet naik dari bawah, radius atas 24px, latar `--surface`.
 - Header: judul 16–17px + deskripsi 11.5–12.5px.
@@ -356,16 +461,22 @@ Aturan:
 | Kasir | `CashierHero`, `CashierAmountPad`, `AmountKeypad`, `CashierNotice`, `CashierPendingCharges`, `CashierRecent` |
 | QRIS | `pages/qr/[id].vue`, `QrCanvas`, `QrisProfileList`, `QrisDetailSheet` |
 | Riwayat | `HistorySummary`, `TransactionFilterBar`, `TransactionList`, `TransactionItem`, `BrandMark` |
-| Setelan | `SettingsAccountCard`, `SettingsMenu`, `SourceList` |
+| Setelan | `SettingsHero`, `SettingsAccountCard`, `SettingsMenu`, `SourceList` |
+| Subhalaman | `SubpageHero`, `StorageSummary`, `DataExportGroup`, `DataCleanupGroup`, `VoiceEnginePicker`, `VoiceTemplatePicker`, `VoiceTuning`, `VoicePreview`, `SecurityStatusCard` |
+| Simulator | `SimulatorStatus`, `FixturePicker`, `SimulatorInput`, `ParseResultCard`, `SpoolPanel` |
+| Rilis | `app/lib/releases.ts` (catatan rilis untuk pengguna) |
 | Atom | `Money`, `Button`, `BentoTile`, `TileLabel`, `BrandMark`, `AppLogo` |
 
 ### Definition of done
 
-- Gradasi hanya pada hero kasir, ringkasan riwayat, dan kartu QR.
+- Gradasi hanya pada hero (kasir, setelan, subhalaman, onboarding), ringkasan
+  riwayat, dan kartu QR.
 - Nominal tabular dan terbaca di terang maupun gelap.
 - Onboarding selesai tanpa membaca paragraf panjang dan tanpa tombol demo.
 - QRIS utama terlihat seperti identitas toko.
 - Logo brand dimuat dari `public/brands/`, bukan jaringan.
+- Ponsel 390px dan tablet 834px sama-sama tanpa gulir horizontal atau kartu
+  yang terpotong.
 - `npm run typecheck`, `npm test`, dan `npm run smoke` hijau.
 
 ---
