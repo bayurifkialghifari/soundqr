@@ -1,369 +1,301 @@
 # DESIGN.md — SoundQR
 
-Arah desain resmi SoundQR: **bento kasir**. Dokumen ini menggantikan `docs/design.md`
-sebagai sumber kebenaran untuk visual, komposisi, dan rasa antarmuka.
+Arah desain resmi SoundQR: **QRIS Bisnis**. Dokumen ini adalah sumber kebenaran
+untuk token, komposisi, dan rasa antarmuka. Dokumen lama (`docs/design.md`)
+tidak dipakai lagi.
 
-Catatan: tidak ada skill anti-slop yang terpasang di environment ini. Aturan
-anti-slop karena itu ditulis eksplisit di sini dan wajib diikuti.
-
----
-
-## 1. Ringkasan arah
-
-SoundQR adalah alat kasir, bukan landing page. Referensi yang diminta:
-
-- **Stitch** — blok besar, tipografi tebal, warna berani, komposisi modular.
-- **AI Mobile App Onboarding Screens (Dribbble)** — onboarding dengan satu ide
-  besar per layar, kartu visual besar, progres jelas, satu CTA.
-- **QRIS for All: Empowering Micro-Vendors (Dribbble)** — rasa hangat untuk
-  pedagang kecil, QRIS sebagai pusat layar, kartu merchant yang terasa seperti
-  identitas toko.
-
-Yang diambil dari referensi: **komposisi bento, skala tipografi, dan keberanian
-warna**. Yang tidak diambil: neon, glassmorphism, gradien dekoratif, dan pill di
-mana-mana.
-
-Hasil yang dituju:
-
-> Layar terasa seperti papan kasir modern: beberapa kartu besar yang masing-masing
-> punya satu pekerjaan, angka uang sangat jelas, QRIS terasa seperti benda fisik.
+Referensi utama: [QRIS for All: Empowering Micro-Vendors](https://dribbble.com/shots/26945225-QRIS-for-All-Empowering-Micro-Vendors).
+Yang diambil: gradasi biru → teal, kartu putih di atas halaman abu muda, aksen
+oranye untuk aksi, dan QRIS yang terasa seperti benda fisik milik pedagang.
+Yang tidak diambil: efek neon, glassmorphism, dan dekorasi tanpa fungsi.
 
 ---
 
-## 2. Prinsip
+## 1. Prinsip
 
-1. **Satu kartu, satu pekerjaan.** Tidak ada kartu berisi tiga hal tidak berkaitan.
-2. **Hero jelas.** Setiap layar punya satu kartu paling besar yang langsung
-   menjawab pertanyaan utama pengguna (mis. “berapa masuk hari ini?”).
-3. **Bento, bukan tumpukan.** Susun kartu dalam grid 2 kolom dengan span berbeda;
-   jangan menumpuk semua kartu selebar layar.
-4. **Angka adalah raja.** Nominal selalu tabular, besar, dan punya ruang napas.
-5. **Warna bermakna.** Merah QRIS hanya untuk identitas QRIS. Hijau hanya untuk
-   uang masuk/status aman. Selain itu netral.
-6. **Jujur dan tenang.** Tidak ada animasi berlebihan, tidak ada klaim palsu,
-   tidak ada dekorasi tanpa fungsi.
+1. **Satu layar, satu pekerjaan.** Kasir untuk menerima uang, QRIS untuk
+   menunjukkan kode, Riwayat untuk memeriksa.
+2. **Angka adalah raja.** Nominal selalu tabular, besar, dan punya ruang napas.
+3. **Warna bermakna.** Biru/teal untuk identitas dan hero, oranye hanya untuk
+   aksi utama, hijau hanya untuk uang masuk.
+4. **Jujur dan tenang.** Tidak ada klaim palsu, animasi berlebihan, atau
+   ilustrasi yang menutupi informasi.
+5. **Offline terlihat.** Semua visual dimuat lokal; tidak ada aset dari jaringan.
 
 ---
 
-## 3. Anti-slop
+## 2. Anti-slop
 
 ### Dilarang
 
-- Gradien neon, glow, glassmorphism, blur dekoratif, noise overlay.
+- Gradien neon, glow, glassmorphism, noise overlay, dan blur dekoratif.
 - Emoji dekoratif di UI.
 - Pill untuk semua hal. Pill hanya untuk status, filter, dan chip nominal.
-- Bayangan tebal, border ganda, atau kartu di atas kartu di atas kartu.
-- Ilustrasi 3D, blob, karakter maskot, atau hero marketing di dalam aplikasi.
+- Bayangan bertumpuk di atas kartu lain, border ganda.
 - Teks hiperbolik: “revolusioner”, “terbaik”, “super canggih”.
-- Font dari CDN atau Google Fonts. Hanya font sistem + monospace lokal.
-- Warna status yang hanya dibedakan lewat warna tanpa teks/ikon.
+- Font dari CDN atau Google Fonts.
+- Status yang hanya dibedakan lewat warna tanpa teks atau ikon.
 
 ### Diperbolehkan
 
-- Blok warna datar (satu kartu gelap per layar).
-- Sudut besar 20–28px dan garis rambut 1px.
-- Satu aksen brand (merah QRIS) + satu aksen status (hijau).
+- **Gradasi merek** hanya pada hero kasir, ringkasan riwayat, dan kartu QR.
+  Tidak pada kartu isi, tombol sekunder, atau teks.
+- Sudut kartu 20–28px, garis rambut 1px, satu bayangan lembut untuk kartu yang
+  mengambang di atas hero.
+- Satu aksen oranye (`--cta`) untuk aksi utama; satu aksen hijau (`--paid`)
+  untuk uang masuk; merah hanya untuk tindakan merusak.
 - Ikon garis 16–20px dari `@lucide/vue`.
-- Animasi 120–200ms untuk sheet, transisi langkah, dan angka berubah.
+- Ilustrasi SVG datar untuk onboarding, bukan foto atau render 3D.
 
 ### Tes cepat sebelum merge
 
 1. Apakah kartu ini punya satu tujuan yang bisa disebut dalam satu kalimat?
-2. Apakah ada lebih dari dua warna aksen di layar ini?
-3. Apakah masih terbaca jelas jika semua bayangan dihapus?
-4. Apakah nominal dan status tetap jelas dalam mode gelap?
-5. Apakah layar terlihat seperti alat kerja, bukan poster?
-
-Jika ada jawaban “tidak” pada 1, 3, 4, atau “ya” pada 2/5, perbaiki dulu.
+2. Apakah gradasi hanya muncul di hero/QR, bukan di mana-mana?
+3. Apakah masih terbaca jika semua bayangan dihapus?
+4. Apakah nominal dan status tetap jelas di mode gelap?
+5. Apakah layar terasa seperti alat kerja, bukan poster?
 
 ---
 
-## 4. Token
+## 3. Token
 
-Token hidup di `app/assets/css/main.css`. Jangan memakai hex langsung di komponen.
+Token hidup di `app/assets/css/main.css`. Jangan memakai hex langsung di
+komponen kecuali untuk ornamen dekoratif satu kali pakai.
 
 ### Terang
 
 | Token | Nilai | Fungsi |
 | --- | --- | --- |
-| `--paper` | `#F2EEE5` | latar halaman |
-| `--surface` | `#FBF8F1` | kartu bento |
-| `--surface-strong` | `#FFFFFF` | area QR, input |
-| `--raised` | `#E9E3D6` | kontrol sekunder, chip |
-| `--hairline` | `#DCD5C7` | garis 1px |
-| `--ink` | `#17181A` | teks utama, kartu gelap |
-| `--ink-soft` | `#5D5A52` | teks sekunder |
-| `--brand` | `#C8342B` | identitas QRIS |
-| `--brand-soft` | `#F6E3DF` | latar brand lembut |
-| `--paid` | `#1E6B4E` | uang masuk |
-| `--paid-soft` | `#DDEBE2` | latar uang masuk |
-| `--review` | `#8A5A12` | perlu tinjauan |
-| `--review-soft` | `#F4E8CF` | latar tinjauan |
-| `--danger` | `#A3271F` | tindakan merusak |
-| `--danger-soft` | `#F6DDD9` | latar bahaya |
+| `--background` | `#eef1f6` | latar halaman |
+| `--surface` | `#ffffff` | kartu |
+| `--surface-strong` | `#f8fafc` | kontrol sekunder, keypad |
+| `--raised` | `#e9eef5` | hover, chip, area tekan |
+| `--hairline` | `#e2e8f0` | garis 1px |
+| `--ink` | `#0f172a` | teks utama |
+| `--muted` | `#64748b` | teks sekunder |
+| `--brand` | `#0e8f83` | identitas SoundQR |
+| `--brand-soft` | `#e2f2ef` | latar brand lembut |
+| `--brand-deep` | `#0b4a8f` | biru merek |
+| `--cta` | `#ea580c` | aksi utama |
+| `--paid` | `#16a34a` | uang masuk |
+| `--paid-soft` | `#dcfce7` | latar uang masuk |
+| `--review` | `#b45309` | perlu tinjauan |
+| `--review-soft` | `#fef3c7` | latar tinjauan |
+| `--danger` | `#dc2626` | tindakan merusak |
+| `--danger-soft` | `#fee2e2` | latar bahaya |
 
-### Gelap (opsional)
+### Gradasi
+
+| Token | Nilai | Dipakai di |
+| --- | --- | --- |
+| `--gradient-brand` | `160deg, #07539a → #0d7a90 → #17a08c` | hero kasir, ringkasan riwayat |
+| `--gradient-teal` | `135deg, #0f8f86 → #18a394` | kartu QR |
+
+Kelas utilitas: `.bg-brand-gradient`, `.bg-teal-gradient`.
+
+### Gelap
 
 | Token | Nilai |
 | --- | --- |
-| `--paper` | `#111214` |
-| `--surface` | `#191B1E` |
-| `--surface-strong` | `#202328` |
-| `--raised` | `#24272C` |
-| `--hairline` | `#2C3036` |
-| `--ink` | `#F3EFE6` |
-| `--ink-soft` | `#A8A49A` |
-| `--brand` | `#F06A5E` |
-| `--paid` | `#6FD3A3` |
+| `--background` | `#0a1120` |
+| `--surface` | `#111b2e` |
+| `--surface-strong` | `#16223a` |
+| `--raised` | `#1b2942` |
+| `--hairline` | `#22304a` |
+| `--ink` | `#e8eef7` |
+| `--muted` | `#93a4bd` |
+| `--brand` | `#2dd4bf` |
+| `--cta` | `#f97316` |
+| `--paid` | `#4ade80` |
+
+Gradasi mode gelap diturunkan kecerahannya; jangan memakai gradasi terang di
+latar gelap.
 
 ### Material
 
-- Kartu: `bg-surface`, border `1px solid var(--hairline)`, radius 20px.
-- Kartu hero: radius 24–28px, padding 20px.
-- Kartu gelap: `bg-ink text-paper`, maksimal satu per layar.
-- QR selalu di atas `--surface-strong` (putih), tanpa tint.
-- Tidak ada shadow default. Jika perlu pemisah, pakai garis rambut.
+- Kartu: `bg-surface`, radius `rounded-card` (24px), `shadow-card` bila perlu.
+- Kartu hero/QR: `rounded-hero` (28px) + `shadow-float`, gradasi penuh.
+- QR selalu di atas putih murni tanpa tint, dengan quiet zone.
+- Keypad memakai `bg-surface-strong` di dalam kartu putih.
+- Jangan memakai border pada kartu yang sudah punya bayangan.
 
 ---
 
-## 5. Tipografi
+## 4. Tipografi
 
 | Peran | Ukuran | Gaya |
 | --- | --- | --- |
-| Hero nominal | 44–56px | semibold, tracking `-0.03em`, tabular |
+| Nominal hero | 40–52px | semibold, tracking `-0.03em`, tabular |
+| Nominal kartu | 28–34px | semibold, tabular |
 | Judul layar | 24–28px | semibold, tracking `-0.02em`, balance |
-| Judul kartu | 15–17px | semibold |
-| Body | 12.5–13.5px | regular, line-height 1.5 |
-| Label mikro | 10.5–11px | uppercase, tracking `0.08em`, `--ink-soft` |
-| Teknis | 10.5–12px | monospace (NMID, payload, hash, paket) |
+| Judul kartu | 14–16px | semibold |
+| Body | 11.5–13.5px | regular, line-height 1.45–1.5 |
+| Label mikro | 9.5–10.5px | uppercase, tracking `0.14em`, putih 60% di hero |
+| Teknis | 9–12px | monospace (NMID, payload, paket) |
 
 Aturan:
 
 - Uang selalu `font-tabular`.
-- Jangan memakai lebih dari 3 ukuran teks dalam satu kartu.
+- Simbol `Rp` lebih kecil (0.55em) dan redup; angkanya yang besar.
 - Jangan memakai font weight 300; minimum 400.
-- Angka besar tidak diberi ikon di dalam baris yang sama kecuali ikon status kecil.
+- Di atas gradasi, gunakan putih; teks sekunder memakai putih 60–75%.
 
 ---
 
-## 6. Grid bento
+## 5. Bentuk dan jarak
 
-### Mobile
-
-- Grid 2 kolom, gap 10px, padding halaman 20px.
-- Lebar konten mengikuti layar; preview web dibatasi `29rem` dan tetap 2 kolom.
-- Tinggi minimum kartu 92px.
-- Span yang tersedia: `1×1`, `1×2` (tinggi), `2×1` (lebar), `2×2` (hero).
-
-```
-┌─────────────┬─────────────┐
-│  HERO 2×1   │             │  ← satu hero per layar
-├─────────────┼─────────────┤
-│  1×1        │  1×1        │
-├─────────────┴─────────────┤
-│  KONTEN 2×1               │
-├─────────────┬─────────────┤
-│  1×1        │  1×1        │
-└─────────────┴─────────────┘
-```
-
-### Aturan komposisi
-
-1. Setiap layar punya **tepat satu hero** (2×1 atau 2×2).
-2. Maksimal **satu kartu gelap** per layar.
-3. Maksimal **dua warna aksen** per layar (brand + status).
-4. Jangan membuat grid lebih dari 2 kolom di mobile.
-5. Kartu tidak boleh kosong secara visual; isi dengan angka, status, atau aksi.
-6. Jarak antar bagian besar 24px; jarak antar kartu dalam grid 10px.
-
-### Di desktop/web preview
-
-- Konten tetap satu kolom `max-w-[29rem]`, grid tetap 2 kolom.
-- Jangan membuat dashboard desktop terpisah; ini aplikasi ponsel.
+- Padding halaman: 20px (`px-5`).
+- Jarak antar kartu: 12px (`space-y-3`) atau 10px untuk grid rapat.
+- Radius: `rounded-xl` (12px) untuk kontrol, `rounded-2xl` (16px) untuk panel,
+  `rounded-card` (24px) untuk kartu, `rounded-hero` (28px) untuk hero/QR.
+- Tinggi tombol utama: 48–52px. Target sentuh minimum 44px.
+- Satu hero per layar. Kartu lain tidak boleh bersaing ukuran.
 
 ---
 
-## 7. Komponen dasar
+## 6. Blueprint layar
 
-Tambahkan primitif berikut sebelum mendesain ulang layar:
+### 6.1 Onboarding
 
-| Komponen | Tanggung jawab |
-| --- | --- |
-| `BentoGrid` | grid 2 kolom, gap 10px, padding 20px |
-| `BentoTile` | kartu dengan `span`, `tone` (`surface`/`dark`/`brand`), `padding` |
-| `TileLabel` | label mikro + opsional ikon |
-| `TileValue` | angka besar tabular + satuan |
-| `TileAction` | baris aksi di dalam kartu, target ≥44px |
-| `StatusDot` | titik status + teks, bukan warna saja |
-| `QrisBadge` | penanda QRIS utama, memakai `--brand` |
-
-`BentoTile` tidak boleh punya shadow, gradient, atau blur. Ia hanya mengatur
-span, latar, border, radius, dan padding.
-
----
-
-## 8. Blueprint layar
-
-### 8.1 Onboarding
-
-Tujuan: satu ide besar per langkah, terasa seperti carousel kartu, bukan form.
-
-Struktur:
+Tujuan: tiga langkah, satu ide besar per langkah, terasa seperti aplikasi
+keuangan—bukan form.
 
 ```
-header: logo + Lewati
-progres: 3 segmen
-judul besar (2–3 baris)
-bento:
-  ┌───────────────────────────┐
-  │ HERO: visual/langkah      │ 2×2
-  │ (mock notifikasi / QR)    │
-  └───────────────────────────┘
-  ┌───────────┬───────────────┐
-  │ 1×1       │ 1×1           │
-  │ offline   │ privasi       │
-  └───────────┴───────────────┘
-footer: CTA utama + catatan kecil
+hero gradasi biru → teal
+  ├─ progress 3 segmen + Lewati
+  └─ ilustrasi SVG (ponsel + koin + daun)
+sheet putih (rounded-t-[2rem])
+  ├─ judul 2–3 baris
+  ├─ deskripsi singkat
+  ├─ 3 baris fitur dengan ilustrasi mini
+  ├─ “Lihat info selengkapnya” (accordion)
+  ├─ baris “Mendukung” + logo brand
+  └─ CTA oranye + tautan sekunder
+footer diberi jarak bawah 2rem + safe-area
 ```
 
 Langkah:
 
-1. **Selamat datang** — hero berisi mock notifikasi pembayaran + gelombang suara.
-   Dua kartu kecil: “Offline” dan “Hanya pembayaran”.
-2. **Akses notifikasi** — hero berisi status akses + tombol buka setelan.
-   Kartu kecil: baterai dan penjelasan singkat.
-3. **QRIS merchant** — hero berisi dropzone QR besar (dashed) dan status valid.
-   Kartu kecil: “Pakai demo” dan “Tempel kode”.
+1. **Selamat datang** — “Jadi praktis dengan SoundQR.” Ilustrasi ponsel dengan
+   nominal dan gelombang suara. Fitur: notifikasi otomatis, nominal diumumkan,
+   tetap di perangkat.
+2. **Izin notifikasi** — ilustrasi ponsel + lonceng + perisai. Dua kartu status:
+   akses notifikasi dan optimasi baterai. CTA “Buka setelan notifikasi”, tautan
+   “Lanjut tanpa mengaktifkan”.
+3. **QRIS merchant** — ilustrasi kartu QRIS. Input nama (opsional) dan area
+   tempel/unggah kode. Tidak ada tombol demo.
 
 Aturan:
 
-- Judul maksimal 3 baris, 24–28px.
-- Satu CTA utama di footer, satu tautan sekunder.
-- Progres memakai segmen, bukan titik.
-- Jangan menampilkan lebih dari 2 tombol setara dalam satu langkah.
+- Jangan memakai foto, render 3D, atau aset jaringan.
+- CTA footer tidak boleh menempel ke tepi bawah; sisakan ruang aman.
+- Hanya satu CTA utama per langkah.
 
-### 8.2 Kasir
+### 6.2 Kasir
 
-Tujuan: nominal masuk terlihat dalam 1 detik, QR bisa dibuat dalam 3 ketukan.
+Tujuan: nominal masuk terlihat dalam satu detik, QRIS dibuat dalam tiga ketukan.
 
 ```
-header: Kasir + tema
-bento:
-  ┌───────────────────────────┐
-  │ HERO: Masuk hari ini      │ 2×1 (gelap)
-  │ Rp 1.250.000 · 12 trx     │
-  └───────────────────────────┘
-  ┌───────────┬───────────────┐
-  │ Notifikasi│ Suara         │ 1×1
-  └───────────┴───────────────┘
-  ┌───────────────────────────┐
-  │ Nominal + chip cepat      │ 2×1
-  │ Rp 50.000                 │
-  └───────────────────────────┘
-  ┌───────────────────────────┐
-  │ Keypad                    │ 2×1
-  └───────────────────────────┘
-  ┌───────────────────────────┐
-  │ CTA Buat QRIS (gelap)     │ 2×1
-  └───────────────────────────┘
-  ┌───────────┬───────────────┐
-  │ Menunggu  │ QRIS utama    │ 1×1
-  └───────────┴───────────────┘
-  ┌───────────────────────────┐
-  │ Terakhir                  │ 2×2
-  └───────────────────────────┘
+hero gradasi
+  ├─ logo + nama merchant + tombol tema
+  ├─ “Masuk hari ini” + nominal besar + jumlah transaksi
+kartu aksi mengambang (overlap hero)
+  ├─ Tunjukkan QRIS (statis)
+  └─ Buat nominal (dinamis)
+kartu nominal
+  ├─ label + biaya
+  ├─ nominal besar + kursor
+  ├─ chip nominal cepat
+  ├─ keypad 3×4
+  └─ CTA “Buat QRIS”
+kartu status notifikasi
+kartu QRIS utama / menunggu (2 kolom)
+kartu transaksi terakhir
+catatan kecil: QRIS lokal, bukan bukti pembayaran
 ```
 
 Aturan:
 
-- Hero nominal masuk memakai kartu gelap; hanya satu kartu gelap di layar ini.
-- Nominal yang sedang diketik menjadi fokus kedua, ukuran 44–56px.
-- CTA “Buat QRIS” adalah tombol terbesar; jangan dikalahkan oleh keypad.
-- Chip nominal cepat maksimal 6, scroll horizontal tanpa scrollbar.
-- Pending charge tampil sebagai kartu kecil dengan countdown.
-- Ringkasan notifikasi/TTS berupa kartu kecil, bukan banner panjang.
+- Hero memakai `.bg-brand-gradient`; hanya hero ini yang boleh gradasi di kasir.
+- Kartu aksi menumpuk hero dengan `-mt-12` dan `shadow-float`.
+- CTA “Buat QRIS” oranye; saat nonaktif tetap oranye redup, bukan abu.
+- Keypad 48px per tombol, angka 21px, tabular.
+- Pending charge membuka layar QR dinamis, bukan sheet bertumpuk.
 
-### 8.3 QRIS saya
+### 6.3 QRIS (statis & dinamis)
 
-Tujuan: QRIS terasa seperti identitas toko, bukan daftar tabel.
+Satu layar untuk dua mode. `mode` ditentukan dari data: charge = dinamis,
+profil = statis.
 
 ```
-header: QRIS saya + tambah
-bento:
-  ┌───────────────────────────┐
-  │ HERO: QRIS utama          │ 2×2
-  │ [QR]  Nama merchant       │
-  │       NMID · Utama        │
-  └───────────────────────────┘
-  ┌───────────┬───────────────┐
-  │ Profil 2  │ Profil 3      │ 1×1
-  └───────────┴───────────────┘
-  ┌───────────────────────────┐
-  │ + Tambah QRIS (dashed)    │ 2×1
-  └───────────────────────────┘
+header: kembali + judul mode
+segmented: Pakai Nominal | Tunjukkan Kode
+kartu gradasi teal
+  ├─ nominal (dinamis) atau nama merchant (statis)
+  ├─ kartu putih QRIS
+  │   ├─ wordmark QRIS + GPN + badge STATIS/DINAMIS
+  │   ├─ QR besar
+  │   └─ nama merchant + NMID
+  ├─ dinamis: countdown mm:ss oranye + “Perbarui QR”
+  └─ statis: “Simpan QR” | “Bagikan QR”
+aksi sekunder: salin payload (dinamis)
+catatan: QRIS lokal, bukan bukti pembayaran
+“Batalkan QRIS” (dinamis) dan “Selesai”
 ```
 
 Aturan:
 
-- Hero menampilkan QR asli pada kartu putih, nama merchant, NMID, dan badge
-  “Utama” memakai `--brand`.
-- Profil cadangan memakai kartu 1×1 dengan inisial toko dan status.
-- Kartu “Tambah QRIS” bergaya dashed, bukan tombol penuh.
-- Detail QRIS dibuka sebagai sheet dengan QR besar + metadata berbentuk tile.
-- Jangan menampilkan seluruh payload di kartu; payload hanya di detail.
+- Segmen aktif oranye; segmen nonaktif abu terang.
+- Kartu QR memakai `.bg-teal-gradient` + `shadow-float`.
+- QR selalu putih murni, rasio 1:1, tanpa logo di tengah.
+- Countdown memakai `m:ss`, bukan jumlah detik mentah.
+- Mode statis default; mode dinamis hanya dari nominal kasir.
 
-### 8.4 Riwayat
+### 6.4 Riwayat
 
 ```
 header: Riwayat + muat ulang
-bento:
-  ┌───────────┬───────────────┐
-  │ Hari ini  │ Perlu tinjau  │ 1×1
-  └───────────┴───────────────┘
-filter: Semua / Tinjau / Cocok
-list: kartu per hari
+hero gradasi: total hari ini + jumlah + rata-rata + perlu tinjau
+filter: Semua / Tinjau / Cocok QRIS (pill oranye saat aktif)
+grup per hari
+  ├─ judul hari + total masuk + jumlah entri
+  └─ kartu putih berisi baris transaksi
+        logo brand + sumber + waktu + nominal hijau
 ```
 
 Aturan:
 
-- Ringkasan hari ini memakai nominal tabular.
-- Kartu “Perlu tinjau” memakai `--review`, bukan merah.
-- Setiap grup hari adalah satu kartu dengan header tanggal dan baris transaksi.
-- Detail transaksi memakai sheet: nominal besar, status, metadata 2 kolom,
-  teks mentah monospace, aksi status.
+- Nominal masuk memakai `--paid` dengan tanda `+`.
+- Setiap baris punya logo brand asli dari `public/brands/`; fallback ke inisial.
+- Baris yang perlu ditinjau memakai `--review`, bukan merah.
+- Detail transaksi dibuka sebagai sheet: nominal besar, status, metadata dua
+  kolom, teks mentah monospace, aksi status.
 
-### 8.5 Setelan
+### 6.5 Setelan
 
 ```
 header: Setelan
-bento:
-  ┌───────────────────────────┐
-  │ HERO: merchant + status   │ 2×1
-  └───────────────────────────┘
-  ┌───────────┬───────────────┐
-  │ Tema      │ PIN           │ 1×1
-  └───────────┴───────────────┘
-list: grup menu (Notifikasi, QRIS, Data, Lainnya)
+kartu merchant + status
+grup menu: Notifikasi, QRIS, Data, Suara, Keamanan, Lainnya
+baris: ikon + label + nilai ringkas + chevron
 ```
 
 Aturan:
 
-- Hanya bagian atas yang bento; daftar menu tetap berupa grup baris agar mudah
-  dipindai.
-- Baris menu memakai ikon garis, label, dan nilai ringkas.
-- Status notifikasi dan PIN tampil sebagai teks + titik, bukan warna saja.
+- Daftar menu tetap berupa baris, bukan grid, agar mudah dipindai.
+- Status memakai teks + titik; jangan hanya warna.
+- QRIS saya menampilkan kartu utama dengan QR asli dan badge “QRIS utama”.
 
-### 8.6 Sheet dan dialog
+### 6.6 Sheet dan dialog
 
 - Sheet naik dari bawah, radius atas 24px, latar `--surface`.
-- Header sheet: judul 17px + deskripsi 12.5px.
+- Header: judul 16–17px + deskripsi 11.5–12.5px.
 - Aksi utama di bawah, aksi sekunder sebagai teks.
-- QR sheet: kartu putih 228px, nominal 34px di atas, countdown di bawah.
-- Tidak ada sheet di atas sheet. Jika butuh dua langkah, ganti isi sheet.
+- Tidak ada sheet di atas sheet.
 
 ---
 
-## 9. Motion
+## 7. Motion
 
 | Elemen | Durasi | Easing |
 | --- | --- | --- |
@@ -373,82 +305,64 @@ Aturan:
 | Tekan tombol | 100ms | `ease-out` |
 
 - Translasi maksimum 8px.
-- Tidak ada bounce, spring berlebihan, atau animasi loop dekoratif.
+- Tidak ada bounce atau animasi loop dekoratif.
 - Hormati `prefers-reduced-motion`.
 
 ---
 
-## 10. Aksesibilitas
+## 8. Aksesibilitas
 
 - Target sentuh minimum 44×44px.
 - Tombol ikon wajib punya `aria-label`.
 - Status wajib punya teks; warna hanya penguat.
-- Kontras teks minimum AA.
+- Kontras teks minimum AA; teks putih di atas gradasi minimal 75% opasitas.
 - Fokus terlihat memakai `--ring` (2px, offset 2px).
 - Toggle memakai `role="switch"` + `aria-checked`.
-- Sheet memakai `role="dialog"`, bisa ditutup dengan Escape kecuali sedang sibuk.
 - Angka uang dibacakan sebagai teks lengkap oleh pembaca layar.
 
 ---
 
-## 11. Copywriting
+## 9. Copywriting
 
 - Bahasa Indonesia, kalimat pendek, tanpa hiperbola.
 - Label teknis huruf kecil dan monospace.
 - Contoh:
   - “Masuk hari ini”
   - “Menunggu pembayaran”
-  - “QRIS dinamis dibuat lokal dan bukan bukti pembayaran.”
+  - “QRIS dibuat lokal dan bukan bukti pembayaran.”
   - “Akses notifikasi belum aktif”
 - Jangan memakai tanda seru di status.
 - Jangan menyebut “AI” kecuali memang fitur AI.
 
 ---
 
-## 12. Implementasi
+## 10. Implementasi
 
-### File yang disentuh
+### Peta komponen
 
-- `app/assets/css/main.css` — token baru (`--brand`, `--surface-strong`, radius).
-- `app/components/atoms/` — `StatusDot`, `QrisBadge`.
-- `app/components/molecules/` — `BentoGrid`, `BentoTile`, `TileLabel`, `TileValue`.
-- `app/components/organisms/` — redesign:
-  - `OnboardingIntro`, `OnboardingNotifications`, `OnboardingQris`
-  - `CashierSummary`, `CashierNotice`, `CashierAmountPad`,
-    `CashierPendingCharges`, `CashierRecent`
-  - `QrisProfileList`, `QrisDetailSheet`
-  - `TransactionFilterBar`, `TransactionList`
-  - `SettingsAccountCard`, `SettingsMenu`
-- `app/pages/` — hanya menyesuaikan susunan, bukan logic.
-- Composable tidak berubah; redesign adalah perubahan presentasi.
-
-### Urutan kerja
-
-1. Tambah token dan primitif bento.
-2. Redesign onboarding (3 langkah).
-3. Redesign kasir.
-4. Redesign QRIS saya + detail sheet.
-5. Redesign riwayat.
-6. Rapikan setelan.
-7. Update `docs/design.md` menjadi tautan ke dokumen ini.
-8. Jalankan `npm run typecheck`, `npm test`, `npm run smoke`.
+| Area | Komponen |
+| --- | --- |
+| Onboarding | `OnboardingStep`, `OnboardingIntro`, `OnboardingArt`, `FeatureArt` |
+| Kasir | `CashierHero`, `CashierAmountPad`, `AmountKeypad`, `CashierNotice`, `CashierPendingCharges`, `CashierRecent` |
+| QRIS | `pages/qr/[id].vue`, `QrCanvas`, `QrisProfileList`, `QrisDetailSheet` |
+| Riwayat | `HistorySummary`, `TransactionFilterBar`, `TransactionList`, `TransactionItem`, `BrandMark` |
+| Setelan | `SettingsAccountCard`, `SettingsMenu`, `SourceList` |
+| Atom | `Money`, `Button`, `BentoTile`, `TileLabel`, `BrandMark`, `AppLogo` |
 
 ### Definition of done
 
-- Setiap layar punya satu hero dan maksimal satu kartu gelap.
-- Tidak ada gradient, glassmorphism, atau shadow tebal.
-- Nominal tabular dan terbaca jelas di terang/gelap.
-- Onboarding bisa diselesaikan tanpa membaca paragraf panjang.
+- Gradasi hanya pada hero kasir, ringkasan riwayat, dan kartu QR.
+- Nominal tabular dan terbaca di terang maupun gelap.
+- Onboarding selesai tanpa membaca paragraf panjang dan tanpa tombol demo.
 - QRIS utama terlihat seperti identitas toko.
-- Semua route dan sheet lulus smoke test tanpa error.
-- Tidak ada regresi pada parser, QRIS, atau TTS.
+- Logo brand dimuat dari `public/brands/`, bukan jaringan.
+- `npm run typecheck`, `npm test`, dan `npm run smoke` hijau.
 
 ---
 
-## 13. Referensi
+## 11. Referensi
 
-- Stitch — komposisi blok besar dan tipografi tebal (ambil struktur, bukan efek).
-- [AI Mobile App Onboarding Screens](https://dribbble.com/shots/26172693-AI-Mobile-App-Onboarding-Screens)
-  — satu ide per layar, hero visual, progres segmen.
 - [QRIS for All: Empowering Micro-Vendors](https://dribbble.com/shots/26945225-QRIS-for-All-Empowering-Micro-Vendors)
-  — QRIS sebagai pusat layar dan rasa hangat untuk pedagang kecil.
+  — gradasi biru/teal, kartu putih, aksen oranye, QRIS sebagai pusat layar.
+- [AI Mobile App Onboarding Screens](https://dribbble.com/shots/26172693-AI-Mobile-App-Onboarding-Screens)
+  — satu ide per layar, ilustrasi hero, progres segmen.
