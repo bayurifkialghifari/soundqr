@@ -3,7 +3,32 @@
 Semua perubahan penting dicatat di sini. Format mengikuti
 [Keep a Changelog](https://keepachangelog.com/id/1.1.0/); versi mengikuti SemVer.
 
-## [Unreleased]
+## [0.2.0] - 2026-11-27
+
+### Added
+- Riwayat versi di Tentang SoundQR, dibaca langsung dari `CHANGELOG.md`.
+- Ikon berwarna di daftar setelan untuk membedakan kelompok menu.
+- Logo brand lokal (DANA, GoPay, ShopeePay, OVO, BCA, Mandiri, BRI, Jago, SeaBank)
+  di riwayat dan sumber notifikasi.
+
+### Changed
+- Arah desain baru **QRIS Bisnis**: gradasi biru → teal, kartu putih, aksen
+  oranye, dan halaman abu muda.
+- Onboarding 3 langkah dengan ilustrasi SVG, tanpa tombol demo atau tempel kode.
+- Kasir memakai hero total hari ini, aksi cepat QRIS statis/dinamis, dan keypad
+  yang lebih ringkas.
+- Layar QRIS memakai satu tampilan untuk mode statis dan dinamis, lengkap dengan
+  hitung mundur dan tombol perbarui.
+- Riwayat memakai ringkasan gradasi, filter oranye, dan kartu per hari.
+- Setelan memakai hero gradasi dengan kartu merchant yang menumpuk.
+- Versi aplikasi naik ke 0.2.0.
+
+### Removed
+- Catatan teknis berulang di kasir dan layar QR.
+- Footer “Offline by design” di halaman setelan.
+- Kartu “Pratinjau web” di kasir.
+
+## [0.1.0] - 2026-11-20
 
 ### Added
 - Aplikasi Nuxt 4 SPA + Capacitor 8 dengan hash routing untuk Android.
@@ -24,16 +49,11 @@ Semua perubahan penting dicatat di sini. Format mengikuti
 - Smoke test browser via Playwright.
 
 ### Changed
-- Desain diubah ke **bento kasir** mengikuti `DESIGN.md`: token `--brand`,
-  `--surface-strong`, `--ink-soft`, radius kartu 20px, dan primitif `BentoGrid`,
-  `BentoTile`, `TileLabel`, `TileValue`, `StatusDot`, `QrisBadge`.
-- Onboarding, kasir, QRIS saya, riwayat, dan setelan memakai komposisi bento
-  dengan satu hero per layar dan maksimal satu kartu terbalik.
+- Desain awal **bento kasir**: token `--brand`, `--surface-strong`, `--ink-soft`,
+  radius kartu 20px, dan primitif `BentoGrid`, `BentoTile`, `TileLabel`,
+  `TileValue`, `StatusDot`, `QrisBadge`.
 - Halaman dipecah mengikuti atomic design: page < 150 baris, logic pindah ke
   composable per layar, markup domain pindah ke organism.
-- `kasir`, `riwayat`, `onboarding`, `dev`, dan seluruh halaman `setelan/*`
-  memakai organism baru (`CashierAmountPad`, `TransactionDetailSheet`,
-  `OnboardingQris`, `ParseResultCard`, `SourceList`, `QrisProfileList`, dan lain-lain).
 
 ### Fixed
 - Inisialisasi jeep-sqlite di web (custom element + wasm) dan pemuatan `sql.js` 1.11.0.
