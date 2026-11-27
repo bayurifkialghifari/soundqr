@@ -27,20 +27,31 @@ console.log('START URL:', page.url())
 if (page.url().includes('onboarding')) {
   await page.getByRole('button', { name: 'Lanjut' }).click()
   await page.waitForTimeout(400)
-  await page.getByRole('button', { name: 'Lanjut' }).click()
+  await page.getByRole('button', { name: /Lanjut tanpa mengaktifkan/ }).click()
   await page.waitForTimeout(400)
-  await page.getByRole('button', { name: /Pakai demo/ }).click()
-  await page.waitForTimeout(1_200)
   await shot('onboarding-3')
-  await page.getByRole('button', { name: /Mulai tanpa QRIS|Simpan & mulai|Lanjut ke kasir/ }).click()
+  await page.getByRole('button', { name: /Simpan & mulai|Mulai tanpa QRIS|Lanjut ke kasir/ }).click()
   await page.waitForTimeout(2_000)
 }
 
 console.log('AFTER ONBOARDING:', page.url())
-await shot('kasir-empty')
 
-const body = await page.locator('body').innerText()
-if (body.includes('Belum ada QRIS')) console.log('WARN: demo QRIS was not stored')
+// Seed a demo QRIS profile from settings so the cashier has a source.
+await page.evaluate(() => {
+  window.location.hash = '#/setelan/qris'
+})
+await page.waitForTimeout(1_200)
+const demo = page.getByRole('button', { name: 'Pakai demo' })
+if (await demo.count()) {
+  await demo.first().click()
+  await page.waitForTimeout(1_200)
+}
+await page.evaluate(() => {
+  window.location.hash = '#/kasir'
+})
+await page.waitForTimeout(1_000)
+
+await shot('kasir-empty')
 
 for (const key of ['5', '000', '0']) {
   await page.getByRole('button', { name: key, exact: true }).click()
@@ -52,13 +63,28 @@ await shot('kasir-amount')
 const create = page.getByRole('button', { name: /Buat QRIS/ })
 await create.first().click()
 await page.waitForTimeout(2_000)
-await shot('kasir-qr-sheet')
+await shot('kasir-qr-dynamic')
+console.log('DYNAMIC URL:', page.url())
+console.log(
+  'DYNAMIC TEXT:',
+  (await page.locator('body').innerText()).replace(/\s+/g, ' ').slice(0, 400)
+)
 
-const dialog = page.getByRole('dialog')
-const dialogText = await dialog.innerText().catch(() => '')
-console.log('QR SHEET:', dialogText.replace(/\s+/g, ' ').slice(0, 400))
-await page.keyboard.press('Escape')
-await page.waitForTimeout(400)
+// Static mode through the cashier quick action.
+await page.evaluate(() => {
+  window.location.hash = '#/kasir'
+})
+await page.waitForTimeout(800)
+const show = page.getByRole('button', { name: /Tunjukkan QRIS/ })
+if (await show.count()) {
+  await show.first().click()
+  await page.waitForTimeout(1_500)
+  await shot('qr-static')
+  console.log(
+    'STATIC TEXT:',
+    (await page.locator('body').innerText()).replace(/\s+/g, ' ').slice(0, 300)
+  )
+}
 
 const routes = [
   ['riwayat', '/riwayat'],
