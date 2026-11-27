@@ -117,6 +117,12 @@ async function run(scheme) {
   await page.waitForTimeout(1000)
   await shot('08-sumber')
 
+  await page.evaluate(() => {
+    window.location.hash = '#/setelan'
+  })
+  await page.waitForTimeout(1000)
+  await shot('09-setelan')
+
   console.log('ERRORS', scheme, errors.length)
   for (const error of errors.slice(0, 8)) console.log(error)
   await context.close()
