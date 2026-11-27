@@ -186,11 +186,6 @@ onBeforeUnmount(dispose)
         Salin kode QRIS
       </button>
 
-      <p class="mt-3 text-center text-[11px] leading-[1.5] text-muted-foreground">
-        QRIS dibuat lokal dan bukan bukti pembayaran. Pengumuman suara berasal dari notifikasi
-        aplikasi pembayaran.
-      </p>
-
       <div class="mt-auto flex flex-col items-center gap-2 pt-5">
         <button
           v-if="mode === 'dynamic'"

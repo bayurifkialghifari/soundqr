@@ -1,8 +1,5 @@
 <script setup lang="ts">
-import { CircleQuestionMark } from '@lucide/vue'
-
 const {
-  settings,
   status,
   today,
   primary,
@@ -74,7 +71,6 @@ onMounted(init)
       <CashierNotice
         :platform="status.platform"
         :listener-enabled="status.listenerEnabled"
-        :engine="settings.tts.engine"
         @open="openNotificationAccess"
         @refresh="refreshStatus"
       />
@@ -88,14 +84,6 @@ onMounted(init)
       </div>
 
       <CashierRecent :transactions="recent" />
-
-      <div class="flex items-start gap-2 px-1 pb-2 text-[11px] leading-4 text-muted-foreground">
-        <CircleQuestionMark class="mt-px size-3.5 shrink-0" />
-        <p>
-          QRIS dinamis dibuat lokal dan bukan bukti pembayaran. Pengumuman suara berasal dari
-          notifikasi aplikasi pembayaran.
-        </p>
-      </div>
     </div>
 
     <FeeSheet
