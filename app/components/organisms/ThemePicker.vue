@@ -15,7 +15,7 @@ const activeLabel = computed(
 </script>
 
 <template>
-  <BentoTile padding="sm" class="flex min-h-[96px] flex-col justify-between">
+  <BentoTile padding="sm" class="flex min-h-[96px] flex-col justify-between border-0 shadow-card">
     <div class="flex items-center justify-between">
       <TileLabel>Tema</TileLabel>
       <span class="text-[10.5px] text-muted-foreground">{{ activeLabel }}</span>

@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { Bug } from '@lucide/vue'
-
 const {
   settings,
   status,
@@ -21,21 +19,10 @@ onMounted(init)
 
 <template>
   <div>
-    <AppHeader title="Setelan" eyebrow="SoundQR" subtitle="Notifikasi, suara, QRIS, dan keamanan." sticky>
-      <template #actions>
-        <NuxtLink
-          to="/dev"
-          class="grid size-9 place-items-center rounded-md text-muted-foreground hover:bg-raised"
-          aria-label="Simulator"
-        >
-          <Bug class="size-[18px]" />
-        </NuxtLink>
-      </template>
-    </AppHeader>
+    <SettingsHero :primary="primary" :status="status" @access="openAccess" />
 
-    <div class="space-y-6 px-5 pt-3">
+    <div class="mt-4 space-y-6 px-5">
       <BentoGrid>
-        <SettingsAccountCard :primary="primary" :status="status" @access="openAccess" />
         <ThemePicker :theme="settings.theme" :themes="themes" @select="setTheme" />
         <SettingsSecurityCard :has-pin="hasPin" :is-unlocked="isUnlocked" @lock="lockNow" />
       </BentoGrid>

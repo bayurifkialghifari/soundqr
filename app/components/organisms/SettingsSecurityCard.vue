@@ -10,7 +10,7 @@ const emit = defineEmits<{ lock: [] }>()
 </script>
 
 <template>
-  <BentoTile padding="sm" class="flex min-h-[96px] flex-col justify-between">
+  <BentoTile padding="sm" class="flex min-h-[96px] flex-col justify-between border-0 shadow-card">
     <div class="flex items-center justify-between">
       <KeyRound class="size-4" :class="hasPin ? 'text-paid' : 'text-muted-foreground'" />
       <StatusDot :tone="hasPin ? 'paid' : 'neutral'">
