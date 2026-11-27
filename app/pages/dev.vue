@@ -1,6 +1,4 @@
 <script setup lang="ts">
-import { TriangleExclamationPoint } from '@lucide/vue'
-
 const {
   fixtures,
   templates,
@@ -86,14 +84,6 @@ onMounted(init)
           />
         </div>
       </div>
-
-      <p class="mt-4 flex items-start gap-2 px-1 text-[11px] leading-4 text-muted-foreground">
-        <TriangleExclamationPoint class="mt-px size-3.5 shrink-0 text-review" />
-        <span>
-          Ingest memakai dedupe produksi ({{ settings.dedupeWindowSec }} detik) dan menulis ke
-          riwayat nyata.
-        </span>
-      </p>
     </div>
   </div>
 </template>
