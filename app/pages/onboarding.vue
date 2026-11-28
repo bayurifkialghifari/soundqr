@@ -113,7 +113,12 @@ onBeforeUnmount(() => {
 
           <OnboardingIntro v-if="step === 0" />
 
-          <OnboardingNotifications v-else-if="step === 1" :status="status" @battery="battery" />
+          <OnboardingNotifications
+            v-else-if="step === 1"
+            :status="status"
+            @battery="battery"
+            @access="openAccess"
+          />
 
           <OnboardingQris
             v-else
