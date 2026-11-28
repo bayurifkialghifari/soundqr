@@ -1,7 +1,16 @@
 import { toast } from 'vue-sonner'
-import { clearSoundFile, isAndroid, listVoices, pickSoundFile } from '~/lib/native'
-import type { DeviceVoice, TtsSettings } from '~/lib/types'
-import { VOICE_CHARACTERS } from '~/lib/tts/voice'
+import {
+  clearSoundFile,
+  deleteVoiceModel,
+  downloadVoiceModel,
+  getVoiceModel,
+  isAndroid,
+  listVoices,
+  pickSoundFile,
+  SoundQrNative,
+} from '~/lib/native'
+import type { DeviceVoice, TtsSettings, VoiceModelStatus } from '~/lib/types'
+import { isNeuralVoice, NEURAL_VOICE, VOICE_CHARACTERS } from '~/lib/tts/voice'
 
 export const VOICE_PRESETS = [
   { template: '{amount} telah diterima', label: 'Standar', sample: 'Lima puluh ribu rupiah telah diterima' },
@@ -29,6 +38,8 @@ export function useVoiceSettings() {
 
   const voices = ref<DeviceVoice[]>([])
   const voicesLoading = ref(false)
+  const voiceModel = ref<VoiceModelStatus>({ ready: false, downloading: false, progress: 0 })
+  let modelListener: { remove: () => Promise<void> } | null = null
 
   const draft = reactive({
     voice: settings.value.tts.voice,
@@ -72,8 +83,25 @@ export function useVoiceSettings() {
     }
   }
 
+  async function loadVoiceModel() {
+    if (!isAndroid()) return
+    voiceModel.value = await getVoiceModel()
+    modelListener = await SoundQrNative.addListener(
+      'voiceModelProgress',
+      (event: { progress: number }) => {
+        const done = event.progress >= 100
+        voiceModel.value = {
+          ready: done || voiceModel.value.ready,
+          downloading: !done,
+          progress: event.progress,
+        }
+      }
+    )
+  }
+
   function init() {
     void loadVoices()
+    void loadVoiceModel()
     setTimeout(() => {
       hydrating = false
     }, 80)
@@ -81,6 +109,8 @@ export function useVoiceSettings() {
 
   function dispose() {
     if (saveTimer) clearTimeout(saveTimer)
+    if (modelListener) void modelListener.remove()
+    modelListener = null
   }
 
   async function save() {
@@ -113,9 +143,40 @@ export function useVoiceSettings() {
   }
 
   async function selectVoice(name: string | null) {
+    if (isNeuralVoice(name) && !voiceModel.value.ready) {
+      await downloadVoice()
+      return
+    }
     draft.voice = name
     await save()
     await preview(draft.template, { amount: 50_000, source: 'DANA', sender: 'Budi' }, snapshot())
+  }
+
+  async function downloadVoice(): Promise<boolean> {
+    if (voiceModel.value.downloading) return false
+    voiceModel.value = { ...voiceModel.value, downloading: true, progress: 0 }
+    const ok = await downloadVoiceModel()
+    voiceModel.value = { ready: ok, downloading: false, progress: ok ? 100 : 0 }
+    if (!ok) {
+      toast.error('Suara neural gagal diunduh.')
+      return false
+    }
+
+    toast.success('Suara neural siap dipakai')
+    draft.voice = NEURAL_VOICE
+    await save()
+    await preview(draft.template, { amount: 50_000, source: 'DANA', sender: 'Budi' }, snapshot())
+    return true
+  }
+
+  async function removeVoice() {
+    await deleteVoiceModel()
+    voiceModel.value = { ready: false, downloading: false, progress: 0 }
+    if (isNeuralVoice(draft.voice)) {
+      draft.voice = null
+      await save()
+    }
+    toast.message('Model suara neural dihapus')
   }
 
   async function applyCharacter(id: string) {
@@ -179,6 +240,7 @@ export function useVoiceSettings() {
     characters: VOICE_CHARACTERS,
     voices,
     voicesLoading,
+    voiceModel,
     draft,
     speaking,
     init,
@@ -187,6 +249,8 @@ export function useVoiceSettings() {
     test,
     testCustom,
     selectVoice,
+    downloadVoice,
+    removeVoice,
     applyCharacter,
     chooseChime,
     removeChime,

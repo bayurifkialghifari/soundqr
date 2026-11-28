@@ -170,6 +170,15 @@ public final class SoundQrSpeech {
         String clean = text == null ? "" : text.trim();
         if (clean.isEmpty()) return;
 
+        if (NeuralTts.VOICE.equals(voice)) {
+            NeuralTts neural = NeuralTts.get(appContext);
+            if (neural.isReady()) {
+                neural.speak(clean, speed, pitch, volume, repeat, chime, chimePath, chimeVolume);
+                return;
+            }
+            Log.w(TAG, "Neural voice not downloaded, using device voice");
+        }
+
         synchronized (this) {
             if (!ready) {
                 if (failed) return;
@@ -196,6 +205,7 @@ public final class SoundQrSpeech {
 
     public void stop() {
         SoundQrChime.stop();
+        NeuralTts.get(appContext).stop();
         mainHandler.post(() -> {
             try {
                 tts.stop();

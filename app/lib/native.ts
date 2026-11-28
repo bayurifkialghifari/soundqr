@@ -1,6 +1,12 @@
 import { Capacitor, registerPlugin } from '@capacitor/core'
 import templates from '~~/shared/notification-templates.json'
-import type { DeviceVoice, InstalledApp, NativeConfig, SystemStatus } from './types'
+import type {
+  DeviceVoice,
+  InstalledApp,
+  NativeConfig,
+  SystemStatus,
+  VoiceModelStatus,
+} from './types'
 
 export interface SoundQrNativePlugin {
   getStatus(): Promise<SystemStatus>
@@ -11,6 +17,13 @@ export interface SoundQrNativePlugin {
   requestBatteryExemption(): Promise<{ granted: boolean }>
   listInstalledApps(): Promise<{ apps: InstalledApp[] }>
   listVoices(): Promise<{ voices: DeviceVoice[] }>
+  getVoiceModel(): Promise<VoiceModelStatus>
+  downloadVoiceModel(): Promise<{ ready: boolean }>
+  deleteVoiceModel(): Promise<void>
+  addListener(
+    eventName: 'voiceModelProgress',
+    listenerFunc: (event: { progress: number }) => void
+  ): Promise<{ remove: () => Promise<void> }>
   syncConfig(options: { config: string; templates: string }): Promise<void>
   readSpool(): Promise<{ content: string; size: number }>
   clearSpool(): Promise<void>
@@ -139,6 +152,34 @@ export async function listVoices(): Promise<DeviceVoice[]> {
     return result.voices ?? []
   } catch {
     return []
+  }
+}
+
+export async function getVoiceModel(): Promise<VoiceModelStatus> {
+  if (!isAndroid()) return { ready: false, downloading: false, progress: 0 }
+  try {
+    return await SoundQrNative.getVoiceModel()
+  } catch {
+    return { ready: false, downloading: false, progress: 0 }
+  }
+}
+
+export async function downloadVoiceModel(): Promise<boolean> {
+  if (!isAndroid()) return false
+  try {
+    const result = await SoundQrNative.downloadVoiceModel()
+    return result.ready
+  } catch {
+    return false
+  }
+}
+
+export async function deleteVoiceModel(): Promise<void> {
+  if (!isAndroid()) return
+  try {
+    await SoundQrNative.deleteVoiceModel()
+  } catch {
+    // Nothing to delete.
   }
 }
 

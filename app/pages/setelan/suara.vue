@@ -4,6 +4,7 @@ const {
   characters,
   voices,
   voicesLoading,
+  voiceModel,
   draft,
   speaking,
   init,
@@ -12,6 +13,8 @@ const {
   test,
   testCustom,
   selectVoice,
+  downloadVoice,
+  removeVoice,
   applyCharacter,
   chooseChime,
   removeChime,
@@ -39,7 +42,10 @@ onBeforeUnmount(dispose)
             v-model:voice="draft.voice"
             :voices="voices"
             :loading="voicesLoading"
+            :model="voiceModel"
             @preview="selectVoice"
+            @download="downloadVoice"
+            @remove="removeVoice"
           />
 
           <VoiceTemplatePicker
@@ -75,8 +81,8 @@ onBeforeUnmount(dispose)
       </div>
 
       <p class="mt-5 px-1 text-[10.5px] leading-4 text-muted-foreground">
-        Suara diambil dari mesin teks-ke-suara perangkat dan dipakai sepenuhnya offline.
-        Perubahan tersimpan otomatis.
+        Suara bawaan memakai mesin teks-ke-suara perangkat. Suara neural diunduh sekali
+        lalu dipakai sepenuhnya offline. Perubahan tersimpan otomatis.
       </p>
     </div>
   </div>

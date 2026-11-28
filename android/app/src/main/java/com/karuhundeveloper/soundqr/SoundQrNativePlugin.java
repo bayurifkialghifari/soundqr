@@ -112,6 +112,55 @@ public class SoundQrNativePlugin extends Plugin {
     }
 
     @PluginMethod
+    public void getVoiceModel(PluginCall call) {
+        JSObject result = new JSObject();
+        result.put("ready", VoiceModel.isReady(getContext()));
+        result.put("downloading", VoiceModel.isDownloading());
+        result.put("progress", VoiceModel.progress());
+        call.resolve(result);
+    }
+
+    @PluginMethod
+    public void downloadVoiceModel(PluginCall call) {
+        if (VoiceModel.isDownloading()) {
+            call.reject("Unduhan suara masih berjalan.");
+            return;
+        }
+
+        VoiceModel.download(getContext(), new VoiceModel.Listener() {
+            @Override
+            public void onProgress(int percent) {
+                getBridge().executeOnMainThread(() -> {
+                    JSObject event = new JSObject();
+                    event.put("progress", percent);
+                    notifyListeners("voiceModelProgress", event);
+                });
+            }
+
+            @Override
+            public void onDone(boolean ok, String error) {
+                getBridge().executeOnMainThread(() -> {
+                    if (ok) {
+                        JSObject result = new JSObject();
+                        result.put("ready", true);
+                        call.resolve(result);
+                    } else {
+                        call.reject(error == null ? "Unduhan suara gagal." : error);
+                    }
+                });
+            }
+        });
+    }
+
+    @PluginMethod
+    public void deleteVoiceModel(PluginCall call) {
+        VoiceModel.delete(getContext());
+        NeuralTts.get(getContext()).reset();
+        SoundQrSpeech.get(getContext()).stop();
+        call.resolve();
+    }
+
+    @PluginMethod
     public void openNotificationSettings(PluginCall call) {
         try {
             Intent intent = new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS);
@@ -222,6 +271,17 @@ public class SoundQrNativePlugin extends Plugin {
             writeFile(CONFIG_FILE, config);
             if (templates != null) writeFile(TEMPLATES_FILE, templates);
             SoundQrNotificationListener.notifyConfigChanged();
+
+            try {
+                JSONObject root = new JSONObject(config);
+                JSONObject tts = root.optJSONObject("tts");
+                if (tts != null && NeuralTts.VOICE.equals(tts.optString("voice", ""))) {
+                    NeuralTts.get(getContext()).preload();
+                }
+            } catch (Exception ignored) {
+                // A malformed config is reported by the listener later.
+            }
+
             call.resolve();
         } catch (Exception error) {
             call.reject("Gagal menyimpan config native.", error);

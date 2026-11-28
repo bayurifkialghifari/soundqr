@@ -25,6 +25,8 @@ JDK: `C:\Users\bayur\.jdks\temurin-21.0.7+6`. Android SDK:
 - `app/lib/notif/` — parser murni (tanpa DOM/SQLite), mudah diuji.
 - `app/lib/qris/` — TLV/CRC/konversi murni. `scan.ts` satu-satunya bagian yang menyentuh kamera.
 - `app/lib/tts/` — perakit teks. Pemutaran suara ada di `useTts`/native.
+- `android/.../NeuralTts.java` — suara neural on-device (sherpa-onnx + Piper VITS).
+- `android/.../VoiceModel.java` — unduh dan ekstrak model suara sekali pakai.
 - `app/lib/native.ts` — kontrak plugin `SoundQrNative`. Implementasi Android harus cocok.
 - `app/lib/ingest.ts` — pipeline notifikasi → transaksi → pencocokan tagihan.
 - `app/composables/` — state + aksi per layar (`useCashier`, `useNotificationSources`,
@@ -38,7 +40,8 @@ JDK: `C:\Users\bayur\.jdks\temurin-21.0.7+6`. Android SDK:
 ## Aturan keras
 
 1. **Offline.** Jangan tambah dependensi yang memanggil jaringan saat runtime, CDN,
-   Google Fonts, atau telemetri. Manifest rilis tidak boleh punya `INTERNET`.
+   Google Fonts, atau telemetri. Satu-satunya pengecualian adalah unduhan sekali
+   pakai model suara neural; setelah tersimpan, pengumuman tetap tanpa jaringan.
 2. **Satu penulis SQLite.** Hanya JS yang menulis database. Layanan native menulis
    event ke spool JSONL; JS mengonsumsinya.
 3. **Jangan menaruh logika bisnis di template.** Pindahkan ke `lib/` atau composable.

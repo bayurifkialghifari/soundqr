@@ -161,6 +161,12 @@ export interface DeviceVoice {
   latency: number
 }
 
+export interface VoiceModelStatus {
+  ready: boolean
+  downloading: boolean
+  progress: number
+}
+
 export interface InstalledApp {
   package: string
   label: string
