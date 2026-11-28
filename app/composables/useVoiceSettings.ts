@@ -1,4 +1,5 @@
 import { toast } from 'vue-sonner'
+import { clearSoundFile, isAndroid, pickSoundFile } from '~/lib/native'
 import type { TtsEngine } from '~/lib/types'
 
 export const VOICE_PRESETS = [
@@ -23,7 +24,7 @@ export const VOICE_ENGINES = [
 
 export function useVoiceSettings() {
   const { settings, updateSettings } = useApp()
-  const { preview, stop, speaking } = useTts()
+  const { preview, playChime, stop, speaking } = useTts()
 
   const draft = reactive({
     engine: settings.value.tts.engine as TtsEngine,
@@ -33,6 +34,7 @@ export function useVoiceSettings() {
     template: settings.value.tts.template,
     withRupiah: settings.value.tts.withRupiah,
     repeat: settings.value.tts.repeat,
+    chime: { ...settings.value.tts.chime },
   })
 
   let saveTimer: ReturnType<typeof setTimeout> | null = null
@@ -83,6 +85,54 @@ export function useVoiceSettings() {
     await preview(draft.template, { amount: 50_000, source: 'DANA', sender: 'Budi' })
   }
 
+  function pickWebFile(): Promise<{ path: string; name: string } | null> {
+    return new Promise((resolve) => {
+      const input = document.createElement('input')
+      input.type = 'file'
+      input.accept = 'audio/*'
+      input.onchange = () => {
+        const file = input.files?.[0]
+        if (!file) {
+          resolve(null)
+          return
+        }
+        if (file.size > 2 * 1024 * 1024) {
+          toast.error('Ukuran suara maksimal 2 MB.')
+          resolve(null)
+          return
+        }
+        const reader = new FileReader()
+        reader.onload = () => resolve({ path: String(reader.result), name: file.name })
+        reader.onerror = () => resolve(null)
+        reader.readAsDataURL(file)
+      }
+      input.click()
+    })
+  }
+
+  async function chooseChime() {
+    const picked = isAndroid() ? await pickSoundFile() : await pickWebFile()
+    if (!picked) return
+
+    draft.chime.path = picked.path
+    draft.chime.name = picked.name
+    draft.chime.enabled = true
+    await save()
+    toast.success('Suara masuk dipasang')
+  }
+
+  async function removeChime() {
+    if (isAndroid()) await clearSoundFile()
+    draft.chime.path = null
+    draft.chime.name = null
+    await save()
+    toast.message('Kembali ke suara bawaan')
+  }
+
+  async function previewChime() {
+    await playChime({ chime: { ...draft.chime } })
+  }
+
   function engineLabel(engine: string): string {
     return engine === 'piper' ? 'Piper' : 'Sistem'
   }
@@ -97,6 +147,9 @@ export function useVoiceSettings() {
     choosePreset,
     test,
     testCustom,
+    chooseChime,
+    removeChime,
+    previewChime,
     stop,
     engineLabel,
   }

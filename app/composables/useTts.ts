@@ -1,10 +1,14 @@
 import { toast } from 'vue-sonner'
-import { isAndroid, SoundQrNative } from '~/lib/native'
+import { isAndroid, playChime as playNativeChime, SoundQrNative } from '~/lib/native'
 import { buildSpeechText } from '~/lib/tts/terbilang'
 import type { TtsSettings } from '~/lib/types'
 
 const speaking = ref(false)
 let webUtterance: SpeechSynthesisUtterance | null = null
+let webAudio: AudioContext | null = null
+let webAudioElement: HTMLAudioElement | null = null
+
+type AudioContextConstructor = typeof AudioContext
 
 function webVoice(): SpeechSynthesisVoice | null {
   if (typeof speechSynthesis === 'undefined') return null
@@ -14,6 +18,98 @@ function webVoice(): SpeechSynthesisVoice | null {
     voices.find((voice) => voice.lang?.toLowerCase().startsWith('id')) ??
     null
   )
+}
+
+function audioContext(): AudioContext | null {
+  if (typeof window === 'undefined') return null
+  if (webAudio) return webAudio
+
+  const constructor =
+    window.AudioContext ??
+    (window as Window & { webkitAudioContext?: AudioContextConstructor }).webkitAudioContext
+
+  if (!constructor) return null
+  webAudio = new constructor()
+  return webAudio
+}
+
+async function playBuiltinWebChime(volume: number): Promise<void> {
+  const context = audioContext()
+  if (!context) return
+
+  try {
+    if (context.state === 'suspended') await context.resume()
+
+    const master = context.createGain()
+    master.gain.value = Math.max(0, Math.min(1, volume))
+    master.connect(context.destination)
+
+    const start = context.currentTime
+    const notes = [
+      { frequency: 1567.98, offset: 0, duration: 0.22, gain: 0.55 },
+      { frequency: 2093.0, offset: 0.13, duration: 0.42, gain: 0.65 },
+    ]
+
+    for (const note of notes) {
+      const oscillator = context.createOscillator()
+      const envelope = context.createGain()
+      oscillator.type = 'sine'
+      oscillator.frequency.value = note.frequency
+
+      const noteStart = start + note.offset
+      envelope.gain.setValueAtTime(0.0001, noteStart)
+      envelope.gain.exponentialRampToValueAtTime(note.gain, noteStart + 0.008)
+      envelope.gain.exponentialRampToValueAtTime(0.0001, noteStart + note.duration)
+
+      oscillator.connect(envelope)
+      envelope.connect(master)
+      oscillator.start(noteStart)
+      oscillator.stop(noteStart + note.duration + 0.02)
+    }
+
+    await new Promise<void>((resolve) => {
+      setTimeout(resolve, 620)
+    })
+  } catch {
+    // Audio is best-effort; the spoken amount still plays.
+  }
+}
+
+async function playWebChime(path: string | null, volume: number): Promise<void> {
+  if (!path) {
+    await playBuiltinWebChime(volume)
+    return
+  }
+
+  try {
+    webAudioElement?.pause()
+    const audio = new Audio(path)
+    audio.volume = Math.max(0, Math.min(1, volume))
+    webAudioElement = audio
+    await new Promise<void>((resolve) => {
+      audio.onended = () => resolve()
+      audio.onerror = () => resolve()
+      void audio.play().catch(() => resolve())
+    })
+  } catch {
+    // Fall back silently when the browser blocks autoplay.
+  } finally {
+    webAudioElement = null
+  }
+}
+
+async function playChime(override?: Partial<TtsSettings>): Promise<void> {
+  const { settings } = useApp()
+  const tts = { ...settings.value.tts, ...(override ?? {}) }
+  const chime = tts.chime
+  if (!chime.enabled) return
+
+  if (isAndroid()) {
+    await playNativeChime(chime.path, chime.volume)
+    return
+  }
+
+  await playWebChime(chime.path, chime.volume)
 }
 
 async function speakText(text: string, override?: Partial<TtsSettings>): Promise<void> {
@@ -31,9 +127,15 @@ async function speakText(text: string, override?: Partial<TtsSettings>): Promise
         pitch: tts.pitch,
         volume: tts.volume,
         engine: tts.engine,
+        repeat: Math.max(1, tts.repeat),
+        chimeEnabled: tts.chime.enabled,
+        chimePath: tts.chime.path,
+        chimeVolume: tts.chime.volume,
       })
       return
     }
+
+    if (tts.chime.enabled) await playWebChime(tts.chime.path, tts.chime.volume)
 
     if (typeof speechSynthesis === 'undefined') {
       toast.error('Perangkat ini tidak mendukung suara.')
@@ -83,12 +185,14 @@ async function stop(): Promise<void> {
     } catch {
       // Ignore when nothing is speaking.
     }
-  } else if (typeof speechSynthesis !== 'undefined') {
-    speechSynthesis.cancel()
+  } else {
+    if (typeof speechSynthesis !== 'undefined') speechSynthesis.cancel()
+    webAudioElement?.pause()
+    webAudioElement = null
   }
   speaking.value = false
 }
 
 export function useTts() {
-  return { speaking, speakText, preview, stop, webVoice }
+  return { speaking, speakText, preview, playChime, stop, webVoice }
 }

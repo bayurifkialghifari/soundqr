@@ -9,6 +9,9 @@ const {
   choosePreset,
   test,
   testCustom,
+  chooseChime,
+  removeChime,
+  previewChime,
   stop,
 } = useVoiceSettings()
 
@@ -40,6 +43,16 @@ onBeforeUnmount(dispose)
         </div>
 
         <div class="space-y-5">
+          <VoiceChime
+            v-model:enabled="draft.chime.enabled"
+            v-model:volume="draft.chime.volume"
+            :name="draft.chime.name"
+            :custom="Boolean(draft.chime.path)"
+            @pick="chooseChime"
+            @remove="removeChime"
+            @preview="previewChime"
+          />
+
           <VoiceTuning
             v-model:speed="draft.speed"
             v-model:pitch="draft.pitch"

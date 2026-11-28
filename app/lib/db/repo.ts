@@ -20,6 +20,12 @@ export const DEFAULT_SETTINGS: AppSettings = {
     template: '{amount} telah diterima',
     withRupiah: true,
     repeat: 1,
+    chime: {
+      enabled: true,
+      path: null,
+      name: null,
+      volume: 0.9,
+    },
   },
   sensitivity: 'normal',
   dedupeWindowSec: 90,
@@ -37,6 +43,10 @@ export function mergeSettings(stored: Partial<AppSettings> | null): AppSettings 
     tts: {
       ...DEFAULT_SETTINGS.tts,
       ...(stored.tts ?? {}),
+      chime: {
+        ...DEFAULT_SETTINGS.tts.chime,
+        ...(stored.tts?.chime ?? {}),
+      },
     },
   }
 }
@@ -231,6 +241,32 @@ export async function saveQris(profile: QrisProfile): Promise<void> {
       ]
     )
   })
+}
+
+export async function updateQrisDetails(
+  id: string,
+  values: { label?: string; merchantName?: string; merchantCity?: string }
+): Promise<void> {
+  const fields: string[] = []
+  const params: unknown[] = []
+
+  if (values.label !== undefined) {
+    fields.push('label = ?')
+    params.push(values.label)
+  }
+  if (values.merchantName !== undefined) {
+    fields.push('merchant_name = ?')
+    params.push(values.merchantName)
+  }
+  if (values.merchantCity !== undefined) {
+    fields.push('merchant_city = ?')
+    params.push(values.merchantCity)
+  }
+
+  if (fields.length === 0) return
+  fields.push('updated_at = ?')
+  params.push(Date.now(), id)
+  await run(`UPDATE qris_profiles SET ${fields.join(', ')} WHERE id = ?`, params)
 }
 
 export async function setPrimaryQris(id: string): Promise<void> {
