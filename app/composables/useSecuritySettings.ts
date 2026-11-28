@@ -24,7 +24,7 @@ export function useSecuritySettings() {
     if (stage.value === 'verify') {
       return mode.value === 'disable' ? 'PIN diperlukan untuk mematikan kunci.' : 'Verifikasi sebelum mengganti PIN.'
     }
-    if (stage.value === 'new') return 'PIN ini melindungi setelan, bukan layar kasir.'
+    if (stage.value === 'new') return 'PIN ini membuka aplikasi, termasuk layar kasir.'
     return 'Masukkan angka yang sama untuk konfirmasi.'
   })
 
@@ -96,8 +96,8 @@ export function useSecuritySettings() {
 
   function lockNow() {
     lock()
-    toast.message('Setelan dikunci')
-    navigateTo('/kasir')
+    toast.message('Aplikasi dikunci')
+    navigateTo('/kunci')
   }
 
   return {

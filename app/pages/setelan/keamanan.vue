@@ -24,7 +24,7 @@ onMounted(init)
     <SubpageHero
       eyebrow="Setelan"
       title="Keamanan"
-      subtitle="PIN opsional untuk melindungi pengaturan."
+      subtitle="PIN opsional untuk membuka aplikasi."
       back="/setelan"
     />
 
@@ -58,8 +58,8 @@ onMounted(init)
         </SettingsGroup>
 
         <p class="px-1 text-[10.5px] leading-4 text-muted-foreground">
-          Sesi PIN berakhir saat aplikasi ditutup total. Layar kasir dan pengumuman suara tetap
-          berjalan tanpa PIN.
+          PIN diminta setiap aplikasi dibuka atau setelah ditinggalkan. Notifikasi dan pengumuman
+          suara tetap berjalan saat aplikasi terkunci.
         </p>
       </div>
     </div>

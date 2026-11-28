@@ -7,11 +7,32 @@ import { isAndroid, rebindListener } from '~/lib/native'
 const { boot, refreshStatus, status } = useApp()
 const { start: startSpool, drain: drainSpool } = useSpool()
 const { watchSystemTheme } = useTheme()
+const { hasPin, isUnlocked, ensureLoaded, lock } = useSecurity()
 
+const router = useRouter()
 const ready = ref(false)
 let removeStateListener: (() => void) | null = null
 
+async function suspend() {
+  if (hasPin.value) {
+    lock()
+    return
+  }
+  await ensureLoaded()
+  if (hasPin.value) lock()
+}
+
 async function resume() {
+  await ensureLoaded()
+
+  if (hasPin.value && !isUnlocked.value) {
+    const current = router.currentRoute.value
+    if (current.path !== '/kunci') {
+      await navigateTo({ path: '/kunci', query: { next: current.fullPath } })
+    }
+    return
+  }
+
   await refreshStatus()
   if (status.value.listenerEnabled && !status.value.serviceConnected) {
     await rebindListener()
@@ -32,7 +53,10 @@ onMounted(async () => {
   if (!isAndroid()) return
 
   const listener = await App.addListener('appStateChange', ({ isActive }) => {
-    if (!isActive) return
+    if (!isActive) {
+      void suspend()
+      return
+    }
     void resume()
   })
 

@@ -1,6 +1,6 @@
 export default defineNuxtRouteMiddleware(async (to) => {
   if (import.meta.server) return
-  if (!to.path.startsWith('/setelan')) return
+  if (to.path === '/kunci') return
 
   const { ensureLoaded, hasPin, isUnlocked } = useSecurity()
   await ensureLoaded()

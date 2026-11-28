@@ -46,11 +46,11 @@ defineExpose({ reset, value: pin })
 
 <template>
   <div class="flex flex-col items-center">
-    <div class="mb-8 flex items-center gap-3" aria-label="PIN">
+    <div class="mb-8 flex items-center gap-3.5" aria-label="PIN">
       <span
         v-for="index in props.length"
         :key="index"
-        class="size-3 rounded-full border transition-colors"
+        class="size-3.5 rounded-full border transition-colors"
         :class="
           index <= pin.length
             ? 'border-ink bg-ink'
@@ -59,14 +59,14 @@ defineExpose({ reset, value: pin })
       />
     </div>
 
-    <div class="grid w-full max-w-[17rem] grid-cols-3 gap-2">
+    <div class="grid w-full max-w-[20rem] grid-cols-3 gap-3">
       <template v-for="key in keys" :key="key">
         <span v-if="key === 'empty'" />
         <button
           v-else
           type="button"
           :disabled="props.disabled"
-          class="grid h-14 place-items-center rounded-full text-[21px] font-medium transition-colors select-none hover:bg-raised active:bg-raised disabled:opacity-40"
+          class="grid h-[3.75rem] place-items-center rounded-full text-[22px] font-medium transition-colors select-none hover:bg-raised active:bg-raised disabled:opacity-40"
           :aria-label="key === 'back' ? 'Hapus' : key"
           @click="press(key)"
         >

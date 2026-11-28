@@ -25,8 +25,8 @@ const emit = defineEmits<{
         <p class="mt-0.5 text-[11.5px] leading-4 text-muted-foreground">
           {{
             hasPin
-              ? 'Setelan meminta PIN setelah aplikasi ditutup atau sesi berakhir.'
-              : 'Siapa pun bisa membuka setelan. Kasir tetap bisa dipakai tanpa PIN.'
+              ? 'Aplikasi meminta PIN setiap kali dibuka atau setelah ditinggalkan.'
+              : 'Siapa pun bisa membuka aplikasi. Aktifkan PIN untuk mengunci.'
           }}
         </p>
       </div>
@@ -72,7 +72,7 @@ const emit = defineEmits<{
         <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-violet-soft text-violet">
           <Lock class="size-4" />
         </span>
-        <span class="flex-1 text-[13px] font-medium">Kunci setelan sekarang</span>
+        <span class="flex-1 text-[13px] font-medium">Kunci aplikasi sekarang</span>
         <ChevronRight class="size-4 text-muted-foreground/70" />
       </button>
 
