@@ -4,12 +4,12 @@ import { buildSpeechText } from '~/lib/tts/terbilang'
 import { statusMeta } from '~/lib/status'
 import type { Transaction, TransactionStatus } from '~/lib/types'
 
-export type TransactionFilter = 'all' | 'review' | 'paid' | 'linked'
+export type TransactionFilter = 'all' | 'review' | 'paid'
 
 export const TRANSACTION_FILTERS = [
   { id: 'all', label: 'Semua' },
   { id: 'review', label: 'Tinjau' },
-  { id: 'linked', label: 'Cocok QRIS' },
+  { id: 'paid', label: 'Lunas' },
 ] as const
 
 export function useTransactionReview() {
@@ -25,7 +25,9 @@ export function useTransactionReview() {
   const filtered = computed(() => {
     if (filter.value === 'all') return transactions.value
     if (filter.value === 'review') return transactions.value.filter((item) => item.status === 'review')
-    return transactions.value.filter((item) => item.status === 'linked')
+    return transactions.value.filter(
+      (item) => item.status === 'announced' || item.status === 'linked'
+    )
   })
 
   const groups = computed(() => {

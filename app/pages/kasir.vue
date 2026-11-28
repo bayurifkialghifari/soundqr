@@ -26,7 +26,7 @@ const {
   refreshStatus,
 } = useCashier()
 
-const merchantName = computed(() => primary.value?.label || 'Kasir')
+const merchantName = computed(() => primary.value?.label || 'Belum ada QRIS')
 
 function showStatic() {
   if (primary.value) void navigateTo(`/qr/${primary.value.id}`)

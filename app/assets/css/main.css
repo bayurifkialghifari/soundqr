@@ -236,6 +236,12 @@
     background-image: var(--gradient-brand);
   }
 
+  .hero-band {
+    min-height: 9rem;
+    padding-top: calc(0.8rem + env(safe-area-inset-top, 0px));
+    padding-bottom: 3.5rem;
+  }
+
   .bg-teal-gradient {
     background-image: var(--gradient-teal);
   }
@@ -298,6 +304,11 @@
     max-width: 48rem;
     border-inline: 1px solid var(--hairline);
   }
+
+  .hero-band {
+    min-height: 8.5rem;
+    padding-bottom: 2rem;
+  }
 }
 
 @media (min-width: 1024px) {
@@ -325,6 +336,21 @@ html [data-sonner-toaster][data-theme] {
 .page-leave-to {
   opacity: 0;
   transform: translateY(4px);
+}
+
+@keyframes caret-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.caret-blink {
+  animation: caret-blink 1.1s steps(1, end) infinite;
 }
 
 @keyframes soundbar {

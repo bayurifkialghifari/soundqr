@@ -151,6 +151,10 @@ Aturan:
   `rounded-card` (24px) untuk kartu, `rounded-hero` (28px) untuk hero/QR.
 - Tinggi tombol utama: 48–52px. Target sentuh minimum 44px.
 - Satu hero per layar. Kartu lain tidak boleh bersaing ukuran.
+- Semua hero memakai `.hero-band`: tinggi minimum 9rem di ponsel dan 8.5rem di
+  tablet, padding bawah 3.5rem/2rem, dan struktur sama—logo atau tombol kembali,
+  label mikro, judul 22px, satu baris subjudul. Jangan menambah baris di dalam
+  hero; nominal ringkasan pindah ke kartu yang menumpuk.
 
 ### Tablet
 
@@ -161,8 +165,9 @@ Aturan:
   input, kolom kanan untuk hasil atau aksi.
 - Bottom nav berubah menjadi bilah mengambang (`md:bottom-4`) agar tidak
   menempel ke tepi layar.
-- Hero subhalaman memakai `md:pb-8` dan kartu pertama tidak menumpuk hero
-  (`md:mt-0`); di ponsel kartu tetap menumpuk dengan `-mt-10`.
+- Hero memakai `.hero-band`; tingginya sama di semua layar. Subhalaman memakai
+  `md:mt-0` agar kartu mulai di bawah hero; kasir, riwayat, dan setelan
+  membiarkan kartu menumpuk dengan `-mt-10`/`-mt-12`.
 - Jangan meregangkan satu kartu selebar 64rem tanpa isi; bagi menjadi kolom
   atau batasi lebar baca.
 
@@ -212,9 +217,9 @@ Tujuan: nominal masuk terlihat dalam satu detik, QRIS dibuat dalam tiga ketukan.
 
 ```
 hero gradasi
-  ├─ logo + nama merchant + tombol tema
-  ├─ “Masuk hari ini” + nominal besar + jumlah transaksi
+  └─ logo + “Kasir” + nama merchant + tombol tema
 kartu aksi mengambang (overlap hero)
+  ├─ “Masuk hari ini” + nominal besar + jumlah transaksi
   ├─ Tunjukkan QRIS (statis)
   └─ Buat nominal (dinamis)
 kartu nominal
@@ -268,8 +273,9 @@ Aturan:
 
 ```
 hero gradasi: logo + Riwayat + subjudul + muat ulang
-  └─ “Masuk hari ini” + nominal + jumlah transaksi
-kartu ringkasan putih (menumpuk hero): rata-rata + perlu tinjau
+kartu ringkasan putih (menumpuk hero)
+  ├─ “Masuk hari ini” + nominal + jumlah transaksi
+  └─ rata-rata + perlu tinjau
 filter: Semua / Tinjau / Cocok QRIS (pill oranye saat aktif)
 grup per hari
   ├─ judul hari + total masuk + jumlah entri
@@ -279,8 +285,8 @@ grup per hari
 
 Aturan:
 
-- Riwayat memakai hero gradasi penuh seperti kasir dan setelan; kartu ringkasan
-  menumpuk hero dengan `-mt-10`.
+- Riwayat memakai hero gradasi yang sama dengan kasir dan setelan; kartu
+  ringkasan menumpuk hero dengan `-mt-10`.
 - Di tablet, ringkasan dan filter di kolom kiri, daftar transaksi di kolom
   kanan; daftar mulai di bawah hero (`md:pt-10`).
 - Nominal masuk memakai `--paid` dengan tanda `+`.
@@ -310,8 +316,8 @@ Aturan:
   kembali, label mikro, judul, subjudul, dan slot aksi. Kartu pertama menumpuk
   hero dengan `-mt-10`; di tablet hero lebih pendek (`md:pb-8`) dan kartu mulai
   di bawahnya (`md:mt-0`).
-- QRIS saya memakai hero gradasi ringkas (tombol kembali, judul, jumlah
-  tersimpan) dengan kartu QRIS utama menumpuk hero.
+- QRIS saya memakai hero gradasi ringkas (tombol kembali, judul, subjudul)
+  dengan kartu QRIS utama menumpuk hero.
 - Daftar menu tetap berupa baris, bukan grid, agar mudah dipindai.
 - Status memakai teks + titik; jangan hanya warna.
 - Kartu QRIS utama menampilkan QR asli, badge “QRIS utama”, merchant, kota, dan

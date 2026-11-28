@@ -7,7 +7,7 @@ import type { Transaction, TransactionStatus } from '~/lib/types'
 
 const transactions = ref<Transaction[]>([])
 const loading = ref(false)
-const filter = ref<'all' | 'review' | 'paid' | 'linked'>('all')
+const filter = ref<'all' | 'review' | 'paid'>('all')
 
 async function refresh(options: { limit?: number; status?: TransactionStatus; since?: number } = {}) {
   loading.value = true

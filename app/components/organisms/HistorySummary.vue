@@ -12,7 +12,11 @@ const average = computed(() =>
 
 <template>
   <section class="rounded-card bg-surface p-4 shadow-float">
-    <p class="micro-label">Ringkasan hari ini</p>
+    <p class="micro-label">Masuk hari ini</p>
+    <Money :amount="todayTotal" size="xl" class="mt-1" />
+    <p class="mt-1 text-[10.5px] text-muted-foreground">
+      {{ todayCount }} transaksi terbaca
+    </p>
 
     <div class="mt-3 grid grid-cols-2 gap-2">
       <div class="rounded-xl bg-raised/50 px-3 py-2.5">

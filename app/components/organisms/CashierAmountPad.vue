@@ -44,7 +44,7 @@ const inactive = computed(() => props.disabled || props.amount < 1)
             :tone="amount > 0 ? 'default' : 'muted'"
             :class="amount > 0 ? '' : 'opacity-40'"
           />
-          <span class="mb-1.5 ml-1 inline-block h-6 w-[2px] animate-pulse bg-cta" aria-hidden="true" />
+          <span class="caret-blink mb-1.5 ml-1 inline-block h-6 w-[2px] bg-cta" aria-hidden="true" />
         </div>
 
         <button

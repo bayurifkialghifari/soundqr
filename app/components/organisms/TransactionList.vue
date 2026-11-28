@@ -3,12 +3,26 @@ import { ReceiptText } from '@lucide/vue'
 import type { TransactionFilter } from '~/composables/useTransactionReview'
 import type { Transaction } from '~/lib/types'
 
-defineProps<{
+const props = defineProps<{
   groups: Array<{ label: string; items: Transaction[] }>
   filter: TransactionFilter
 }>()
 
 const emit = defineEmits<{ open: [item: Transaction] }>()
+
+const emptyTitle = computed(() => {
+  if (props.filter === 'review') return 'Tidak ada yang perlu ditinjau'
+  if (props.filter === 'paid') return 'Belum ada pembayaran lunas'
+  return 'Belum ada riwayat'
+})
+
+const emptyDescription = computed(() => {
+  if (props.filter === 'review') return 'Semua notifikasi sudah jelas. Kerja bagus.'
+  if (props.filter === 'paid') {
+    return 'Transaksi yang diumumkan atau cocok QRIS akan muncul di sini.'
+  }
+  return 'Pembayaran yang diumumkan atau perlu ditinjau akan muncul di sini.'
+})
 
 function paidTotal(items: Transaction[]): number {
   return items
@@ -44,12 +58,8 @@ function paidTotal(items: Transaction[]): number {
 
     <EmptyState
       v-else
-      :title="filter === 'review' ? 'Tidak ada yang perlu ditinjau' : 'Belum ada riwayat'"
-      :description="
-        filter === 'review'
-          ? 'Semua notifikasi sudah jelas. Kerja bagus.'
-          : 'Pembayaran yang diumumkan atau perlu ditinjau akan muncul di sini.'
-      "
+      :title="emptyTitle"
+      :description="emptyDescription"
     >
       <template #icon>
         <ReceiptText class="size-5" />

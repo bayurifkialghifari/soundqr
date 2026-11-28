@@ -26,12 +26,7 @@ onMounted(init)
 
 <template>
   <div>
-    <HistoryHero
-      :total="todayTotal"
-      :count="todayCount"
-      :loading="loading"
-      @refresh="refreshAll"
-    />
+    <HistoryHero :loading="loading" @refresh="refreshAll" />
 
     <div class="relative -mt-10 px-5 pb-8 md:px-8">
       <div

@@ -24,9 +24,7 @@ function goBack() {
 </script>
 
 <template>
-  <section
-    class="relative overflow-hidden bg-brand-gradient px-5 pt-[calc(0.8rem+env(safe-area-inset-top))] pb-14 md:px-8 md:pb-8"
-  >
+  <section class="hero-band relative overflow-hidden bg-brand-gradient px-5 md:px-8">
     <span class="absolute -top-16 -right-12 size-52 rounded-full bg-white/10" aria-hidden="true" />
     <span class="absolute -bottom-24 -left-16 size-56 rounded-full bg-white/5" aria-hidden="true" />
 
