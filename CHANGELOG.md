@@ -3,6 +3,31 @@
 Semua perubahan penting dicatat di sini. Format mengikuti
 [Keep a Changelog](https://keepachangelog.com/id/1.1.0/); versi mengikuti SemVer.
 
+## [0.3.0] - 2026-11-28
+
+### Added
+- Lembar **Optimasi baterai** dengan tiga pemeriksaan terpisah: pengecualian Doze,
+  batas baterai OEM, dan autostart. Baris setelan berada tepat setelah akses notifikasi.
+- Deteksi `MIUIOP` lewat AppOps untuk Xiaomi/Redmi/POCO. Status menampilkan
+  “Dibatasi” atau “Periksa”, tidak pernah hijau saat sistem masih membatasi.
+- Pintasan ke layar baterai dan autostart MIUI, dengan fallback ke detail aplikasi.
+- Pemilih suara pengumuman dari daftar voice offline mesin TTS perangkat.
+- Preset karakter suara: Normal, Berat, dan Ringan (kecepatan + nada).
+- Pemulihan listener: `requestRebind()` saat aplikasi kembali aktif, dan penangkapan
+  notifikasi aktif (`getActiveNotifications()`) saat listener tersambung lagi.
+- Ikon peluncur adaptif dan layar pembuka baru dari mark `AppLogo`, dirender lewat
+  `scripts/render-icons.mjs`.
+
+### Changed
+- `TtsSettings.engine` diganti `voice: string | null`; nilai lama `piper`/`system`
+  dimigrasikan menjadi `null` saat setelan dimuat.
+- Voice yang butuh jaringan selalu disembunyikan agar aplikasi tetap offline.
+- Label “Cengkreng sebelum pengumuman” menjadi “Suara sebelum pengumuman”.
+- Versi aplikasi naik ke 0.3.0 (`versionCode 2`).
+
+### Removed
+- Pilihan mesin “Piper” yang hanya label tanpa mesin suara.
+
 ## [0.2.0] - 2026-11-27
 
 ### Added
