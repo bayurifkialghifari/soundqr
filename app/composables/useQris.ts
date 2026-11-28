@@ -7,6 +7,7 @@ import {
   listQris,
   saveQris,
   setPrimaryQris,
+  updateQrisDetails,
 } from '~/lib/db/repo'
 import { parseQris } from '~/lib/qris/parse'
 import { convertQris, type QrisFee } from '~/lib/qris/convert'
@@ -79,6 +80,14 @@ async function makePrimary(id: string): Promise<void> {
   await refresh()
 }
 
+async function updateDetails(
+  id: string,
+  values: { label?: string; merchantName?: string; merchantCity?: string }
+): Promise<void> {
+  await updateQrisDetails(id, values)
+  await refresh()
+}
+
 interface ChargeOptions {
   amount: number
   fee?: QrisFee | null
@@ -147,6 +156,7 @@ export function useQris() {
     addFromPayload,
     remove,
     makePrimary,
+    updateDetails,
     createDynamicCharge,
     cancelCharge,
     chargeById,

@@ -12,12 +12,20 @@ const {
   draftPayload,
   parsed,
   detailParsed,
+  editing,
+  savingDetail,
+  detailLabel,
+  detailName,
+  detailCity,
   init,
   openAdd,
   upload,
   demo,
   save,
   openDetail,
+  startEdit,
+  cancelEdit,
+  saveDetails,
   setPrimary,
   deleteProfile,
   copyPayload,
@@ -32,7 +40,7 @@ function goBack() {
 
 <template>
   <div>
-    <QrisHero :count="profiles.length" @add="openAdd" @back="goBack" />
+    <QrisHero @add="openAdd" @back="goBack" />
 
     <div class="relative -mt-10 space-y-4 px-5 pb-4">
       <QrisProfileList
@@ -59,12 +67,20 @@ function goBack() {
 
     <QrisDetailSheet
       v-model="detailOpen"
+      v-model:label="detailLabel"
+      v-model:merchant-name="detailName"
+      v-model:merchant-city="detailCity"
       :selected="selected"
       :detail-parsed="detailParsed"
       :confirm-delete="confirmDelete"
+      :editing="editing"
+      :saving="savingDetail"
       @primary="setPrimary"
       @copy="copyPayload"
       @delete="deleteProfile"
+      @edit="startEdit"
+      @cancel-edit="cancelEdit"
+      @save="saveDetails"
     />
   </div>
 </template>

@@ -4,7 +4,8 @@ import { pickQrisImage } from '~/lib/qris/scan'
 import type { QrisProfile } from '~/lib/types'
 
 export function useQrisProfiles() {
-  const { profiles, refresh, addFromPayload, remove, makePrimary, quickDemo } = useQris()
+  const { profiles, refresh, addFromPayload, remove, makePrimary, quickDemo, updateDetails } =
+    useQris()
 
   const addOpen = ref(false)
   const detailOpen = ref(false)
@@ -15,6 +16,11 @@ export function useQrisProfiles() {
   const scanError = ref<string | null>(null)
   const draftLabel = ref('')
   const draftPayload = ref('')
+  const editing = ref(false)
+  const savingDetail = ref(false)
+  const detailLabel = ref('')
+  const detailName = ref('')
+  const detailCity = ref('')
 
   const parsed = computed(() =>
     draftPayload.value.trim().length > 20 ? parseQris(draftPayload.value) : null
@@ -87,7 +93,43 @@ export function useQrisProfiles() {
   function openDetail(profile: QrisProfile) {
     selected.value = profile
     confirmDelete.value = false
+    editing.value = false
     detailOpen.value = true
+  }
+
+  function startEdit() {
+    if (!selected.value) return
+    detailLabel.value = selected.value.label
+    detailName.value = selected.value.merchantName
+    detailCity.value = selected.value.merchantCity
+    editing.value = true
+  }
+
+  function cancelEdit() {
+    editing.value = false
+  }
+
+  async function saveDetails() {
+    if (!selected.value) return
+    const label = detailLabel.value.trim()
+    if (!label) {
+      toast.error('Nama tampilan wajib diisi.')
+      return
+    }
+
+    const merchantName = detailName.value.trim()
+    const merchantCity = detailCity.value.trim()
+    savingDetail.value = true
+    try {
+      await updateDetails(selected.value.id, { label, merchantName, merchantCity })
+      selected.value = { ...selected.value, label, merchantName, merchantCity }
+      editing.value = false
+      toast.success('Data QRIS diperbarui')
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Gagal menyimpan perubahan.')
+    } finally {
+      savingDetail.value = false
+    }
   }
 
   async function setPrimary(profile: QrisProfile) {
@@ -132,12 +174,20 @@ export function useQrisProfiles() {
     draftPayload,
     parsed,
     detailParsed,
+    editing,
+    savingDetail,
+    detailLabel,
+    detailName,
+    detailCity,
     init,
     openAdd,
     upload,
     demo,
     save,
     openDetail,
+    startEdit,
+    cancelEdit,
+    saveDetails,
     setPrimary,
     deleteProfile,
     copyPayload,
