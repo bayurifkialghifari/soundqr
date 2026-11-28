@@ -65,13 +65,67 @@ public class SoundQrNativePlugin extends Plugin {
         result.put("serviceConnected", SoundQrNotificationListener.isConnected());
 
         PowerManager power = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
+        boolean batteryExempt = power != null && power.isIgnoringBatteryOptimizations(packageName);
+        Boolean backgroundUnrestricted = MiuiOps.backgroundUnrestricted(context);
+        Boolean autostartAllowed = MiuiOps.autostartAllowed(context);
+
+        result.put("batteryExempt", batteryExempt);
+        result.put("backgroundUnrestricted", backgroundUnrestricted);
+        result.put("autostartAllowed", autostartAllowed);
+        result.put("oem", MiuiOps.oemLabel());
         result.put(
             "batteryOptimized",
-            power != null && power.isIgnoringBatteryOptimizations(packageName)
+            batteryExempt &&
+            !Boolean.FALSE.equals(backgroundUnrestricted) &&
+            !Boolean.FALSE.equals(autostartAllowed)
         );
         result.put("notificationsEnabled", NotificationManagerCompat.from(context).areNotificationsEnabled());
         result.put("platform", "android");
         call.resolve(result);
+    }
+
+    @PluginMethod
+    public void openBatterySettings(PluginCall call) {
+        if (MiuiOps.openBatterySettings(getContext())) {
+            call.resolve();
+            return;
+        }
+        call.reject("Tidak bisa membuka setelan baterai.");
+    }
+
+    @PluginMethod
+    public void openAutostartSettings(PluginCall call) {
+        if (MiuiOps.openAutostartSettings(getContext())) {
+            call.resolve();
+            return;
+        }
+        call.reject("Tidak bisa membuka setelan autostart.");
+    }
+
+    @PluginMethod
+    public void rebindListener(PluginCall call) {
+        SoundQrNotificationListener.rebind(getContext());
+        JSObject result = new JSObject();
+        result.put("serviceConnected", SoundQrNotificationListener.isConnected());
+        call.resolve(result);
+    }
+
+    @PluginMethod
+    public void listVoices(PluginCall call) {
+        SoundQrSpeech.get(getContext()).voices(voices -> {
+            JSArray array = new JSArray();
+            for (android.speech.tts.Voice voice : voices) {
+                JSObject item = new JSObject();
+                item.put("name", voice.getName());
+                item.put("locale", voice.getLocale() == null ? "id-ID" : voice.getLocale().toLanguageTag());
+                item.put("quality", voice.getQuality());
+                item.put("latency", voice.getLatency());
+                array.put(item);
+            }
+            JSObject result = new JSObject();
+            result.put("voices", array);
+            call.resolve(result);
+        });
     }
 
     @PluginMethod
@@ -217,6 +271,7 @@ public class SoundQrNativePlugin extends Plugin {
         boolean chime = chimeValue == null || chimeValue;
         String chimePath = call.getString("chimePath", null);
         double chimeVolume = call.getDouble("chimeVolume", 0.9);
+        String voice = call.getString("voice", null);
 
         SoundQrSpeech.get(getContext()).speak(
             text,
@@ -226,11 +281,12 @@ public class SoundQrNativePlugin extends Plugin {
             repeat,
             chime,
             chimePath,
-            chimeVolume
+            chimeVolume,
+            voice
         );
 
         JSObject result = new JSObject();
-        result.put("engine", call.getString("engine", "system"));
+        result.put("voice", voice == null ? "" : voice);
         call.resolve(result);
     }
 

@@ -27,7 +27,7 @@ public final class SoundQrConfig {
 
     public static final class Tts {
 
-        public String engine = "system";
+        public String voice = null;
         public double speed = 1;
         public double pitch = 1;
         public double volume = 0.85;
@@ -84,7 +84,8 @@ public final class SoundQrConfig {
 
             JSONObject tts = root.optJSONObject("tts");
             if (tts != null) {
-                config.tts.engine = tts.optString("engine", "system");
+                String voice = tts.optString("voice", "");
+                config.tts.voice = voice.isEmpty() ? null : voice;
                 config.tts.speed = tts.optDouble("speed", 1);
                 config.tts.pitch = tts.optDouble("pitch", 1);
                 config.tts.volume = tts.optDouble("volume", 0.85);

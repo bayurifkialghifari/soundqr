@@ -1,6 +1,8 @@
 package com.karuhundeveloper.soundqr;
 
 import android.app.Notification;
+import android.content.ComponentName;
+import android.content.Context;
 import android.os.Bundle;
 import android.service.notification.NotificationListenerService;
 import android.service.notification.StatusBarNotification;
@@ -31,6 +33,7 @@ public class SoundQrNotificationListener extends NotificationListenerService {
     private static final String CONFIG_FILE = "soundqr-config.json";
     private static final String TEMPLATES_FILE = "soundqr-templates.json";
     private static final String ASSET_TEMPLATES = "notification-templates.json";
+    private static final long CATCH_UP_WINDOW_MS = 5 * 60 * 1000L;
 
     private static volatile boolean connected = false;
     private static volatile long configVersion = 0;
@@ -52,12 +55,44 @@ public class SoundQrNotificationListener extends NotificationListenerService {
         configVersion += 1;
     }
 
+    /** Ask the system to bind the listener again after an OEM kill. */
+    public static void rebind(Context context) {
+        try {
+            requestRebind(new ComponentName(context, SoundQrNotificationListener.class));
+            Log.i(TAG, "Requested listener rebind");
+        } catch (Exception error) {
+            Log.w(TAG, "Cannot request listener rebind", error);
+        }
+    }
+
     @Override
     public void onListenerConnected() {
         super.onListenerConnected();
         connected = true;
         currentConfig();
         Log.i(TAG, "Notification listener connected");
+        catchUp();
+    }
+
+    /**
+     * Notifications that arrived while the listener was dead are still active.
+     * Record them silently so history does not lose a payment, without playing
+     * an old announcement at full volume.
+     */
+    private void catchUp() {
+        try {
+            StatusBarNotification[] active = getActiveNotifications();
+            if (active == null) return;
+
+            long threshold = System.currentTimeMillis() - CATCH_UP_WINDOW_MS;
+            for (StatusBarNotification sbn : active) {
+                if (sbn == null || sbn.getNotification() == null) continue;
+                if (sbn.getPostTime() < threshold) continue;
+                handle(sbn, true);
+            }
+        } catch (Exception error) {
+            Log.w(TAG, "Catch-up failed", error);
+        }
     }
 
     @Override
@@ -80,13 +115,13 @@ public class SoundQrNotificationListener extends NotificationListenerService {
         Log.i(TAG, "Notification posted: " + sbn.getPackageName());
 
         try {
-            handle(sbn);
+            handle(sbn, false);
         } catch (Exception error) {
             Log.w(TAG, "Failed to process notification", error);
         }
     }
 
-    private void handle(StatusBarNotification sbn) {
+    private void handle(StatusBarNotification sbn, boolean catchUp) {
         SoundQrConfig snapshot = currentConfig();
         String packageName = sbn.getPackageName();
         Bundle extras = sbn.getNotification().extras;
@@ -185,7 +220,7 @@ public class SoundQrNotificationListener extends NotificationListenerService {
         );
 
         Long spokenAt = null;
-        if ("announced".equals(status)) {
+        if ("announced".equals(status) && !catchUp) {
             SoundQrSpeech.get(this).speak(
                 ttsText,
                 snapshot.tts.speed,
@@ -194,7 +229,8 @@ public class SoundQrNotificationListener extends NotificationListenerService {
                 snapshot.tts.repeat,
                 snapshot.tts.chimeEnabled,
                 snapshot.tts.chimePath,
-                snapshot.tts.chimeVolume
+                snapshot.tts.chimeVolume,
+                snapshot.tts.voice
             );
             spokenAt = capturedAt;
         }

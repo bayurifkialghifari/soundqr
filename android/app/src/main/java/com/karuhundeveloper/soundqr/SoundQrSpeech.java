@@ -6,8 +6,13 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.speech.tts.TextToSpeech;
+import android.speech.tts.Voice;
 import android.util.Log;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 /** Single TextToSpeech engine shared by the bridge plugin and the notification listener. */
 public final class SoundQrSpeech {
@@ -29,6 +34,12 @@ public final class SoundQrSpeech {
     private boolean pendingChime = false;
     private String pendingChimePath = null;
     private double pendingChimeVolume = 0.9;
+    private String pendingVoice = null;
+    private String voiceName = null;
+
+    public interface VoiceCallback {
+        void onVoices(List<Voice> voices);
+    }
 
     public static synchronized SoundQrSpeech get(Context context) {
         if (instance == null) {
@@ -63,13 +74,86 @@ public final class SoundQrSpeech {
             );
 
             ready = true;
+            applyVoice();
             flushPending();
         });
         tts = holder[0];
     }
 
     public void speak(String text, double speed, double pitch, double volume, int repeat) {
-        speak(text, speed, pitch, volume, repeat, false, null, 0.9);
+        speak(text, speed, pitch, volume, repeat, false, null, 0.9, null);
+    }
+
+    /** Voices that work offline, newest locale match first. */
+    public void voices(VoiceCallback callback) {
+        collectVoices(callback, 0);
+    }
+
+    private void collectVoices(VoiceCallback callback, int attempt) {
+        mainHandler.postDelayed(() -> {
+            if (!ready && !failed && attempt < 8) {
+                collectVoices(callback, attempt + 1);
+                return;
+            }
+
+            List<Voice> result = new ArrayList<>();
+            if (ready && !failed) {
+                try {
+                    Set<Voice> all = tts.getVoices();
+                    if (all != null) {
+                        for (Voice voice : all) {
+                            if (voice == null) continue;
+                            if (voice.isNetworkConnectionRequired()) continue;
+                            Locale locale = voice.getLocale();
+                            if (locale == null) continue;
+                            // Android reports Indonesian as the legacy code "in".
+                            String language = locale.getLanguage();
+                            if (!"id".equals(language) && !"in".equals(language)) continue;
+                            result.add(voice);
+                        }
+                    }
+                } catch (Exception error) {
+                    Log.w(TAG, "Cannot read TTS voices", error);
+                }
+            }
+
+            result.sort(
+                Comparator.comparing((Voice voice) -> voice.getLocale().getCountry()).thenComparing(
+                    Voice::getName
+                )
+            );
+            callback.onVoices(result);
+        }, attempt == 0 ? 0 : 200);
+    }
+
+    public void setVoice(String name) {
+        String clean = name == null ? "" : name.trim();
+        voiceName = clean.isEmpty() ? null : clean;
+        mainHandler.post(this::applyVoice);
+    }
+
+    private void applyVoice() {
+        if (!ready || failed) return;
+
+        try {
+            if (voiceName == null) {
+                tts.setLanguage(new Locale("id", "ID"));
+                return;
+            }
+            Set<Voice> all = tts.getVoices();
+            if (all == null) return;
+
+            for (Voice voice : all) {
+                if (voice != null && voiceName.equals(voice.getName())) {
+                    tts.setVoice(voice);
+                    return;
+                }
+            }
+
+            Log.w(TAG, "Voice unavailable, keeping default: " + voiceName);
+        } catch (Exception error) {
+            Log.w(TAG, "Cannot apply voice", error);
+        }
     }
 
     public void speak(
@@ -80,7 +164,8 @@ public final class SoundQrSpeech {
         int repeat,
         boolean chime,
         String chimePath,
-        double chimeVolume
+        double chimeVolume,
+        String voice
     ) {
         String clean = text == null ? "" : text.trim();
         if (clean.isEmpty()) return;
@@ -96,10 +181,12 @@ public final class SoundQrSpeech {
                 pendingChime = chime;
                 pendingChimePath = chimePath;
                 pendingChimeVolume = chimeVolume;
+                pendingVoice = voice;
                 return;
             }
         }
 
+        setVoice(voice);
         doSpeak(clean, speed, pitch, volume, repeat, chime, chimePath, chimeVolume);
     }
 
@@ -128,7 +215,10 @@ public final class SoundQrSpeech {
         boolean chime = pendingChime;
         String chimePath = pendingChimePath;
         double chimeVolume = pendingChimeVolume;
+        String voice = pendingVoice;
         pendingText = null;
+        pendingVoice = null;
+        setVoice(voice);
         doSpeak(text, speed, pitch, volume, repeat, chime, chimePath, chimeVolume);
     }
 
