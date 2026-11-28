@@ -17,8 +17,10 @@ export const releases: ReleaseNote[] = [
     highlights: [
       'Suara neural Indonesia: unduh sekali 21 MB, lalu tetap jalan tanpa internet.',
       'Suara neural bisa dipilih, dicoba, dan dihapus dari Setelan → Suara.',
-      'Status baterai hanya melaporkan pengecualian optimasi yang benar-benar bisa dibaca.',
-      'Panduan baterai memakai bahasa netral untuk semua merek ponsel.',
+      'Pengumuman neural tidak lagi terpotong di tengah kalimat.',
+      'Ikon baru yang lebih sederhana: hijau tua dengan tanda QR dan gelombang suara.',
+      'Bawaan sistem tetap menjadi suara awal; suara neural dipilih sendiri.',
+      'Panduan baterai kini lewat batas baterai aplikasi, tanpa tombol yang tidak jalan.',
     ],
   },
   {

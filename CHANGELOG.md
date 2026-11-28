@@ -20,11 +20,21 @@ Semua perubahan penting dicatat di sini. Format mengikuti
   lewat API publik. Sakelar baterai tiap merek tidak lagi ditebak.
 - Lembar baterai memakai bahasa netral, membuka detail aplikasi lewat intent
   standar, dan tidak menyebut merek perangkat.
+- Ikon peluncur dan layar pembuka disederhanakan: hijau tua, satu tanda QR, dan
+  gelombang suara. Warna biru dan teal yang lama dihapus.
 - Nilai `tts.engine` lama dibuang saat setelan dimuat.
 - Versi aplikasi naik ke 0.4.0 (`versionCode 3`).
 
+### Fixed
+- Suara neural tidak lagi terpotong: buffer diisi sebelum pemutaran dan track
+  ditunggu sampai habis sebelum dilepas.
+- Unduhan model tidak lagi otomatis mengganti suara aktif; bawaan sistem tetap
+  menjadi pilihan awal untuk pemasangan baru.
+
 ### Removed
 - Deteksi AppOps khusus MIUI (`MIUIOP` 10008/10020/10021) dan pintasan autostart.
+- Tombol pengecualian optimasi yang tidak bisa diandalkan membuka layar sistem.
+  Pengaturan tetap lewat **Batas baterai aplikasi**.
 
 ## [0.3.0] - 2026-11-28
 
