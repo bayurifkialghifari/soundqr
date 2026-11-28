@@ -1,13 +1,17 @@
 import { Capacitor, registerPlugin } from '@capacitor/core'
 import templates from '~~/shared/notification-templates.json'
-import type { InstalledApp, NativeConfig, SystemStatus } from './types'
+import type { DeviceVoice, InstalledApp, NativeConfig, SystemStatus } from './types'
 
 export interface SoundQrNativePlugin {
   getStatus(): Promise<SystemStatus>
   openNotificationSettings(): Promise<void>
   openAppSettings(): Promise<void>
+  openBatterySettings(): Promise<void>
+  openAutostartSettings(): Promise<void>
+  rebindListener(): Promise<{ serviceConnected: boolean }>
   requestBatteryExemption(): Promise<{ granted: boolean }>
   listInstalledApps(): Promise<{ apps: InstalledApp[] }>
+  listVoices(): Promise<{ voices: DeviceVoice[] }>
   syncConfig(options: { config: string; templates: string }): Promise<void>
   readSpool(): Promise<{ content: string; size: number }>
   clearSpool(): Promise<void>
@@ -16,12 +20,12 @@ export interface SoundQrNativePlugin {
     speed: number
     pitch: number
     volume: number
-    engine: string
+    voice: string | null
     repeat: number
     chimeEnabled: boolean
     chimePath: string | null
     chimeVolume: number
-  }): Promise<{ engine: string }>
+  }): Promise<{ voice: string }>
   playChime(options: { path: string | null; volume: number }): Promise<void>
   pickSoundFile(): Promise<{ path: string; name: string }>
   clearSoundFile(): Promise<void>
@@ -56,6 +60,10 @@ export async function getStatus(): Promise<SystemStatus> {
     return {
       listenerEnabled: false,
       serviceConnected: false,
+      batteryExempt: false,
+      backgroundUnrestricted: null,
+      autostartAllowed: null,
+      oem: 'Web',
       batteryOptimized: false,
       notificationsEnabled: false,
       platform: 'web',
@@ -68,6 +76,10 @@ export async function getStatus(): Promise<SystemStatus> {
     return {
       listenerEnabled: false,
       serviceConnected: false,
+      batteryExempt: false,
+      backgroundUnrestricted: null,
+      autostartAllowed: null,
+      oem: 'Android',
       batteryOptimized: false,
       notificationsEnabled: false,
       platform: 'android',
@@ -104,6 +116,46 @@ export async function requestBatteryExemption(): Promise<boolean> {
     return result.granted
   } catch {
     return false
+  }
+}
+
+export async function openBatterySettings(): Promise<boolean> {
+  if (!isAndroid()) return false
+  try {
+    await SoundQrNative.openBatterySettings()
+    return true
+  } catch {
+    return false
+  }
+}
+
+export async function openAutostartSettings(): Promise<boolean> {
+  if (!isAndroid()) return false
+  try {
+    await SoundQrNative.openAutostartSettings()
+    return true
+  } catch {
+    return false
+  }
+}
+
+export async function rebindListener(): Promise<boolean> {
+  if (!isAndroid()) return false
+  try {
+    const result = await SoundQrNative.rebindListener()
+    return result.serviceConnected
+  } catch {
+    return false
+  }
+}
+
+export async function listVoices(): Promise<DeviceVoice[]> {
+  if (!isAndroid()) return []
+  try {
+    const result = await SoundQrNative.listVoices()
+    return result.voices ?? []
+  } catch {
+    return []
   }
 }
 

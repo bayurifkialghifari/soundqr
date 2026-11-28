@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { BatteryCharging, BellRing, Smartphone } from '@lucide/vue'
+import { batteryState } from '~/lib/battery'
 import type { SystemStatus } from '~/lib/types'
 
-defineProps<{ status: SystemStatus }>()
+const props = defineProps<{ status: SystemStatus }>()
 
 const emit = defineEmits<{ access: []; battery: [] }>()
+
+const battery = computed(() => batteryState(props.status))
 </script>
 
 <template>
@@ -34,7 +37,8 @@ const emit = defineEmits<{ access: []; battery: [] }>()
 
     <button
       type="button"
-      class="flex items-center gap-3 rounded-card bg-surface px-4 py-3 text-left shadow-card"
+      class="flex items-center gap-3 rounded-card px-4 py-3 text-left shadow-card"
+      :class="battery.needsAction ? 'bg-review-soft' : 'bg-surface'"
       @click="emit('battery')"
     >
       <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-blue-soft text-blue">
@@ -42,13 +46,9 @@ const emit = defineEmits<{ access: []; battery: [] }>()
       </span>
       <span class="min-w-0 flex-1">
         <span class="block text-[12.5px] font-medium">Optimasi baterai</span>
-        <span class="mt-0.5 block text-[11px] text-muted-foreground">
-          {{ status.batteryOptimized ? 'Sudah dikecualikan' : 'Kecualikan agar tetap berjalan' }}
-        </span>
+        <span class="mt-0.5 block text-[11px] text-muted-foreground">{{ battery.hint }}</span>
       </span>
-      <StatusPill :tone="status.batteryOptimized ? 'paid' : 'neutral'" dot>
-        {{ status.batteryOptimized ? 'Siap' : 'Atur' }}
-      </StatusPill>
+      <StatusPill :tone="battery.tone" dot>{{ battery.label }}</StatusPill>
     </button>
   </div>
 

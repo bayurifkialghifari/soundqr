@@ -70,8 +70,6 @@ export interface Transaction {
   dedupeHash: string
 }
 
-export type TtsEngine = 'system' | 'piper'
-
 export interface ChimeSettings {
   enabled: boolean
   /** Native file path or, on web, a data URL. Null means the built-in chime. */
@@ -81,7 +79,8 @@ export interface ChimeSettings {
 }
 
 export interface TtsSettings {
-  engine: TtsEngine
+  /** TTS voice name from the device. Null uses the engine default for Indonesian. */
+  voice: string | null
   speed: number
   pitch: number
   volume: number
@@ -147,9 +146,25 @@ export interface NativeConfig {
 export interface SystemStatus {
   listenerEnabled: boolean
   serviceConnected: boolean
+  /** AOSP Doze whitelist: true when the app may run outside battery optimization. */
+  batteryExempt: boolean
+  /** OEM battery saver. null when the device does not expose a readable switch. */
+  backgroundUnrestricted: boolean | null
+  /** OEM autostart switch. null when the device does not expose a readable switch. */
+  autostartAllowed: boolean | null
+  /** Short OEM name, e.g. "MIUI" or "Samsung". */
+  oem: string
+  /** True only when every readable battery check passes. */
   batteryOptimized: boolean
   notificationsEnabled: boolean
   platform: 'web' | 'android'
+}
+
+export interface DeviceVoice {
+  name: string
+  locale: string
+  quality: number
+  latency: number
 }
 
 export interface InstalledApp {

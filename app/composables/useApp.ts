@@ -7,6 +7,10 @@ const settings = ref<AppSettings>(structuredClone(DEFAULT_SETTINGS))
 const status = ref<SystemStatus>({
   listenerEnabled: false,
   serviceConnected: false,
+  batteryExempt: false,
+  backgroundUnrestricted: null,
+  autostartAllowed: null,
+  oem: 'Web',
   batteryOptimized: false,
   notificationsEnabled: false,
   platform: 'web',
@@ -60,6 +64,10 @@ async function refreshStatus() {
     status.value = {
       listenerEnabled: false,
       serviceConnected: false,
+      batteryExempt: false,
+      backgroundUnrestricted: null,
+      autostartAllowed: null,
+      oem: 'Web',
       batteryOptimized: false,
       notificationsEnabled: false,
       platform: 'web',

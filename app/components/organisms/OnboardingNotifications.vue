@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { BatteryCharging, BellRing, ShieldCheck } from '@lucide/vue'
+import { batteryState } from '~/lib/battery'
 import type { SystemStatus } from '~/lib/types'
 
-defineProps<{ status: SystemStatus }>()
+const props = defineProps<{ status: SystemStatus }>()
 
 const emit = defineEmits<{ battery: [] }>()
+
+const battery = computed(() => batteryState(props.status))
 </script>
 
 <template>
@@ -47,13 +50,9 @@ const emit = defineEmits<{ battery: [] }>()
       </span>
       <span class="min-w-0 flex-1">
         <span class="block text-[13px] leading-tight font-semibold">Optimasi baterai</span>
-        <span class="mt-0.5 block text-[11px] text-muted-foreground">
-          Agar listener tidak dimatikan sistem
-        </span>
+        <span class="mt-0.5 block text-[11px] text-muted-foreground">{{ battery.hint }}</span>
       </span>
-      <StatusDot :tone="status.batteryOptimized ? 'paid' : 'review'">
-        {{ status.batteryOptimized ? 'Dilewati' : 'Atur' }}
-      </StatusDot>
+      <StatusDot :tone="battery.tone">{{ battery.label }}</StatusDot>
     </button>
 
     <div class="mt-2.5 flex items-center gap-3 rounded-2xl border border-hairline p-3.5">

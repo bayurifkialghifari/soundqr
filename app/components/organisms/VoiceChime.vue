@@ -20,7 +20,7 @@ const emit = defineEmits<{ pick: []; remove: []; preview: [] }>()
           <Volume2 class="size-[18px]" />
         </span>
         <div class="min-w-0 flex-1">
-          <p class="text-[13px] font-medium leading-tight">Cengkreng sebelum pengumuman</p>
+          <p class="text-[13px] font-medium leading-tight">Suara sebelum pengumuman</p>
           <p class="mt-0.5 truncate text-[11px] text-muted-foreground">
             {{ custom ? name : 'Suara bawaan SoundQR' }}
           </p>

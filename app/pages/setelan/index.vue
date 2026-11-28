@@ -14,6 +14,8 @@ const {
   lockNow,
 } = useSettingsHome()
 
+const { show: showBattery } = useBatteryAccess()
+
 onMounted(init)
 </script>
 
@@ -37,6 +39,7 @@ onMounted(init)
             :profiles-count="profiles.length"
             :review-count="reviewCount"
             @access="openAccess"
+            @battery="showBattery"
           />
         </div>
       </div>

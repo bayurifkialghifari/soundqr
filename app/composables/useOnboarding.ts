@@ -1,11 +1,12 @@
 import { toast } from 'vue-sonner'
 import { parseQris } from '~/lib/qris/parse'
 import { pickQrisImage } from '~/lib/qris/scan'
-import { openNotificationSettings, requestBatteryExemption } from '~/lib/native'
+import { openNotificationSettings } from '~/lib/native'
 
 export function useOnboarding() {
   const route = useRoute()
   const { status, refreshStatus, completeOnboarding } = useApp()
+  const { show: showBatterySheet } = useBatteryAccess()
   const { addFromPayload, refresh, profiles } = useQris()
   const { ensureLoaded } = useSecurity()
 
@@ -94,13 +95,7 @@ export function useOnboarding() {
   }
 
   async function battery() {
-    await requestBatteryExemption()
-    await refreshStatus()
-    toast.message(
-      status.value.batteryOptimized
-        ? 'Optimasi baterai sudah dilewati.'
-        : 'Izinkan SoundQR berjalan tanpa optimasi baterai.'
-    )
+    showBatterySheet()
   }
 
   return {

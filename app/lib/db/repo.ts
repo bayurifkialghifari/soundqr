@@ -13,7 +13,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   onboardingDone: false,
   theme: 'system',
   tts: {
-    engine: 'system',
+    voice: null,
     speed: 1,
     pitch: 1,
     volume: 0.85,
@@ -37,12 +37,18 @@ export const DEFAULT_SETTINGS: AppSettings = {
 
 export function mergeSettings(stored: Partial<AppSettings> | null): AppSettings {
   if (!stored) return structuredClone(DEFAULT_SETTINGS)
+
+  const legacy = stored.tts as (Partial<AppSettings['tts']> & { engine?: string }) | undefined
+  const voice =
+    typeof legacy?.voice === 'string' && legacy.voice.trim() ? legacy.voice : null
+
   return {
     ...DEFAULT_SETTINGS,
     ...stored,
     tts: {
       ...DEFAULT_SETTINGS.tts,
       ...(stored.tts ?? {}),
+      voice,
       chime: {
         ...DEFAULT_SETTINGS.tts.chime,
         ...(stored.tts?.chime ?? {}),

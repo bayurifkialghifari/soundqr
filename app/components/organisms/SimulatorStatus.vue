@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { BellRing, RefreshCw } from '@lucide/vue'
+import { voiceLabel } from '~/lib/tts/voice'
 import type { SystemStatus } from '~/lib/types'
 
 defineProps<{
   status: SystemStatus
-  engine: string
+  voice: string | null
 }>()
 
 const emit = defineEmits<{ access: []; refresh: [] }>()
@@ -23,7 +24,7 @@ const emit = defineEmits<{ access: []; refresh: [] }>()
         {{ status.listenerEnabled ? 'Layanan notifikasi terhubung' : 'Layanan notifikasi belum aktif' }}
       </p>
       <p class="mt-0.5 text-[11px] text-muted-foreground">
-        Platform {{ status.platform }} · suara {{ engine === 'piper' ? 'Piper' : 'sistem' }}
+        Platform {{ status.platform }} · suara {{ voiceLabel(voice).toLowerCase() }}
       </p>
     </div>
     <Button

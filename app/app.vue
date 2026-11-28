@@ -2,14 +2,23 @@
 import { App } from '@capacitor/app'
 import { Toaster } from 'vue-sonner'
 import 'vue-sonner/style.css'
-import { isAndroid } from '~/lib/native'
+import { isAndroid, rebindListener } from '~/lib/native'
 
-const { boot, refreshStatus } = useApp()
+const { boot, refreshStatus, status } = useApp()
 const { start: startSpool, drain: drainSpool } = useSpool()
 const { watchSystemTheme } = useTheme()
 
 const ready = ref(false)
 let removeStateListener: (() => void) | null = null
+
+async function resume() {
+  await refreshStatus()
+  if (status.value.listenerEnabled && !status.value.serviceConnected) {
+    await rebindListener()
+    await refreshStatus()
+  }
+  await drainSpool()
+}
 
 onMounted(async () => {
   try {
@@ -24,8 +33,7 @@ onMounted(async () => {
 
   const listener = await App.addListener('appStateChange', ({ isActive }) => {
     if (!isActive) return
-    void refreshStatus()
-    void drainSpool()
+    void resume()
   })
 
   removeStateListener = () => {
@@ -59,5 +67,6 @@ onBeforeUnmount(() => {
       :duration="2800"
       :toast-options="{ class: 'font-sans text-[13px]' }"
     />
+    <BatteryAccessSheet v-if="ready" />
   </div>
 </template>

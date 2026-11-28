@@ -40,7 +40,7 @@ onMounted(init)
         <div class="space-y-4">
           <SimulatorStatus
             :status="status"
-            :engine="settings.tts.engine"
+            :voice="settings.tts.voice"
             @access="openAccess"
             @refresh="refreshStatus"
           />

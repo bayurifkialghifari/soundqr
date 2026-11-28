@@ -10,9 +10,13 @@ let webAudioElement: HTMLAudioElement | null = null
 
 type AudioContextConstructor = typeof AudioContext
 
-function webVoice(): SpeechSynthesisVoice | null {
+function webVoice(name?: string | null): SpeechSynthesisVoice | null {
   if (typeof speechSynthesis === 'undefined') return null
   const voices = speechSynthesis.getVoices()
+  if (name) {
+    const exact = voices.find((voice) => (voice.voiceURI || voice.name) === name)
+    if (exact) return exact
+  }
   return (
     voices.find((voice) => voice.lang?.toLowerCase() === 'id-id') ??
     voices.find((voice) => voice.lang?.toLowerCase().startsWith('id')) ??
@@ -126,7 +130,7 @@ async function speakText(text: string, override?: Partial<TtsSettings>): Promise
         speed: tts.speed,
         pitch: tts.pitch,
         volume: tts.volume,
-        engine: tts.engine,
+        voice: tts.voice,
         repeat: Math.max(1, tts.repeat),
         chimeEnabled: tts.chime.enabled,
         chimePath: tts.chime.path,
@@ -150,7 +154,7 @@ async function speakText(text: string, override?: Partial<TtsSettings>): Promise
         utterance.rate = tts.speed
         utterance.pitch = tts.pitch
         utterance.volume = tts.volume
-        const voice = webVoice()
+        const voice = webVoice(tts.voice)
         if (voice) utterance.voice = voice
         utterance.onend = () => resolve()
         utterance.onerror = () => resolve()
@@ -166,16 +170,18 @@ async function speakText(text: string, override?: Partial<TtsSettings>): Promise
 
 async function preview(
   template?: string,
-  context: { amount?: number; source?: string; sender?: string } = {}
+  context: { amount?: number; source?: string; sender?: string } = {},
+  override?: Partial<TtsSettings>
 ): Promise<void> {
   const { settings } = useApp()
-  const text = buildSpeechText(template ?? settings.value.tts.template, {
+  const tts = { ...settings.value.tts, ...(override ?? {}) }
+  const text = buildSpeechText(template ?? tts.template, {
     amount: context.amount ?? 50_000,
     source: context.source ?? 'DANA',
     sender: context.sender,
-    withRupiah: settings.value.tts.withRupiah,
+    withRupiah: tts.withRupiah,
   })
-  await speakText(text)
+  await speakText(text, override)
 }
 
 async function stop(): Promise<void> {

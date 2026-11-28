@@ -1,16 +1,20 @@
 <script setup lang="ts">
-import { BellRing, BookOpen, Bug, Database, Info, QrCode, ReceiptText, Volume2 } from '@lucide/vue'
+import { BatteryCharging, BellRing, BookOpen, Bug, Database, Info, QrCode, ReceiptText, Volume2 } from '@lucide/vue'
 import { appVersion } from '~/lib/releases'
+import { batteryState } from '~/lib/battery'
+import { voiceLabel } from '~/lib/tts/voice'
 import type { AppSettings, SystemStatus } from '~/lib/types'
 
-defineProps<{
+const props = defineProps<{
   settings: AppSettings
   status: SystemStatus
   profilesCount: number
   reviewCount: number
 }>()
 
-const emit = defineEmits<{ access: [] }>()
+const emit = defineEmits<{ access: []; battery: [] }>()
+
+const battery = computed(() => batteryState(props.status))
 </script>
 
 <template>
@@ -41,16 +45,26 @@ const emit = defineEmits<{ access: [] }>()
       </template>
     </SettingRow>
     <SettingRow
+      clickable
+      label="Optimasi baterai"
+      :description="battery.hint"
+      tone="blue"
+      @click="emit('battery')"
+    >
+      <template #icon><BatteryCharging class="size-4" /></template>
+      <template #value>
+        <StatusPill :tone="battery.tone" dot>{{ battery.label }}</StatusPill>
+      </template>
+    </SettingRow>
+    <SettingRow
       to="/setelan/suara"
       label="Suara & pengumuman"
-      description="Template kalimat dan kecepatan"
+      description="Template kalimat dan karakter suara"
       tone="brand"
     >
       <template #icon><Volume2 class="size-4" /></template>
       <template #value>
-        <span class="text-[11.5px] text-muted-foreground">
-          {{ settings.tts.engine === 'piper' ? 'Piper' : 'Sistem' }}
-        </span>
+        <span class="text-[11.5px] text-muted-foreground">{{ voiceLabel(settings.tts.voice) }}</span>
       </template>
     </SettingRow>
   </SettingsGroup>

@@ -1,7 +1,9 @@
 <script setup lang="ts">
 const {
   presets,
-  engines,
+  characters,
+  voices,
+  voicesLoading,
   draft,
   speaking,
   init,
@@ -9,6 +11,8 @@ const {
   choosePreset,
   test,
   testCustom,
+  selectVoice,
+  applyCharacter,
   chooseChime,
   removeChime,
   previewChime,
@@ -31,7 +35,12 @@ onBeforeUnmount(dispose)
     <div class="relative -mt-10 px-5 pb-8 md:mt-0 md:px-8">
       <div class="space-y-5 md:grid md:grid-cols-2 md:items-start md:gap-5 md:space-y-0">
         <div class="space-y-5">
-          <VoiceEnginePicker v-model:engine="draft.engine" :engines="engines" />
+          <VoicePicker
+            v-model:voice="draft.voice"
+            :voices="voices"
+            :loading="voicesLoading"
+            @preview="selectVoice"
+          />
 
           <VoiceTemplatePicker
             v-model:template="draft.template"
@@ -57,6 +66,8 @@ onBeforeUnmount(dispose)
             v-model:speed="draft.speed"
             v-model:pitch="draft.pitch"
             v-model:volume="draft.volume"
+            :characters="characters"
+            @character="applyCharacter"
           />
 
           <VoicePreview :speaking="speaking" @test="test" @custom="testCustom" @stop="stop" />
@@ -64,8 +75,8 @@ onBeforeUnmount(dispose)
       </div>
 
       <p class="mt-5 px-1 text-[10.5px] leading-4 text-muted-foreground">
-        Perubahan tersimpan otomatis. Di Android, pastikan paket suara Indonesia tersedia di Setelan
-        → Bahasa & masukan → Output teks-ke-suara.
+        Suara diambil dari mesin teks-ke-suara perangkat dan dipakai sepenuhnya offline.
+        Perubahan tersimpan otomatis.
       </p>
     </div>
   </div>

@@ -1,6 +1,7 @@
 import { toast } from 'vue-sonner'
-import { clearSoundFile, isAndroid, pickSoundFile } from '~/lib/native'
-import type { TtsEngine } from '~/lib/types'
+import { clearSoundFile, isAndroid, listVoices, pickSoundFile } from '~/lib/native'
+import type { DeviceVoice, TtsSettings } from '~/lib/types'
+import { VOICE_CHARACTERS } from '~/lib/tts/voice'
 
 export const VOICE_PRESETS = [
   { template: '{amount} telah diterima', label: 'Standar', sample: 'Lima puluh ribu rupiah telah diterima' },
@@ -9,25 +10,28 @@ export const VOICE_PRESETS = [
   { template: '{amount} masuk. Terima kasih.', label: 'Ramah', sample: 'Lima puluh ribu rupiah masuk. Terima kasih.' },
 ] as const
 
-export const VOICE_ENGINES = [
-  {
-    id: 'system' as const,
-    label: 'Suara sistem Android',
-    hint: 'Paling ringan. Kualitas tergantung suara Indonesia di perangkat.',
-  },
-  {
-    id: 'piper' as const,
-    label: 'Piper neural (offline)',
-    hint: 'Suara lebih natural. Model 21 MB dibundel di APK.',
-  },
-] as const
+function webVoices(): DeviceVoice[] {
+  if (typeof speechSynthesis === 'undefined') return []
+  return speechSynthesis
+    .getVoices()
+    .filter((voice) => voice.lang?.toLowerCase().startsWith('id'))
+    .map((voice) => ({
+      name: voice.voiceURI || voice.name,
+      locale: voice.lang,
+      quality: 0,
+      latency: 0,
+    }))
+}
 
 export function useVoiceSettings() {
   const { settings, updateSettings } = useApp()
   const { preview, playChime, stop, speaking } = useTts()
 
+  const voices = ref<DeviceVoice[]>([])
+  const voicesLoading = ref(false)
+
   const draft = reactive({
-    engine: settings.value.tts.engine as TtsEngine,
+    voice: settings.value.tts.voice,
     speed: settings.value.tts.speed,
     pitch: settings.value.tts.pitch,
     volume: settings.value.tts.volume,
@@ -50,7 +54,26 @@ export function useVoiceSettings() {
     { deep: true }
   )
 
+  async function loadVoices() {
+    voicesLoading.value = true
+    try {
+      if (isAndroid()) {
+        voices.value = await listVoices()
+      } else {
+        voices.value = webVoices()
+        if (typeof speechSynthesis !== 'undefined' && !voices.value.length) {
+          speechSynthesis.onvoiceschanged = () => {
+            voices.value = webVoices()
+          }
+        }
+      }
+    } finally {
+      voicesLoading.value = false
+    }
+  }
+
   function init() {
+    void loadVoices()
     setTimeout(() => {
       hydrating = false
     }, 80)
@@ -61,16 +84,20 @@ export function useVoiceSettings() {
   }
 
   async function save() {
-    await updateSettings({ tts: { ...draft } }, { silent: true })
+    await updateSettings({ tts: snapshot() }, { silent: true })
+  }
+
+  function snapshot(): TtsSettings {
+    return { ...draft, chime: { ...draft.chime } }
   }
 
   async function choosePreset(template: string) {
     draft.template = template
-    await preview(template, { amount: 50_000, source: 'DANA', sender: 'Budi' })
+    await preview(template, { amount: 50_000, source: 'DANA', sender: 'Budi' }, snapshot())
   }
 
   async function test(amount: number) {
-    await preview(draft.template, { amount, source: 'DANA', sender: 'Budi' })
+    await preview(draft.template, { amount, source: 'DANA', sender: 'Budi' }, snapshot())
   }
 
   async function testCustom() {
@@ -82,7 +109,21 @@ export function useVoiceSettings() {
       toast.error('Template masih kosong.')
       return
     }
-    await preview(draft.template, { amount: 50_000, source: 'DANA', sender: 'Budi' })
+    await preview(draft.template, { amount: 50_000, source: 'DANA', sender: 'Budi' }, snapshot())
+  }
+
+  async function selectVoice(name: string | null) {
+    draft.voice = name
+    await save()
+    await preview(draft.template, { amount: 50_000, source: 'DANA', sender: 'Budi' }, snapshot())
+  }
+
+  async function applyCharacter(id: string) {
+    const character = VOICE_CHARACTERS.find((item) => item.id === id)
+    if (!character) return
+    draft.speed = character.speed
+    draft.pitch = character.pitch
+    await preview(draft.template, { amount: 50_000, source: 'DANA', sender: 'Budi' }, snapshot())
   }
 
   function pickWebFile(): Promise<{ path: string; name: string } | null> {
@@ -133,13 +174,11 @@ export function useVoiceSettings() {
     await playChime({ chime: { ...draft.chime } })
   }
 
-  function engineLabel(engine: string): string {
-    return engine === 'piper' ? 'Piper' : 'Sistem'
-  }
-
   return {
     presets: VOICE_PRESETS,
-    engines: VOICE_ENGINES,
+    characters: VOICE_CHARACTERS,
+    voices,
+    voicesLoading,
     draft,
     speaking,
     init,
@@ -147,10 +186,11 @@ export function useVoiceSettings() {
     choosePreset,
     test,
     testCustom,
+    selectVoice,
+    applyCharacter,
     chooseChime,
     removeChime,
     previewChime,
     stop,
-    engineLabel,
   }
 }

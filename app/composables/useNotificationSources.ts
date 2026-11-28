@@ -10,12 +10,12 @@ import {
 import {
   listInstalledApps,
   openNotificationSettings,
-  requestBatteryExemption,
 } from '~/lib/native'
 import type { CustomRule, InstalledApp, NotificationSource } from '~/lib/types'
 
 export function useNotificationSources() {
   const { settings, status, refreshStatus, updateSettings, pushNativeConfig } = useApp()
+  const { show: showBatterySheet } = useBatteryAccess()
 
   const sources = ref<NotificationSource[]>([])
   const apps = ref<InstalledApp[]>([])
@@ -223,10 +223,7 @@ export function useNotificationSources() {
   }
 
   async function battery() {
-    const granted = await requestBatteryExemption()
-    await refreshStatus()
-    if (granted) toast.success('Pengecualian baterai aktif')
-    else toast.message('Ikuti panduan di layar pengaturan.')
+    showBatterySheet()
   }
 
   async function openAccess() {

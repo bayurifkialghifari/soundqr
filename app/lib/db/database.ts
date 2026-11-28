@@ -78,7 +78,7 @@ async function seed(connection: SQLiteDBConnection): Promise<void> {
     onboardingDone: false,
     theme: 'system',
     tts: {
-      engine: 'system',
+      voice: null,
       speed: 1,
       pitch: 1,
       volume: 0.85,

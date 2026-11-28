@@ -11,6 +11,20 @@ export interface ReleaseNote {
  */
 export const releases: ReleaseNote[] = [
   {
+    version: '0.3.0',
+    date: '28 November 2026',
+    title: 'Baterai jujur dan suara pilihan',
+    highlights: [
+      'Status optimasi baterai kini mengikuti setelan Android dan MIUI, bukan hanya Doze.',
+      'Panduan baterai baru: pengecualian optimasi, batas baterai, dan autostart.',
+      'Listener meminta dipasang ulang saat aplikasi dibuka lagi.',
+      'Suara pengumuman bisa dipilih dari suara offline yang terpasang di perangkat.',
+      'Preset karakter suara: Normal, Berat, dan Ringan.',
+      'Ikon aplikasi dan layar pembuka baru.',
+      'Istilah “Suara sebelum pengumuman” menggantikan “Cengkreng”.',
+    ],
+  },
+  {
     version: '0.2.0',
     date: '27 November 2026',
     title: 'Tampilan baru yang lebih rapi',
