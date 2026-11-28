@@ -36,13 +36,36 @@ async function installWebComponent(): Promise<void> {
   await customElements.whenDefined('jeep-sqlite')
 }
 
+const REQUIRED_TABLES = [
+  'settings',
+  'qris_profiles',
+  'qris_charges',
+  'notification_sources',
+  'transactions',
+  'security',
+]
+
 async function migrate(connection: SQLiteDBConnection): Promise<void> {
   const versionRows = await connection.query('PRAGMA user_version')
   const current = Number(versionRows.values?.[0]?.user_version ?? 0)
 
   for (let index = current; index < MIGRATIONS.length; index += 1) {
     await connection.execute(MIGRATIONS[index]!)
-    await connection.execute(`PRAGMA user_version = ${index + 1}`)
+    await connection.query(`PRAGMA user_version = ${index + 1}`)
+  }
+
+  // A crash during the first boot can leave user_version ahead of the schema.
+  // Re-running the idempotent migration repairs a partially created database.
+  const tableRows = await connection.query(
+    `SELECT name FROM sqlite_master WHERE type = 'table' AND name IN (${REQUIRED_TABLES.map(() => '?').join(', ')})`,
+    REQUIRED_TABLES
+  )
+  const present = new Set((tableRows.values ?? []).map((row) => String(row.name)))
+  const missing = REQUIRED_TABLES.filter((name) => !present.has(name))
+
+  if (missing.length > 0) {
+    await connection.execute(MIGRATIONS[0]!)
+    await connection.query(`PRAGMA user_version = ${MIGRATIONS.length}`)
   }
 }
 
@@ -62,6 +85,12 @@ async function seed(connection: SQLiteDBConnection): Promise<void> {
       template: '{amount} telah diterima',
       withRupiah: true,
       repeat: 1,
+      chime: {
+        enabled: true,
+        path: null,
+        name: null,
+        volume: 0.9,
+      },
     },
     sensitivity: 'normal',
     dedupeWindowSec: 90,
@@ -130,10 +159,13 @@ export async function getDatabase(): Promise<SQLiteDBConnection> {
     await db.open()
 
     if (!isWeb()) {
-      await db.execute('PRAGMA journal_mode = WAL;')
-      await db.execute('PRAGMA busy_timeout = 5000;')
+      // PRAGMA statements can return a row. execute() maps to execSQL(), which
+      // rejects result-returning statements on Android, so use query() here.
+      await db.query('PRAGMA journal_mode = WAL;')
+      await db.query('PRAGMA busy_timeout = 5000;')
+      await db.query('PRAGMA synchronous = NORMAL;')
     }
-    await db.execute('PRAGMA foreign_keys = ON;')
+    await db.query('PRAGMA foreign_keys = ON;')
 
     await migrate(db)
     await seed(db)

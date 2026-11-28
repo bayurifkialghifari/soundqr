@@ -8,6 +8,7 @@ const status = ref<SystemStatus>({
   listenerEnabled: false,
   serviceConnected: false,
   batteryOptimized: false,
+  notificationsEnabled: false,
   platform: 'web',
 })
 const today = ref({ total: 0, count: 0 })
@@ -25,6 +26,10 @@ function deepMergeSettings(patch: Partial<AppSettings>): AppSettings {
     tts: {
       ...settings.value.tts,
       ...(patch.tts ?? {}),
+      chime: {
+        ...settings.value.tts.chime,
+        ...(patch.tts?.chime ?? {}),
+      },
     },
   }
 }
@@ -56,6 +61,7 @@ async function refreshStatus() {
       listenerEnabled: false,
       serviceConnected: false,
       batteryOptimized: false,
+      notificationsEnabled: false,
       platform: 'web',
     }
   }

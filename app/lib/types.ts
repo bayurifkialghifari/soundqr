@@ -72,6 +72,14 @@ export interface Transaction {
 
 export type TtsEngine = 'system' | 'piper'
 
+export interface ChimeSettings {
+  enabled: boolean
+  /** Native file path or, on web, a data URL. Null means the built-in chime. */
+  path: string | null
+  name: string | null
+  volume: number
+}
+
 export interface TtsSettings {
   engine: TtsEngine
   speed: number
@@ -80,6 +88,7 @@ export interface TtsSettings {
   template: string
   withRupiah: boolean
   repeat: number
+  chime: ChimeSettings
 }
 
 export type Sensitivity = 'strict' | 'normal'
@@ -139,6 +148,7 @@ export interface SystemStatus {
   listenerEnabled: boolean
   serviceConnected: boolean
   batteryOptimized: boolean
+  notificationsEnabled: boolean
   platform: 'web' | 'android'
 }
 

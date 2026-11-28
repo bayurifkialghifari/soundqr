@@ -17,7 +17,20 @@ export interface SoundQrNativePlugin {
     pitch: number
     volume: number
     engine: string
+    repeat: number
+    chimeEnabled: boolean
+    chimePath: string | null
+    chimeVolume: number
   }): Promise<{ engine: string }>
+  playChime(options: { path: string | null; volume: number }): Promise<void>
+  pickSoundFile(): Promise<{ path: string; name: string }>
+  clearSoundFile(): Promise<void>
+  requestNotificationPermission(): Promise<void>
+  postTestNotification(options: {
+    title: string
+    text: string
+    template: string
+  }): Promise<{ id: number }>
   stop(): Promise<void>
   setBrightness(options: { value: number }): Promise<void>
   getDeviceInfo(): Promise<{
@@ -44,6 +57,7 @@ export async function getStatus(): Promise<SystemStatus> {
       listenerEnabled: false,
       serviceConnected: false,
       batteryOptimized: false,
+      notificationsEnabled: false,
       platform: 'web',
     }
   }
@@ -55,6 +69,7 @@ export async function getStatus(): Promise<SystemStatus> {
       listenerEnabled: false,
       serviceConnected: false,
       batteryOptimized: false,
+      notificationsEnabled: false,
       platform: 'android',
     }
   }
@@ -118,5 +133,56 @@ export async function clearSpool(): Promise<void> {
     await SoundQrNative.clearSpool()
   } catch {
     // Nothing to clear.
+  }
+}
+
+export async function playChime(path: string | null, volume: number): Promise<void> {
+  if (!isAndroid()) return
+  try {
+    await SoundQrNative.playChime({ path, volume })
+  } catch {
+    // A missing chime must never block the announcement.
+  }
+}
+
+export async function pickSoundFile(): Promise<{ path: string; name: string } | null> {
+  if (!isAndroid()) return null
+  try {
+    return await SoundQrNative.pickSoundFile()
+  } catch {
+    return null
+  }
+}
+
+export async function clearSoundFile(): Promise<void> {
+  if (!isAndroid()) return
+  try {
+    await SoundQrNative.clearSoundFile()
+  } catch {
+    // The next pick replaces the file anyway.
+  }
+}
+
+export async function requestNotificationPermission(): Promise<boolean> {
+  if (!isAndroid()) return false
+  try {
+    await SoundQrNative.requestNotificationPermission()
+    return true
+  } catch {
+    return false
+  }
+}
+
+export async function postTestNotification(options: {
+  title: string
+  text: string
+  template: string
+}): Promise<boolean> {
+  if (!isAndroid()) return false
+  try {
+    await SoundQrNative.postTestNotification(options)
+    return true
+  } catch {
+    return false
   }
 }

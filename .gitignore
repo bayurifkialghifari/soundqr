@@ -3,6 +3,7 @@ node_modules
 .output
 .data
 dist
+.idea
 .env
 .env.*
 !.env.example
@@ -16,5 +17,6 @@ android/local.properties
 android/app/build
 android/build
 android/app/src/main/assets/public
+android/app/src/main/assets/notification-templates.json
 android/app/src/main/assets/capacitor.config.json
 android/app/src/main/assets/capacitor.plugins.json

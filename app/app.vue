@@ -1,12 +1,15 @@
 <script setup lang="ts">
+import { App } from '@capacitor/app'
 import { Toaster } from 'vue-sonner'
 import 'vue-sonner/style.css'
+import { isAndroid } from '~/lib/native'
 
-const { boot } = useApp()
-const { start: startSpool } = useSpool()
+const { boot, refreshStatus } = useApp()
+const { start: startSpool, drain: drainSpool } = useSpool()
 const { watchSystemTheme } = useTheme()
 
 const ready = ref(false)
+let removeStateListener: (() => void) | null = null
 
 onMounted(async () => {
   try {
@@ -16,6 +19,23 @@ onMounted(async () => {
   }
   watchSystemTheme()
   startSpool()
+
+  if (!isAndroid()) return
+
+  const listener = await App.addListener('appStateChange', ({ isActive }) => {
+    if (!isActive) return
+    void refreshStatus()
+    void drainSpool()
+  })
+
+  removeStateListener = () => {
+    void listener.remove()
+  }
+})
+
+onBeforeUnmount(() => {
+  removeStateListener?.()
+  removeStateListener = null
 })
 </script>
 

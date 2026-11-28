@@ -248,6 +248,19 @@ export async function ingestNotification(
 }
 
 export async function ingestNativeEvent(event: NativeEvent): Promise<IngestResult> {
+  if (!Number.isFinite(event.amount) || event.amount < 1) {
+    return {
+      stored: false,
+      duplicate: false,
+      transaction: null,
+      parsed: null,
+      decision: 'ignore',
+      ttsText: null,
+      matchedCharge: null,
+      message: 'Event rekam tanpa nominal tidak disimpan.',
+    }
+  }
+
   const existing = await getTransactionByHash(event.dedupe_hash)
   if (existing) {
     return {
