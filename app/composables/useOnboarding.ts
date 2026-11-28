@@ -4,15 +4,18 @@ import { pickQrisImage } from '~/lib/qris/scan'
 import { openNotificationSettings, requestBatteryExemption } from '~/lib/native'
 
 export function useOnboarding() {
+  const route = useRoute()
   const { status, refreshStatus, completeOnboarding } = useApp()
   const { addFromPayload, refresh, profiles } = useQris()
   const { ensureLoaded } = useSecurity()
 
   const step = ref(0)
   const busy = ref(false)
+  const accessRequested = ref(false)
   const payload = ref('')
   const label = ref('')
   const scanError = ref<string | null>(null)
+  const fromSettings = computed(() => route.query.from === 'settings')
 
   const parsed = computed(() =>
     payload.value.trim().length > 20 ? parseQris(payload.value) : null
@@ -50,7 +53,7 @@ export function useOnboarding() {
         await addFromPayload(payload.value, { label: label.value || undefined, source: 'upload' })
       }
       await completeOnboarding()
-      await navigateTo('/kasir', { replace: true })
+      await navigateTo(fromSettings.value ? '/setelan' : '/kasir', { replace: true })
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'QRIS gagal disimpan.')
     } finally {
@@ -73,21 +76,39 @@ export function useOnboarding() {
 
   async function skipAll() {
     await completeOnboarding()
-    await navigateTo('/kasir', { replace: true })
+    await navigateTo(fromSettings.value ? '/setelan' : '/kasir', { replace: true })
   }
 
   async function openAccess() {
+    accessRequested.value = true
     await openNotificationSettings()
+  }
+
+  async function checkAccess() {
+    await refreshStatus()
+    toast.message(
+      status.value.listenerEnabled
+        ? 'Akses notifikasi sudah aktif.'
+        : 'Akses notifikasi belum aktif. Pilih SoundQR di daftar akses notifikasi.'
+    )
   }
 
   async function battery() {
     await requestBatteryExemption()
+    await refreshStatus()
+    toast.message(
+      status.value.batteryOptimized
+        ? 'Optimasi baterai sudah dilewati.'
+        : 'Izinkan SoundQR berjalan tanpa optimasi baterai.'
+    )
   }
 
   return {
     status,
     step,
     busy,
+    accessRequested,
+    fromSettings,
     payload,
     label,
     scanError,
@@ -102,6 +123,7 @@ export function useOnboarding() {
     back,
     skipAll,
     openAccess,
+    checkAccess,
     battery,
   }
 }

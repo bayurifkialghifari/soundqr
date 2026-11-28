@@ -36,6 +36,7 @@ onMounted(init)
             :status="status"
             :profiles-count="profiles.length"
             :review-count="reviewCount"
+            @access="openAccess"
           />
         </div>
       </div>

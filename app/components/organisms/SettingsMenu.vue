@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BellRing, Bug, Database, Info, QrCode, ReceiptText, Volume2 } from '@lucide/vue'
+import { BellRing, BookOpen, Bug, Database, Info, QrCode, ReceiptText, Volume2 } from '@lucide/vue'
 import { appVersion } from '~/lib/releases'
 import type { AppSettings, SystemStatus } from '~/lib/types'
 
@@ -9,6 +9,8 @@ defineProps<{
   profilesCount: number
   reviewCount: number
 }>()
+
+const emit = defineEmits<{ access: [] }>()
 </script>
 
 <template>
@@ -22,6 +24,20 @@ defineProps<{
       <template #icon><BellRing class="size-4" /></template>
       <template #value>
         <StatusPill tone="neutral">{{ status.listenerEnabled ? 'Aktif' : 'Mati' }}</StatusPill>
+      </template>
+    </SettingRow>
+    <SettingRow
+      clickable
+      label="Izin akses notifikasi"
+      description="Buka daftar akses notifikasi Android"
+      tone="cta"
+      @click="emit('access')"
+    >
+      <template #icon><BellRing class="size-4" /></template>
+      <template #value>
+        <StatusPill :tone="status.listenerEnabled ? 'paid' : 'review'">
+          {{ status.listenerEnabled ? 'Aktif' : 'Perlu izin' }}
+        </StatusPill>
       </template>
     </SettingRow>
     <SettingRow
@@ -76,6 +92,14 @@ defineProps<{
   </SettingsGroup>
 
   <SettingsGroup label="Lainnya">
+    <SettingRow
+      to="/onboarding?from=settings"
+      label="Panduan awal"
+      description="Ulangi izin, QRIS, dan pengenalan"
+      tone="brand"
+    >
+      <template #icon><BookOpen class="size-4" /></template>
+    </SettingRow>
     <SettingRow
       to="/dev"
       label="Simulator notifikasi"

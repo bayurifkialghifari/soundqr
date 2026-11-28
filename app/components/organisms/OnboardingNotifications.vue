@@ -31,6 +31,12 @@ const emit = defineEmits<{ battery: [] }>()
       </StatusPill>
     </div>
 
+    <ol class="mt-2.5 space-y-1.5 rounded-2xl bg-surface/55 p-3 text-[11px] leading-4 text-muted-foreground">
+      <li>1. Buka Setelan Android → Notifikasi → Akses notifikasi.</li>
+      <li>2. Pilih SoundQR, lalu aktifkan izinnya.</li>
+      <li>3. Kembali ke sini dan tekan “Cek status”.</li>
+    </ol>
+
     <button
       type="button"
       class="mt-2.5 flex w-full items-center gap-3 rounded-2xl border border-hairline p-3.5 text-left"
@@ -46,7 +52,7 @@ const emit = defineEmits<{ battery: [] }>()
         </span>
       </span>
       <StatusDot :tone="status.batteryOptimized ? 'paid' : 'review'">
-        {{ status.batteryOptimized ? 'Siap' : 'Atur' }}
+        {{ status.batteryOptimized ? 'Dilewati' : 'Atur' }}
       </StatusDot>
     </button>
 

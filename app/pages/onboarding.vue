@@ -1,5 +1,7 @@
 <script setup lang="ts">
+import { App } from '@capacitor/app'
 import { ArrowLeft, ArrowRight, Upload } from '@lucide/vue'
+import { isAndroid } from '~/lib/native'
 
 definePageMeta({ layout: 'plain' })
 
@@ -7,6 +9,8 @@ const {
   status,
   step,
   busy,
+  accessRequested,
+  fromSettings,
   payload,
   label,
   scanError,
@@ -20,10 +24,38 @@ const {
   back,
   skipAll,
   openAccess,
+  checkAccess,
   battery,
 } = useOnboarding()
 
-onMounted(init)
+let removeBackListener: (() => void) | null = null
+
+onMounted(async () => {
+  await init()
+
+  if (!isAndroid()) return
+
+  const listener = await App.addListener('backButton', () => {
+    if (step.value > 0) {
+      back()
+      return
+    }
+    if (fromSettings.value) {
+      void navigateTo('/setelan')
+      return
+    }
+    void App.exitApp()
+  })
+
+  removeBackListener = () => {
+    void listener.remove()
+  }
+})
+
+onBeforeUnmount(() => {
+  removeBackListener?.()
+  removeBackListener = null
+})
 </script>
 
 <template>
@@ -31,11 +63,11 @@ onMounted(init)
     <div class="mx-auto flex w-full max-w-xl flex-1 flex-col">
       <header class="flex items-center justify-between gap-3 px-5 pt-4 pb-2">
         <button
-          v-if="step > 0"
+          v-if="step > 0 || fromSettings"
           type="button"
           class="grid size-9 place-items-center rounded-full bg-white/15 text-hero-foreground"
           aria-label="Kembali"
-          @click="back"
+          @click="step > 0 ? back() : navigateTo('/setelan')"
         >
           <ArrowLeft class="size-4" />
         </button>
@@ -101,7 +133,14 @@ onMounted(init)
               </Button>
               <button
                 type="button"
-                class="mt-3 w-full text-center text-[11.5px] text-muted-foreground underline underline-offset-4"
+                class="mt-2 w-full text-center text-[12px] font-semibold text-brand"
+                @click="checkAccess"
+              >
+                {{ accessRequested ? 'Sudah diizinkan? Cek status' : 'Cek status akses' }}
+              </button>
+              <button
+                type="button"
+                class="mt-2 w-full text-center text-[11.5px] text-muted-foreground underline underline-offset-4"
                 @click="next"
               >
                 Lanjut tanpa mengaktifkan
