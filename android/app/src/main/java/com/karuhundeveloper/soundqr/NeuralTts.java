@@ -171,16 +171,34 @@ public final class NeuralTts {
 
     private void play(GeneratedAudio audio, double pitch, double volume, int repeat, int myToken) {
         float[] samples = audio.samples;
+        if (samples.length == 0) return;
         if (Math.abs(pitch - 1) > 0.02) {
             samples = resample(samples, (float) Math.max(0.5, Math.min(2.0, pitch)));
         }
 
         int rate = audio.sampleRate > 0 ? audio.sampleRate : 22050;
         int total = Math.max(1, Math.min(5, repeat));
-        int chunk = Math.min(samples.length, rate * 2);
         float level = (float) Math.max(0, Math.min(1, volume));
 
+        // Join repeats with a short gap so one track can be drained cleanly.
+        int gap = total > 1 ? Math.round(rate * 0.22f) : 0;
+        int frames = samples.length * total + gap * (total - 1);
+        float[] pcm = new float[frames];
+        int cursor = 0;
+        for (int round = 0; round < total; round += 1) {
+            System.arraycopy(samples, 0, pcm, cursor, samples.length);
+            cursor += samples.length + gap;
+        }
+
         stopTrack();
+
+        int minBuffer = AudioTrack.getMinBufferSize(
+            rate,
+            AudioFormat.CHANNEL_OUT_MONO,
+            AudioFormat.ENCODING_PCM_FLOAT
+        );
+        if (minBuffer <= 0) minBuffer = rate * 4;
+        int bufferBytes = Math.max(minBuffer, rate * 4);
 
         AudioTrack player = new AudioTrack.Builder()
             .setAudioAttributes(
@@ -197,7 +215,7 @@ public final class NeuralTts {
                     .build()
             )
             .setTransferMode(AudioTrack.MODE_STREAM)
-            .setBufferSizeInBytes(Math.max(chunk * 4, rate))
+            .setBufferSizeInBytes(bufferBytes)
             .build();
 
         synchronized (this) {
@@ -210,20 +228,26 @@ public final class NeuralTts {
 
         try {
             player.setVolume(level);
+
+            // Fill the buffer before play() so the first syllable is not dropped.
+            int prefill = Math.min(pcm.length, Math.max(rate / 2, minBuffer / 4));
+            int written = player.write(pcm, 0, prefill, AudioTrack.WRITE_BLOCKING);
+            if (written < 0) return;
+
             player.play();
-            for (int round = 0; round < total; round += 1) {
-                int offset = 0;
-                while (offset < samples.length) {
-                    if (isCancelled(myToken)) return;
-                    int count = Math.min(chunk, samples.length - offset);
-                    int written = player.write(samples, offset, count, AudioTrack.WRITE_BLOCKING);
-                    if (written <= 0) break;
-                    offset += written;
-                }
-                if (round + 1 < total) {
-                    if (isCancelled(myToken)) return;
-                    Thread.sleep(220);
-                }
+            int offset = written;
+            while (offset < pcm.length) {
+                if (isCancelled(myToken)) return;
+                int count = Math.min(rate, pcm.length - offset);
+                int countWritten = player.write(pcm, offset, count, AudioTrack.WRITE_BLOCKING);
+                if (countWritten <= 0) break;
+                offset += countWritten;
+            }
+
+            // Wait until the buffered tail is really played before releasing.
+            while (Integer.toUnsignedLong(player.getPlaybackHeadPosition()) < offset) {
+                if (isCancelled(myToken)) return;
+                Thread.sleep(20);
             }
         } catch (InterruptedException error) {
             Thread.currentThread().interrupt();
