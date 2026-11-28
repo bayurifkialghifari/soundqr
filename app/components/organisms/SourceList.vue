@@ -13,8 +13,8 @@ const emit = defineEmits<{
   toggle: [source: NotificationSource, value: boolean]
 }>()
 
-function brandId(source: NotificationSource): string {
-  return brandFor(source.package, source.label) ?? source.label
+function brandLogo(source: NotificationSource): string {
+  return brandFor(source.package, source.label) ?? ''
 }
 </script>
 
@@ -35,7 +35,19 @@ function brandId(source: NotificationSource): string {
           :key="source.package"
           class="flex items-center gap-3 px-3.5 py-2.5"
         >
-          <BrandMark :id="brandId(source)" :label="source.label" :size="34" />
+          <BrandMark
+            v-if="brandLogo(source)"
+            :id="brandLogo(source)"
+            :label="source.label"
+            :size="34"
+          />
+          <AppIcon
+            v-else
+            :package-name="source.package"
+            :label="source.label"
+            :src="source.icon"
+            :size="34"
+          />
           <button type="button" class="min-w-0 flex-1 text-left" @click="emit('edit', source)">
             <span class="block truncate text-[13px] font-medium">{{ source.label }}</span>
             <span class="mt-0.5 block truncate font-mono text-[10.5px] text-muted-foreground">

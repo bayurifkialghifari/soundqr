@@ -12,12 +12,17 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.database.Cursor;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.PowerManager;
 import android.provider.OpenableColumns;
 import android.provider.Settings;
+import android.util.Base64;
+import android.util.LruCache;
 import android.view.Window;
 import android.view.WindowManager;
 import androidx.activity.result.ActivityResult;
@@ -31,6 +36,7 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
@@ -51,6 +57,8 @@ public class SoundQrNativePlugin extends Plugin {
 
     private static final String CONFIG_FILE = "soundqr-config.json";
     private static final String TEMPLATES_FILE = "soundqr-templates.json";
+
+    private final LruCache<String, String> appIconCache = new LruCache<>(160);
 
     @PluginMethod
     public void getStatus(PluginCall call) {
@@ -228,6 +236,48 @@ public class SoundQrNativePlugin extends Plugin {
         } catch (Exception error) {
             call.reject("Gagal membaca daftar aplikasi.", error);
         }
+    }
+
+    private String loadAppIcon(String packageName, int size) {
+        try {
+            PackageManager manager = getContext().getPackageManager();
+            Drawable drawable = manager.getApplicationIcon(packageName);
+            Bitmap bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+            Canvas canvas = new Canvas(bitmap);
+            drawable.setBounds(0, 0, size, size);
+            drawable.draw(canvas);
+
+            ByteArrayOutputStream stream = new ByteArrayOutputStream();
+            bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream);
+            bitmap.recycle();
+
+            return "data:image/png;base64," + Base64.encodeToString(stream.toByteArray(), Base64.NO_WRAP);
+        } catch (Exception error) {
+            return null;
+        }
+    }
+
+    @PluginMethod
+    public void getAppIcon(PluginCall call) {
+        String packageName = call.getString("package");
+        if (packageName == null || packageName.isEmpty()) {
+            call.reject("Nama paket kosong.");
+            return;
+        }
+
+        int size = call.getInt("size", 96);
+        size = Math.max(24, Math.min(128, size));
+
+        String key = packageName + "@" + size;
+        String icon = appIconCache.get(key);
+        if (icon == null) {
+            icon = loadAppIcon(packageName, size);
+            if (icon != null) appIconCache.put(key, icon);
+        }
+
+        JSObject result = new JSObject();
+        result.put("icon", icon == null ? JSONObject.NULL : icon);
+        call.resolve(result);
     }
 
     @PluginMethod

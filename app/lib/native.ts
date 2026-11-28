@@ -15,6 +15,7 @@ export interface SoundQrNativePlugin {
   openBatterySettings(): Promise<void>
   rebindListener(): Promise<{ serviceConnected: boolean }>
   listInstalledApps(): Promise<{ apps: InstalledApp[] }>
+  getAppIcon(options: { package: string; size?: number }): Promise<{ icon: string | null }>
   listVoices(): Promise<{ voices: DeviceVoice[] }>
   getVoiceModel(): Promise<VoiceModelStatus>
   downloadVoiceModel(): Promise<{ ready: boolean }>
@@ -180,6 +181,23 @@ export async function listInstalledApps(): Promise<InstalledApp[]> {
   } catch {
     return []
   }
+}
+
+const appIconCache = new Map<string, Promise<string | null>>()
+
+export function getAppIcon(packageName: string, size = 96): Promise<string | null> {
+  if (!isAndroid()) return Promise.resolve(null)
+
+  const key = `${packageName}@${size}`
+  const cached = appIconCache.get(key)
+  if (cached) return cached
+
+  const request = SoundQrNative.getAppIcon({ package: packageName, size })
+    .then((result) => result.icon ?? null)
+    .catch(() => null)
+
+  appIconCache.set(key, request)
+  return request
 }
 
 export async function readSpool(): Promise<string> {
