@@ -9,9 +9,9 @@ import { chromium } from 'playwright-core'
 const chrome = 'C:/Program Files/Google/Chrome/Application/chrome.exe'
 const res = 'android/app/src/main/res'
 
-const NAVY = '#0b4a8f'
-const TEAL = '#5eead4'
-const PAPER = '#eef1f6'
+const GREEN = '#0e5f57'
+const CREAM = '#f6f3ea'
+const PAPER = '#f4f1e8'
 
 /**
  * Same geometry as AppLogo.vue, scaled from its 64-unit grid to the 1024
@@ -25,33 +25,23 @@ function glyph(scale = 1) {
 
   return `
   <g transform="translate(${center} ${center}) scale(${scale}) translate(-${center} -${center})">
-    <g fill="#ffffff" stroke="#ffffff">
-      ${rect(12, 12, 16, 16, 3.5, 'fill="none" stroke-width="54.4"')}
-      ${rect(17, 17, 6, 6, 1.2, 'stroke="none"')}
-      ${rect(36, 12, 16, 16, 3.5, 'fill="none" stroke-width="54.4"')}
-      ${rect(41, 17, 6, 6, 1.2, 'stroke="none"')}
-      ${rect(12, 36, 16, 16, 3.5, 'fill="none" stroke-width="54.4"')}
-      ${rect(17, 41, 6, 6, 1.2, 'stroke="none"')}
-      ${rect(36, 36, 4, 4, 1.2, 'stroke="none"')}
-      ${rect(44, 36, 4, 4, 1.2, 'stroke="none"')}
-      ${rect(36, 44, 4, 4, 1.2, 'stroke="none"')}
-      ${rect(44, 44, 4, 4, 1.2, 'stroke="none"')}
-    </g>
-    <g fill="${TEAL}">
-      ${rect(25.5, 27.5, 4, 9, 2)}
-      ${rect(30.5, 24.5, 4, 15, 2)}
-      ${rect(35.5, 28.5, 4, 7, 2)}
+    <g fill="${CREAM}" stroke="${CREAM}">
+      ${rect(10, 18, 22, 22, 5.5, `fill="none" stroke-width="${4.6 * u}"`)}
+      ${rect(17, 25, 8, 8, 2.2)}
+      ${rect(35.5, 26, 4.6, 12, 2.3)}
+      ${rect(42.9, 20, 4.6, 24, 2.3)}
+      ${rect(50.3, 27, 4.6, 10, 2.3)}
     </g>
   </g>`
 }
 
 const fullIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <rect width="1024" height="1024" rx="224" fill="${NAVY}"/>
+  <rect width="1024" height="1024" rx="240" fill="${GREEN}"/>
   ${glyph(1)}
 </svg>`
 
 const foreground = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  ${glyph(0.88)}
+  ${glyph(0.84)}
 </svg>`
 
 function splash(width, height) {
@@ -63,12 +53,12 @@ function splash(width, height) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}">
     <rect width="${width}" height="${height}" fill="${PAPER}"/>
     <svg x="${x}" y="${y}" width="${mark}" height="${mark}" viewBox="0 0 1024 1024">
-      <rect width="1024" height="1024" rx="224" fill="${NAVY}"/>
+      <rect width="1024" height="1024" rx="240" fill="${GREEN}"/>
       ${glyph(1)}
     </svg>
     <text x="${width / 2}" y="${y + mark + fontSize * 1.6}" text-anchor="middle"
       font-family="Inter, Segoe UI, Arial, sans-serif" font-size="${fontSize}" font-weight="600"
-      fill="${NAVY}" letter-spacing="${fontSize * 0.02}">SoundQR</text>
+      fill="${GREEN}" letter-spacing="${fontSize * 0.02}">SoundQR</text>
   </svg>`
 }
 
@@ -141,7 +131,7 @@ console.log('done')
 function backgroundXml() {
   return `<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">${NAVY}</color>
+    <color name="ic_launcher_background">${GREEN}</color>
 </resources>
 `
 }
