@@ -1,7 +1,22 @@
+import groovy.json.JsonSlurper
+
 apply plugin: 'com.android.application'
 
-def releaseVersionName = project.findProperty("releaseVersionName") ?: "0.5.0"
-def releaseVersionCode = Integer.parseInt(project.findProperty("releaseVersionCode") ?: "4")
+// Versi lokal mengikuti package.json; CI menimpanya dari tag rilis.
+def packageVersion = new JsonSlurper().parseText(file('../../package.json').text).version as String
+
+def versionCodeFor = { String version ->
+    def parts = version.tokenize('.-+')
+    int major = parts.size() > 0 ? parts[0].toInteger() : 0
+    int minor = parts.size() > 1 ? parts[1].toInteger() : 0
+    int patch = parts.size() > 2 ? parts[2].toInteger() : 0
+    return major * 10000 + minor * 100 + patch
+}
+
+def releaseVersionName = project.findProperty("releaseVersionName") ?: packageVersion
+def releaseVersionCode = Integer.parseInt(
+    project.findProperty("releaseVersionCode") ?: versionCodeFor(packageVersion).toString()
+)
 
 android {
     namespace = "com.karuhundeveloper.soundqr"
