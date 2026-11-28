@@ -1,9 +1,10 @@
 name: Android release
 
+# Rilis dijalankan manual. APK biasanya dibangun lokal lalu diunggah ke release.
+# Untuk mengaktifkan build otomatis saat tag didorong, tambahkan:
+#   push:
+#     tags: ['v*']
 on:
-  push:
-    tags:
-      - 'v*'
   workflow_dispatch:
     inputs:
       release_tag:

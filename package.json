@@ -17,6 +17,7 @@
     "cap:sync": "npm run generate && npx cap sync android",
     "cap:open": "npx cap open android",
     "android:debug": "npm run cap:sync && cd android && gradlew.bat assembleDebug",
+    "release:apk": "node scripts/release-apk.mjs",
     "shared:sync": "node scripts/sync-shared.mjs"
   },
   "dependencies": {
