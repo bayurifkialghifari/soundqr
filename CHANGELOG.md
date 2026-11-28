@@ -3,14 +3,34 @@
 Semua perubahan penting dicatat di sini. Format mengikuti
 [Keep a Changelog](https://keepachangelog.com/id/1.1.0/); versi mengikuti SemVer.
 
+## [0.4.0] - 2026-11-28
+
+### Added
+- Suara neural Indonesia di perangkat (`sherpa-onnx` + Piper VITS int8). Model
+  diunduh sekali (21 MB) dari rilis sherpa-onnx, disimpan di `noBackupFilesDir`,
+  lalu dipakai tanpa jaringan.
+- Baris **Suara neural Indonesia** di Setelan → Suara: unduh, progres, pilih,
+  coba, dan hapus model.
+- Mesin neural dimuat lebih awal saat voice neural dipilih agar pengumuman
+  pertama tidak menunggu.
+- Izin `INTERNET` khusus untuk unduhan model suara; pengumuman tetap offline.
+
+### Changed
+- Status baterai hanya memakai `isIgnoringBatteryOptimizations` yang bisa dibaca
+  lewat API publik. Sakelar baterai tiap merek tidak lagi ditebak.
+- Lembar baterai memakai bahasa netral, membuka detail aplikasi lewat intent
+  standar, dan tidak menyebut merek perangkat.
+- Nilai `tts.engine` lama dibuang saat setelan dimuat.
+- Versi aplikasi naik ke 0.4.0 (`versionCode 3`).
+
+### Removed
+- Deteksi AppOps khusus MIUI (`MIUIOP` 10008/10020/10021) dan pintasan autostart.
+
 ## [0.3.0] - 2026-11-28
 
 ### Added
-- Lembar **Optimasi baterai** dengan tiga pemeriksaan terpisah: pengecualian Doze,
-  batas baterai OEM, dan autostart. Baris setelan berada tepat setelah akses notifikasi.
-- Deteksi `MIUIOP` lewat AppOps untuk Xiaomi/Redmi/POCO. Status menampilkan
-  “Dibatasi” atau “Periksa”, tidak pernah hijau saat sistem masih membatasi.
-- Pintasan ke layar baterai dan autostart MIUI, dengan fallback ke detail aplikasi.
+- Lembar **Optimasi baterai** dengan pengecualian optimasi dan pintasan ke
+  batas baterai aplikasi. Baris setelan berada tepat setelah akses notifikasi.
 - Pemilih suara pengumuman dari daftar voice offline mesin TTS perangkat.
 - Preset karakter suara: Normal, Berat, dan Ringan (kecepatan + nada).
 - Pemulihan listener: `requestRebind()` saat aplikasi kembali aktif, dan penangkapan

@@ -11,12 +11,23 @@ export interface ReleaseNote {
  */
 export const releases: ReleaseNote[] = [
   {
+    version: '0.4.0',
+    date: '28 November 2026',
+    title: 'Suara neural Indonesia',
+    highlights: [
+      'Suara neural Indonesia: unduh sekali 21 MB, lalu tetap jalan tanpa internet.',
+      'Suara neural bisa dipilih, dicoba, dan dihapus dari Setelan → Suara.',
+      'Status baterai hanya melaporkan pengecualian optimasi yang benar-benar bisa dibaca.',
+      'Panduan baterai memakai bahasa netral untuk semua merek ponsel.',
+    ],
+  },
+  {
     version: '0.3.0',
     date: '28 November 2026',
     title: 'Baterai jujur dan suara pilihan',
     highlights: [
-      'Status optimasi baterai kini mengikuti setelan Android dan MIUI, bukan hanya Doze.',
-      'Panduan baterai baru: pengecualian optimasi, batas baterai, dan autostart.',
+      'Status optimasi baterai kini mengikuti pengecualian optimasi Android.',
+      'Panduan baterai baru: pengecualian optimasi dan batas baterai aplikasi.',
       'Listener meminta dipasang ulang saat aplikasi dibuka lagi.',
       'Suara pengumuman bisa dipilih dari suara offline yang terpasang di perangkat.',
       'Preset karakter suara: Normal, Berat, dan Ringan.',
