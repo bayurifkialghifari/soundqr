@@ -72,9 +72,6 @@ public final class NeuralTts {
         }
 
         handler.post(() -> {
-            GeneratedAudio audio = generate(clean, speed);
-            if (audio == null || audio.samples.length == 0) return;
-
             if (chime) {
                 CountDownLatch done = new CountDownLatch(1);
                 SoundQrChime.play(appContext, chimePath, chimeVolume, done::countDown);
@@ -84,6 +81,11 @@ public final class NeuralTts {
                     Thread.currentThread().interrupt();
                 }
             }
+
+            if (isCancelled(myToken)) return;
+
+            GeneratedAudio audio = generate(clean, speed);
+            if (audio == null || audio.samples.length == 0) return;
 
             play(audio, pitch, volume, repeat, myToken);
         });
@@ -103,13 +105,19 @@ public final class NeuralTts {
     }
 
     /** Frees the engine after the model files are deleted. */
-    public synchronized void reset() {
-        stopTrack();
-        if (engine != null) {
-            engine.free();
-            engine = null;
+    public void reset() {
+        synchronized (this) {
+            token += 1;
         }
-        failed = false;
+        // Free on the worker so it can never race an in-flight generate() call.
+        handler.post(() -> {
+            stopTrack();
+            if (engine != null) {
+                engine.free();
+                engine = null;
+            }
+            failed = false;
+        });
     }
 
     private GeneratedAudio generate(String text, double speed) {
