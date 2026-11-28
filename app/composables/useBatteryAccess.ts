@@ -1,5 +1,5 @@
 import { toast } from 'vue-sonner'
-import { openBatterySettings, rebindListener, requestBatteryExemption } from '~/lib/native'
+import { openBatterySettings, rebindListener } from '~/lib/native'
 
 const open = ref(false)
 
@@ -13,13 +13,6 @@ export function useBatteryAccess() {
 
   function hide() {
     open.value = false
-  }
-
-  async function exempt() {
-    const granted = await requestBatteryExemption()
-    await refreshStatus()
-    if (granted) toast.success('Pengecualian baterai aktif')
-    else toast.message('Pilih "Izinkan" di layar pengaturan.')
   }
 
   async function batterySaver() {
@@ -37,5 +30,5 @@ export function useBatteryAccess() {
     else toast.message('Pengecualian optimasi belum aktif.')
   }
 
-  return { open, show, hide, exempt, batterySaver, recheck }
+  return { open, show, hide, batterySaver, recheck }
 }

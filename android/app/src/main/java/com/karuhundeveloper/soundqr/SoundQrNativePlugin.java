@@ -186,33 +186,6 @@ public class SoundQrNativePlugin extends Plugin {
     }
 
     @PluginMethod
-    public void requestBatteryExemption(PluginCall call) {
-        Context context = getContext();
-        String packageName = context.getPackageName();
-
-        try {
-            Intent intent = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
-            intent.setData(Uri.parse("package:" + packageName));
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            context.startActivity(intent);
-        } catch (Exception error) {
-            try {
-                Intent fallback = new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS);
-                fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                context.startActivity(fallback);
-            } catch (Exception ignored) {
-                call.reject("Tidak bisa membuka setelan baterai.", error);
-                return;
-            }
-        }
-
-        PowerManager power = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
-        JSObject result = new JSObject();
-        result.put("granted", power != null && power.isIgnoringBatteryOptimizations(packageName));
-        call.resolve(result);
-    }
-
-    @PluginMethod
     public void listInstalledApps(PluginCall call) {
         try {
             PackageManager manager = getContext().getPackageManager();

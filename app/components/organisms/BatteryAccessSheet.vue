@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { BatteryCharging, RefreshCw, Settings2, ShieldCheck } from '@lucide/vue'
+import { RefreshCw, Settings2, ShieldCheck } from '@lucide/vue'
 import { batteryState } from '~/lib/battery'
 
 const { status } = useApp()
-const { open, hide, exempt, batterySaver, recheck } = useBatteryAccess()
+const { open, hide, batterySaver, recheck } = useBatteryAccess()
 
 const state = computed(() => batteryState(status.value))
 </script>
@@ -32,25 +32,6 @@ const state = computed(() => batteryState(status.value))
       <button
         type="button"
         class="flex w-full items-center gap-3 rounded-card bg-surface px-4 py-3 text-left shadow-card"
-        @click="exempt"
-      >
-        <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-blue-soft text-blue">
-          <BatteryCharging class="size-4" />
-        </span>
-        <span class="min-w-0 flex-1">
-          <span class="block text-[12.5px] font-medium">Pengecualian optimasi</span>
-          <span class="mt-0.5 block text-[11px] leading-4 text-muted-foreground">
-            Supaya sistem tidak menidurkan SoundQR.
-          </span>
-        </span>
-        <StatusPill :tone="status.batteryExempt ? 'paid' : 'review'" dot>
-          {{ status.batteryExempt ? 'Selesai' : 'Atur' }}
-        </StatusPill>
-      </button>
-
-      <button
-        type="button"
-        class="flex w-full items-center gap-3 rounded-card bg-surface px-4 py-3 text-left shadow-card"
         @click="batterySaver"
       >
         <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand">
@@ -66,8 +47,8 @@ const state = computed(() => batteryState(status.value))
       </button>
 
       <p class="px-1 text-[10.5px] leading-4 text-muted-foreground">
-        Nama menunya berbeda di tiap merek. Setelah mengubah pengaturan, kembali ke SoundQR lalu
-        tekan Cek ulang.
+        Status pengecualian dibaca langsung dari Android. Nama menunya berbeda di tiap merek;
+        setelah mengubahnya, kembali ke SoundQR lalu tekan Cek ulang.
       </p>
 
       <Button class="w-full" variant="outline" @click="recheck">

@@ -29,7 +29,7 @@ export function batteryState(status: SystemStatus): BatteryState {
     return {
       tone: 'review',
       label: 'Atur',
-      hint: 'Kecualikan SoundQR dari optimasi baterai.',
+      hint: 'Atur batas baterai aplikasi agar SoundQR tidak tidur.',
       needsAction: true,
     }
   }

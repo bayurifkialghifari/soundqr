@@ -14,7 +14,6 @@ export interface SoundQrNativePlugin {
   openAppSettings(): Promise<void>
   openBatterySettings(): Promise<void>
   rebindListener(): Promise<{ serviceConnected: boolean }>
-  requestBatteryExemption(): Promise<{ granted: boolean }>
   listInstalledApps(): Promise<{ apps: InstalledApp[] }>
   listVoices(): Promise<{ voices: DeviceVoice[] }>
   getVoiceModel(): Promise<VoiceModelStatus>
@@ -110,16 +109,6 @@ export async function openNotificationSettings(): Promise<boolean> {
   try {
     await SoundQrNative.openNotificationSettings()
     return true
-  } catch {
-    return false
-  }
-}
-
-export async function requestBatteryExemption(): Promise<boolean> {
-  if (!isAndroid()) return false
-  try {
-    const result = await SoundQrNative.requestBatteryExemption()
-    return result.granted
   } catch {
     return false
   }
