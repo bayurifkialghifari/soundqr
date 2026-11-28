@@ -41,13 +41,15 @@ export function mergeSettings(stored: Partial<AppSettings> | null): AppSettings 
   const legacy = stored.tts as (Partial<AppSettings['tts']> & { engine?: string }) | undefined
   const voice =
     typeof legacy?.voice === 'string' && legacy.voice.trim() ? legacy.voice : null
+  const tts = { ...(stored.tts ?? {}) } as Partial<AppSettings['tts']> & { engine?: string }
+  delete tts.engine
 
   return {
     ...DEFAULT_SETTINGS,
     ...stored,
     tts: {
       ...DEFAULT_SETTINGS.tts,
-      ...(stored.tts ?? {}),
+      ...tts,
       voice,
       chime: {
         ...DEFAULT_SETTINGS.tts.chime,
