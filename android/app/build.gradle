@@ -18,6 +18,13 @@ def releaseVersionCode = Integer.parseInt(
     project.findProperty("releaseVersionCode") ?: versionCodeFor(packageVersion).toString()
 )
 
+// Kunci rilis disimpan di luar git: android/keystore.properties + android/keystore/.
+def keystoreFile = rootProject.file('keystore.properties')
+def keystore = new Properties()
+if (keystoreFile.exists()) {
+    keystoreFile.withInputStream { keystore.load(it) }
+}
+
 android {
     namespace = "com.karuhundeveloper.soundqr"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -34,10 +41,25 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            if (keystoreFile.exists()) {
+                storeFile rootProject.file(keystore['storeFile'])
+                storePassword keystore['storePassword']
+                keyAlias keystore['keyAlias']
+                keyPassword keystore['keyPassword']
+            }
+        }
+    }
     buildTypes {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            if (keystoreFile.exists()) {
+                signingConfig signingConfigs.release
+            } else {
+                logger.warn('keystore.properties tidak ada: APK release akan tanpa tanda tangan.')
+            }
         }
     }
 }

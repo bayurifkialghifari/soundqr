@@ -19,12 +19,46 @@ sdk.dir=C:\\Users\\bayur\\AppData\\Local\\Android\\Sdk
 npm run generate
 npx cap sync android
 cd android
-gradlew.bat assembleDebug
+gradlew.bat assembleDebug     # untuk pengujian, kunci debug
+gradlew.bat assembleRelease   # untuk dibagikan, kunci rilis
 ```
 
 Atau `npm run android:debug`.
 
-APK debug: `android/app/build/outputs/apk/debug/app-debug.apk`.
+- Debug: `android/app/build/outputs/apk/debug/app-debug.apk`
+- Rilis: `android/app/build/outputs/apk/release/app-release.apk`
+
+`npm run release:apk` menyalin APK yang ada ke `release/` dengan nama
+`SoundQR-v<versi>.apk`, menulis `SHA256SUMS.txt`, dan menolak bila versi APK
+tidak sama dengan `package.json`.
+
+## Kunci rilis
+
+APK rilis ditandatangani kunci milik proyek, bukan kunci debug Android.
+
+| Berkas | Isi |
+| --- | --- |
+| `android/keystore/soundqr-release.jks` | kunci PKCS12, alias `soundqr`, berlaku 10.000 hari |
+| `android/keystore.properties` | `storeFile`, `storePassword`, `keyAlias`, `keyPassword` |
+
+Keduanya di luar git (lihat `.gitignore`). **Cadangkan keduanya.** Tanpa berkas
+ini, aplikasi yang sudah terpasang tidak bisa diperbarui karena tanda tangannya
+berbeda; pengguna harus mencopot pemasangan dan kehilangan data.
+
+`app/build.gradle` membaca `keystore.properties` bila ada. Kalau tidak ada,
+`assembleRelease` tetap jalan tetapi menghasilkan APK tanpa tanda tangan.
+
+Verifikasi:
+
+```bash
+apksigner verify --print-certs app-release.apk
+```
+
+Untuk CI, simpan isi keystore sebagai secret base64 lalu tulis ulang
+`keystore.properties` sebelum build.
+
+Catatan: kunci debug dan kunci rilis berbeda, jadi APK rilis tidak bisa dipasang
+menimpa APK debug. Pilih satu jalur pemasangan sejak awal.
 
 ## Izin
 
@@ -35,7 +69,7 @@ APK debug: `android/app/build/outputs/apk/debug/app-debug.apk`.
 | `WAKE_LOCK` | Menjaga pengumuman saat layar mati |
 | `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | Panduan daya tahan (bukan otomatis) |
 | `READ_PHONE_STATE` | Tidak dipakai; jangan tambahkan |
-| `INTERNET` | **Tidak boleh ada di rilis** |
+| `INTERNET` | Hanya untuk unduhan sekali pakai model suara neural; pengumuman tetap offline |
 
 Akses notifikasi tidak bisa diminta lewat runtime permission biasa. Buka
 `Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS` dan arahkan pengguna.
@@ -99,8 +133,9 @@ Default: `TextToSpeech(context, listener)` dengan locale `id-ID`.
 
 - WebView memuat aset lokal (`capacitor://localhost`).
 - Tidak ada `android:usesCleartextTraffic`.
-- Hapus `INTERNET` dari manifest rilis; cek dengan:
-  `aapt dump permissions app-release.apk`.
+- `INTERNET` hanya dipakai untuk mengunduh model suara neural sekali; setelah
+  model tersimpan, pengumuman berjalan tanpa jaringan. Cek dengan:
+  `aapt2 dump permissions app-release.apk`.
 - Font/ikon/model dibundel; tidak ada Google Fonts.
 
 ## Ukuran & ABI
@@ -114,8 +149,8 @@ Default: `TextToSpeech(context, listener)` dengan locale `id-ID`.
 - [ ] `npm test`, `npm run typecheck` hijau
 - [ ] `npm run generate` sukses
 - [ ] `npx cap sync android`
-- [ ] `assembleRelease` sukses, APK ditandatangani
-- [ ] `aapt dump permissions` tanpa `INTERNET`
+- [ ] `assembleRelease` sukses, `apksigner verify --print-certs` memakai CN=SoundQR
+- [ ] `aapt2 dump permissions` hanya `INTERNET` untuk unduhan model
 - [ ] Uji di perangkat: onboarding, izin notifikasi, notifikasi nyata, layar mati
 - [ ] Uji reboot: listener kembali aktif
 - [ ] Uji OEM: Xiaomi/Samsung/Oppo (baterai)

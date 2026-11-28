@@ -15,6 +15,10 @@ release
 android/.gradle
 android/.idea
 android/local.properties
+android/keystore
+android/keystore.properties
+*.jks
+*.keystore
 android/app/build
 android/build
 android/app/src/main/assets/public
