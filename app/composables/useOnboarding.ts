@@ -15,6 +15,8 @@ export function useOnboarding() {
   const accessRequested = ref(false)
   const payload = ref('')
   const label = ref('')
+  const merchantName = ref('')
+  const merchantCity = ref('')
   const scanError = ref<string | null>(null)
   const fromSettings = computed(() => route.query.from === 'settings')
 
@@ -22,6 +24,14 @@ export function useOnboarding() {
     payload.value.trim().length > 20 ? parseQris(payload.value) : null
   )
   const valid = computed(() => Boolean(parsed.value?.valid))
+
+  // Penerbit sering memotong nama (25 karakter) dan kota (15 karakter) di QRIS.
+  // Isian ini hanya untuk tampilan aplikasi; payload QR tetap apa adanya.
+  watch(parsed, (value) => {
+    if (!value) return
+    merchantName.value = value.merchantName
+    merchantCity.value = value.merchantCity
+  })
 
   const steps = [
     { title: 'Selamat datang', hint: 'Offline & privat' },
@@ -51,7 +61,12 @@ export function useOnboarding() {
     busy.value = true
     try {
       if (valid.value && payload.value.trim()) {
-        await addFromPayload(payload.value, { label: label.value || undefined, source: 'upload' })
+        await addFromPayload(payload.value, {
+          label: label.value || undefined,
+          merchantName: merchantName.value || undefined,
+          merchantCity: merchantCity.value || undefined,
+          source: 'upload',
+        })
       }
       await completeOnboarding()
       await navigateTo(fromSettings.value ? '/setelan' : '/kasir', { replace: true })
@@ -106,6 +121,8 @@ export function useOnboarding() {
     fromSettings,
     payload,
     label,
+    merchantName,
+    merchantCity,
     scanError,
     parsed,
     valid,

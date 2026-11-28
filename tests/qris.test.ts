@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { convertQris } from '../app/lib/qris/convert'
 import { crc16 } from '../app/lib/qris/crc16'
 import { buildDemoQris, parseQris, validateQris } from '../app/lib/qris/parse'
+import { buildTlv } from '../app/lib/qris/tlv'
 
 describe('QRIS TLV', () => {
   it('membangun QRIS demo yang valid', () => {
@@ -26,6 +27,26 @@ describe('QRIS TLV', () => {
     const payload = buildDemoQris()
     const tampered = `${payload.slice(0, 20)}X${payload.slice(21)}`
     expect(validateQris(tampered).valid).toBe(false)
+  })
+
+  it('tidak memotong nama merchant dan kota yang panjang', () => {
+    const name = 'Karuhun Developer, Komputer'
+    const city = 'Kab. Bandung Barat'
+    const body = buildTlv([
+      { tag: '00', value: '01' },
+      { tag: '01', value: '11' },
+      { tag: '52', value: '5812' },
+      { tag: '53', value: '360' },
+      { tag: '58', value: 'ID' },
+      { tag: '59', value: name },
+      { tag: '60', value: city },
+    ])
+    const payload = `${body}6304${crc16(`${body}6304`)}`
+    const parsed = parseQris(payload)
+
+    expect(parsed.valid).toBe(true)
+    expect(parsed.merchantName).toBe(name)
+    expect(parsed.merchantCity).toBe(city)
   })
 
   it('mengubah QRIS statis menjadi dinamis', () => {

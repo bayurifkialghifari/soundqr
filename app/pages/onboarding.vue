@@ -13,6 +13,8 @@ const {
   fromSettings,
   payload,
   label,
+  merchantName,
+  merchantCity,
   scanError,
   parsed,
   valid,
@@ -124,6 +126,8 @@ onBeforeUnmount(() => {
             v-else
             v-model:payload="payload"
             v-model:label="label"
+            v-model:merchant-name="merchantName"
+            v-model:merchant-city="merchantCity"
             :parsed="parsed"
             :valid="valid"
             :scan-error="scanError"

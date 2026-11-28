@@ -16,6 +16,8 @@ export function useQrisProfiles() {
   const scanError = ref<string | null>(null)
   const draftLabel = ref('')
   const draftPayload = ref('')
+  const draftName = ref('')
+  const draftCity = ref('')
   const editing = ref(false)
   const savingDetail = ref(false)
   const detailLabel = ref('')
@@ -25,6 +27,13 @@ export function useQrisProfiles() {
   const parsed = computed(() =>
     draftPayload.value.trim().length > 20 ? parseQris(draftPayload.value) : null
   )
+
+  // Nama dan kota dari QRIS bisa sudah dipotong penerbit (25/15 karakter).
+  watch(parsed, (value) => {
+    if (!value) return
+    draftName.value = value.merchantName
+    draftCity.value = value.merchantCity
+  })
   const detailParsed = computed(() =>
     selected.value ? parseQris(selected.value.payloadStatic) : null
   )
@@ -36,6 +45,8 @@ export function useQrisProfiles() {
   function openAdd() {
     draftLabel.value = ''
     draftPayload.value = ''
+    draftName.value = ''
+    draftCity.value = ''
     scanError.value = null
     addOpen.value = true
   }
@@ -78,6 +89,8 @@ export function useQrisProfiles() {
     try {
       await addFromPayload(draftPayload.value, {
         label: draftLabel.value || undefined,
+        merchantName: draftName.value || undefined,
+        merchantCity: draftCity.value || undefined,
         source: 'upload',
       })
       await refresh()
@@ -172,6 +185,8 @@ export function useQrisProfiles() {
     scanError,
     draftLabel,
     draftPayload,
+    draftName,
+    draftCity,
     parsed,
     detailParsed,
     editing,

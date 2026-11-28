@@ -10,6 +10,8 @@ const {
   scanError,
   draftLabel,
   draftPayload,
+  draftName,
+  draftCity,
   parsed,
   detailParsed,
   editing,
@@ -56,6 +58,8 @@ function goBack() {
       v-model="addOpen"
       v-model:draft-label="draftLabel"
       v-model:draft-payload="draftPayload"
+      v-model:draft-name="draftName"
+      v-model:draft-city="draftCity"
       :uploading="uploading"
       :saving="saving"
       :scan-error="scanError"

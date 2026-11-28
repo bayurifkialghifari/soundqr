@@ -36,7 +36,7 @@ const others = computed(() => props.profiles.filter((item) => item.id !== primar
             <p class="text-[9.5px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
               Merchant
             </p>
-            <p class="mt-0.5 truncate text-[16px] leading-tight font-semibold">
+            <p class="mt-0.5 line-clamp-2 break-words text-[16px] leading-tight font-semibold">
               {{ primary.label }}
             </p>
             <p class="mt-1 truncate text-[11.5px] text-muted-foreground">
@@ -79,7 +79,7 @@ const others = computed(() => props.profiles.filter((item) => item.id !== primar
           <StatusDot>Cadangan</StatusDot>
         </div>
         <div class="mt-3 min-w-0">
-          <p class="truncate text-[13px] font-semibold">{{ profile.label }}</p>
+          <p class="line-clamp-2 break-words text-[13px] font-semibold">{{ profile.label }}</p>
           <p class="mt-0.5 truncate text-[11px] text-muted-foreground">
             {{ profile.merchantCity || 'Tanpa kota' }}
           </p>

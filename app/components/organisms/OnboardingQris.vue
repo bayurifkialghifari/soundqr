@@ -3,7 +3,7 @@ import { Image, QrCode } from '@lucide/vue'
 import QrCanvas from '~/components/molecules/QrCanvas.vue'
 import type { ParsedQris } from '~/lib/qris/parse'
 
-defineProps<{
+const props = defineProps<{
   parsed: ParsedQris | null
   valid: boolean
   scanError: string | null
@@ -12,8 +12,16 @@ defineProps<{
 
 const payload = defineModel<string>('payload', { default: '' })
 const label = defineModel<string>('label', { default: '' })
+const merchantName = defineModel<string>('merchantName', { default: '' })
+const merchantCity = defineModel<string>('merchantCity', { default: '' })
 
 const emit = defineEmits<{ upload: [] }>()
+
+// EMVCo membatasi nama merchant 25 karakter dan kota 15 karakter. Kalau pas di
+// batas itu, kemungkinan besar penerbit memotongnya dan pengguna perlu mengisi
+// ulang untuk tampilan aplikasi.
+const nameCut = computed(() => (props.parsed?.merchantName.length ?? 0) >= 25)
+const cityCut = computed(() => (props.parsed?.merchantCity.length ?? 0) >= 15)
 </script>
 
 <template>
@@ -33,7 +41,7 @@ const emit = defineEmits<{ upload: [] }>()
         <div class="w-[132px] rounded-xl bg-white p-2">
           <QrCanvas :payload="payload" caption="" />
         </div>
-        <p class="mt-3 truncate text-[13px] font-semibold">
+        <p class="mt-3 line-clamp-2 break-words text-[13px] font-semibold">
           {{ parsed.merchantName || 'QRIS merchant' }}
         </p>
         <p class="mt-0.5 text-[11px] text-muted-foreground">
@@ -73,6 +81,24 @@ const emit = defineEmits<{ upload: [] }>()
           {{ item }}
         </li>
       </ul>
+
+      <div class="mt-3 grid gap-3">
+        <div>
+          <label class="micro-label mb-1.5 block" for="merchant-name">Nama merchant</label>
+          <Input id="merchant-name" v-model="merchantName" placeholder="Nama usaha" />
+        </div>
+        <div>
+          <label class="micro-label mb-1.5 block" for="merchant-city">Kota</label>
+          <Input id="merchant-city" v-model="merchantCity" placeholder="Kota" />
+        </div>
+        <p
+          v-if="nameCut || cityCut"
+          class="text-[11px] leading-[1.45] text-muted-foreground"
+        >
+          Penerbit memotong nama (25 karakter) dan kota (15 karakter) di dalam QRIS.
+          Isian di atas hanya untuk tampilan aplikasi; isi QR tetap sama.
+        </p>
+      </div>
 
       <div class="mt-3">
         <label class="micro-label mb-1.5 block" for="label">Nama QRIS</label>

@@ -37,6 +37,8 @@ interface AddOptions {
   label?: string
   makePrimary?: boolean
   source?: QrisSource
+  merchantName?: string
+  merchantCity?: string
 }
 
 async function addFromPayload(payload: string, options: AddOptions = {}): Promise<QrisProfile> {
@@ -54,8 +56,8 @@ async function addFromPayload(payload: string, options: AddOptions = {}): Promis
   const profile: QrisProfile = {
     id: uuid(),
     label: options.label?.trim() || parsed.merchantName || 'QRIS saya',
-    merchantName: parsed.merchantName,
-    merchantCity: parsed.merchantCity,
+    merchantName: options.merchantName?.trim() || parsed.merchantName,
+    merchantCity: options.merchantCity?.trim() || parsed.merchantCity,
     nmid: parsed.nmid,
     provider: parsed.provider,
     payloadStatic: parsed.payload,

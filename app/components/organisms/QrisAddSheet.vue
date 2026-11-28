@@ -2,16 +2,21 @@
 import { ClipboardPaste, Image, Plus } from '@lucide/vue'
 import type { ParsedQris } from '~/lib/qris/parse'
 
-defineProps<{
+const open = defineModel<boolean>({ default: false })
+const draftLabel = defineModel<string>('draftLabel', { default: '' })
+const draftPayload = defineModel<string>('draftPayload', { default: '' })
+const draftName = defineModel<string>('draftName', { default: '' })
+const draftCity = defineModel<string>('draftCity', { default: '' })
+
+const props = defineProps<{
   uploading: boolean
   saving: boolean
   scanError: string | null
   parsed: ParsedQris | null
 }>()
 
-const open = defineModel<boolean>({ default: false })
-const draftLabel = defineModel<string>('draftLabel', { default: '' })
-const draftPayload = defineModel<string>('draftPayload', { default: '' })
+const nameCut = computed(() => (props.parsed?.merchantName.length ?? 0) >= 25)
+const cityCut = computed(() => (props.parsed?.merchantCity.length ?? 0) >= 15)
 
 const emit = defineEmits<{ upload: []; demo: []; save: [] }>()
 </script>
@@ -51,7 +56,7 @@ const emit = defineEmits<{ upload: []; demo: []; save: [] }>()
       <div v-if="parsed" class="rounded-lg border border-hairline p-3">
         <div class="flex items-start justify-between gap-2">
           <div class="min-w-0">
-            <p class="truncate text-[13px] font-semibold">{{ parsed.merchantName || 'Tanpa nama' }}</p>
+            <p class="line-clamp-2 break-words text-[13px] font-semibold">{{ parsed.merchantName || 'Tanpa nama' }}</p>
             <p class="mt-0.5 text-[11px] text-muted-foreground">
               {{ parsed.merchantCity || 'Kota tidak ada' }} · {{ parsed.provider || 'QRIS' }}
             </p>
@@ -70,6 +75,21 @@ const emit = defineEmits<{ upload: []; demo: []; save: [] }>()
         <ul v-if="parsed.warnings.length" class="mt-1 space-y-1">
           <li v-for="item in parsed.warnings" :key="item" class="text-[11px] text-review">{{ item }}</li>
         </ul>
+      </div>
+
+      <div v-if="parsed" class="grid gap-3">
+        <div>
+          <label class="micro-label mb-1.5 block" for="draft-name">Nama merchant</label>
+          <Input id="draft-name" v-model="draftName" placeholder="Nama usaha" />
+        </div>
+        <div>
+          <label class="micro-label mb-1.5 block" for="draft-city">Kota</label>
+          <Input id="draft-city" v-model="draftCity" placeholder="Kota" />
+        </div>
+        <p v-if="nameCut || cityCut" class="text-[11px] leading-[1.45] text-muted-foreground">
+          Penerbit memotong nama (25 karakter) dan kota (15 karakter) di dalam QRIS.
+          Isian ini hanya untuk tampilan aplikasi; isi QR tetap sama.
+        </p>
       </div>
 
       <div>
