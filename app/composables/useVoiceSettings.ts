@@ -10,7 +10,7 @@ import {
   SoundQrNative,
 } from '~/lib/native'
 import type { DeviceVoice, TtsSettings, VoiceModelStatus } from '~/lib/types'
-import { isNeuralVoice, NEURAL_VOICE, VOICE_CHARACTERS } from '~/lib/tts/voice'
+import { isNeuralVoice, VOICE_CHARACTERS } from '~/lib/tts/voice'
 
 export const VOICE_PRESETS = [
   { template: '{amount} telah diterima', label: 'Standar', sample: 'Lima puluh ribu rupiah telah diterima' },
@@ -144,8 +144,8 @@ export function useVoiceSettings() {
 
   async function selectVoice(name: string | null) {
     if (isNeuralVoice(name) && !voiceModel.value.ready) {
-      await downloadVoice()
-      return
+      const ok = await downloadVoice()
+      if (!ok) return
     }
     draft.voice = name
     await save()
@@ -157,16 +157,9 @@ export function useVoiceSettings() {
     voiceModel.value = { ...voiceModel.value, downloading: true, progress: 0 }
     const ok = await downloadVoiceModel()
     voiceModel.value = { ready: ok, downloading: false, progress: ok ? 100 : 0 }
-    if (!ok) {
-      toast.error('Suara neural gagal diunduh.')
-      return false
-    }
-
-    toast.success('Suara neural siap dipakai')
-    draft.voice = NEURAL_VOICE
-    await save()
-    await preview(draft.template, { amount: 50_000, source: 'DANA', sender: 'Budi' }, snapshot())
-    return true
+    if (ok) toast.success('Suara neural siap dipakai')
+    else toast.error('Suara neural gagal diunduh.')
+    return ok
   }
 
   async function removeVoice() {
