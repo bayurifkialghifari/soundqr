@@ -3,6 +3,21 @@
 Semua perubahan penting dicatat di sini. Format mengikuti
 [Keep a Changelog](https://keepachangelog.com/id/1.1.0/); versi mengikuti SemVer.
 
+## [0.5.0] - 2026-11-28
+
+### Added
+- Ikon aplikasi asli dibaca dari Android untuk daftar **Tambah aplikasi** dan
+  daftar sumber notifikasi. Ikon disimpan di cache supaya tidak dibaca berulang.
+
+### Changed
+- PIN kini mengunci seluruh aplikasi: diminta saat aplikasi dibuka atau kembali
+  dari latar belakang, bukan hanya saat membuka Setelan. Notifikasi dan
+  pengumuman suara tetap berjalan saat aplikasi terkunci.
+- Tombol PIN di Setelan diperlebar dan diberi jarak agar tidak berdesakan.
+- Kartu akses notifikasi di onboarding kini membuka setelan akses notifikasi
+  Android, sama seperti baris di Setelan.
+- Versi aplikasi naik ke 0.5.0 (`versionCode 4`).
+
 ## [0.4.0] - 2026-11-28
 
 ### Added

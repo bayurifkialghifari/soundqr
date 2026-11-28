@@ -11,6 +11,17 @@ export interface ReleaseNote {
  */
 export const releases: ReleaseNote[] = [
   {
+    version: '0.5.0',
+    date: '28 November 2026',
+    title: 'Kunci aplikasi dan ikon asli',
+    highlights: [
+      'PIN kini diminta saat aplikasi dibuka, bukan hanya saat membuka Setelan.',
+      'Ikon aplikasi asli muncul saat menambah sumber notifikasi.',
+      'Tombol PIN lebih lebar dan tidak berdesakan.',
+      'Kartu akses notifikasi di onboarding langsung membuka setelan Android.',
+    ],
+  },
+  {
     version: '0.4.0',
     date: '28 November 2026',
     title: 'Suara neural Indonesia',
