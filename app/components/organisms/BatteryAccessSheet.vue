@@ -1,19 +1,18 @@
 <script setup lang="ts">
-import { BatteryCharging, RefreshCw, Rocket, ShieldCheck } from '@lucide/vue'
+import { BatteryCharging, RefreshCw, Settings2, ShieldCheck } from '@lucide/vue'
 import { batteryState } from '~/lib/battery'
 
 const { status } = useApp()
-const { open, hide, exempt, batterySaver, autostart, recheck } = useBatteryAccess()
+const { open, hide, exempt, batterySaver, recheck } = useBatteryAccess()
 
 const state = computed(() => batteryState(status.value))
-const isMiui = computed(() => status.value.oem === 'MIUI')
 </script>
 
 <template>
   <SheetModal
     v-model="open"
     title="Optimasi baterai"
-    description="Android dan MIUI punya dua sakelar berbeda. Keduanya harus terbuka."
+    description="Android bisa menidurkan aplikasi di latar belakang. Izinkan SoundQR tetap berjalan."
   >
     <div class="space-y-3">
       <div class="flex items-start gap-3 rounded-card bg-surface px-4 py-3.5 shadow-card">
@@ -41,7 +40,7 @@ const isMiui = computed(() => status.value.oem === 'MIUI')
         <span class="min-w-0 flex-1">
           <span class="block text-[12.5px] font-medium">Pengecualian optimasi</span>
           <span class="mt-0.5 block text-[11px] leading-4 text-muted-foreground">
-            Supaya Doze tidak menidurkan SoundQR.
+            Supaya sistem tidak menidurkan SoundQR.
           </span>
         </span>
         <StatusPill :tone="status.batteryExempt ? 'paid' : 'review'" dot>
@@ -50,62 +49,25 @@ const isMiui = computed(() => status.value.oem === 'MIUI')
       </button>
 
       <button
-        v-if="isMiui"
         type="button"
         class="flex w-full items-center gap-3 rounded-card bg-surface px-4 py-3 text-left shadow-card"
         @click="batterySaver"
       >
-        <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-review-soft text-review">
-          <BatteryCharging class="size-4" />
-        </span>
-        <span class="min-w-0 flex-1">
-          <span class="block text-[12.5px] font-medium">Batas baterai MIUI</span>
-          <span class="mt-0.5 block text-[11px] leading-4 text-muted-foreground">
-            Pilih “Tidak ada batasan” untuk SoundQR.
-          </span>
-        </span>
-        <StatusPill
-          :tone="status.backgroundUnrestricted === true ? 'paid' : 'review'"
-          dot
-        >
-          {{
-            status.backgroundUnrestricted === true
-              ? 'Selesai'
-              : status.backgroundUnrestricted === false
-                ? 'Dibatasi'
-                : 'Periksa'
-          }}
-        </StatusPill>
-      </button>
-
-      <button
-        v-if="isMiui"
-        type="button"
-        class="flex w-full items-center gap-3 rounded-card bg-surface px-4 py-3 text-left shadow-card"
-        @click="autostart"
-      >
         <span class="grid size-9 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand">
-          <Rocket class="size-4" />
+          <Settings2 class="size-4" />
         </span>
         <span class="min-w-0 flex-1">
-          <span class="block text-[12.5px] font-medium">Autostart</span>
+          <span class="block text-[12.5px] font-medium">Batas baterai aplikasi</span>
           <span class="mt-0.5 block text-[11px] leading-4 text-muted-foreground">
-            Agar listener hidup lagi setelah ditutup sistem.
+            Buka setelan aplikasi, lalu pilih “Tidak dibatasi” bila ada.
           </span>
         </span>
-        <StatusPill :tone="status.autostartAllowed === true ? 'paid' : 'review'" dot>
-          {{
-            status.autostartAllowed === true
-              ? 'Selesai'
-              : status.autostartAllowed === false
-                ? 'Mati'
-                : 'Periksa'
-          }}
-        </StatusPill>
+        <span class="text-[11px] font-medium text-brand">Buka</span>
       </button>
 
       <p class="px-1 text-[10.5px] leading-4 text-muted-foreground">
-        Setelah mengubah pengaturan, kembali ke SoundQR lalu tekan Cek ulang.
+        Nama menunya berbeda di tiap merek. Setelah mengubah pengaturan, kembali ke SoundQR lalu
+        tekan Cek ulang.
       </p>
 
       <Button class="w-full" variant="outline" @click="recheck">

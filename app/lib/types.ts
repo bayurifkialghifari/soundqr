@@ -148,13 +148,7 @@ export interface SystemStatus {
   serviceConnected: boolean
   /** AOSP Doze whitelist: true when the app may run outside battery optimization. */
   batteryExempt: boolean
-  /** OEM battery saver. null when the device does not expose a readable switch. */
-  backgroundUnrestricted: boolean | null
-  /** OEM autostart switch. null when the device does not expose a readable switch. */
-  autostartAllowed: boolean | null
-  /** Short OEM name, e.g. "MIUI" or "Samsung". */
-  oem: string
-  /** True only when every readable battery check passes. */
+  /** Same as batteryExempt; kept for screens that only need a yes/no. */
   batteryOptimized: boolean
   notificationsEnabled: boolean
   platform: 'web' | 'android'

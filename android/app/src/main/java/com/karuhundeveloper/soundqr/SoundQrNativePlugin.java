@@ -66,19 +66,11 @@ public class SoundQrNativePlugin extends Plugin {
 
         PowerManager power = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
         boolean batteryExempt = power != null && power.isIgnoringBatteryOptimizations(packageName);
-        Boolean backgroundUnrestricted = MiuiOps.backgroundUnrestricted(context);
-        Boolean autostartAllowed = MiuiOps.autostartAllowed(context);
 
+        // Only the AOSP Doze whitelist is readable through public APIs. OEM
+        // battery switches (Samsung, Xiaomi, Pixel, ...) stay the user's call.
         result.put("batteryExempt", batteryExempt);
-        result.put("backgroundUnrestricted", backgroundUnrestricted);
-        result.put("autostartAllowed", autostartAllowed);
-        result.put("oem", MiuiOps.oemLabel());
-        result.put(
-            "batteryOptimized",
-            batteryExempt &&
-            !Boolean.FALSE.equals(backgroundUnrestricted) &&
-            !Boolean.FALSE.equals(autostartAllowed)
-        );
+        result.put("batteryOptimized", batteryExempt);
         result.put("notificationsEnabled", NotificationManagerCompat.from(context).areNotificationsEnabled());
         result.put("platform", "android");
         call.resolve(result);
@@ -86,20 +78,11 @@ public class SoundQrNativePlugin extends Plugin {
 
     @PluginMethod
     public void openBatterySettings(PluginCall call) {
-        if (MiuiOps.openBatterySettings(getContext())) {
+        if (BatteryAccess.openSettings(getContext())) {
             call.resolve();
             return;
         }
         call.reject("Tidak bisa membuka setelan baterai.");
-    }
-
-    @PluginMethod
-    public void openAutostartSettings(PluginCall call) {
-        if (MiuiOps.openAutostartSettings(getContext())) {
-            call.resolve();
-            return;
-        }
-        call.reject("Tidak bisa membuka setelan autostart.");
     }
 
     @PluginMethod

@@ -1,10 +1,5 @@
 import { toast } from 'vue-sonner'
-import {
-  openAutostartSettings,
-  openBatterySettings,
-  rebindListener,
-  requestBatteryExemption,
-} from '~/lib/native'
+import { openBatterySettings, rebindListener, requestBatteryExemption } from '~/lib/native'
 
 const open = ref(false)
 
@@ -32,20 +27,15 @@ export function useBatteryAccess() {
     if (!opened) toast.error('Setelan baterai tidak bisa dibuka.')
   }
 
-  async function autostart() {
-    const opened = await openAutostartSettings()
-    if (!opened) toast.error('Setelan autostart tidak bisa dibuka.')
-  }
-
   async function recheck() {
     await refreshStatus()
     if (status.value.listenerEnabled && !status.value.serviceConnected) {
       await rebindListener()
       await refreshStatus()
     }
-    if (status.value.batteryOptimized) toast.success('Status baterai sudah aman')
-    else toast.message('Masih ada batasan. Ikuti langkah di atas.')
+    if (status.value.batteryExempt) toast.success('Optimasi baterai sudah dilewati')
+    else toast.message('Pengecualian optimasi belum aktif.')
   }
 
-  return { open, show, hide, exempt, batterySaver, autostart, recheck }
+  return { open, show, hide, exempt, batterySaver, recheck }
 }

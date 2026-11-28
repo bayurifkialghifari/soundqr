@@ -10,9 +10,10 @@ export interface BatteryState {
 }
 
 /**
- * The AOSP Doze whitelist and the OEM battery switch are different things.
- * MIUI can keep the app frozen even when Doze is already exempt, so never show
- * "Siap" while an OEM switch is unknown or blocked.
+ * Only the AOSP Doze whitelist can be read through public APIs. Every OEM
+ * (Samsung, Xiaomi, Pixel, ...) adds its own battery switch on top, and those
+ * are not readable, so the app never claims a device is restricted: it reports
+ * the exemption it can verify and points the user at the system screen.
  */
 export function batteryState(status: SystemStatus): BatteryState {
   if (status.platform !== 'android') {
@@ -33,37 +34,10 @@ export function batteryState(status: SystemStatus): BatteryState {
     }
   }
 
-  if (status.backgroundUnrestricted === false) {
-    return {
-      tone: 'review',
-      label: 'Dibatasi',
-      hint: `${status.oem} masih membatasi proses latar belakang.`,
-      needsAction: true,
-    }
-  }
-
-  if (status.autostartAllowed === false) {
-    return {
-      tone: 'review',
-      label: 'Autostart mati',
-      hint: 'Izinkan autostart agar listener hidup lagi setelah ditutup sistem.',
-      needsAction: true,
-    }
-  }
-
-  if (status.backgroundUnrestricted === null || status.autostartAllowed === null) {
-    return {
-      tone: 'neutral',
-      label: 'Periksa',
-      hint: `Cek manual di pengaturan baterai ${status.oem}.`,
-      needsAction: true,
-    }
-  }
-
   return {
     tone: 'paid',
     label: 'Siap',
-    hint: 'Tidak dibatasi sistem.',
+    hint: 'Optimasi baterai dilewati.',
     needsAction: false,
   }
 }

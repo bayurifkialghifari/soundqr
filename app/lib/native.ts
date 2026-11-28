@@ -7,7 +7,6 @@ export interface SoundQrNativePlugin {
   openNotificationSettings(): Promise<void>
   openAppSettings(): Promise<void>
   openBatterySettings(): Promise<void>
-  openAutostartSettings(): Promise<void>
   rebindListener(): Promise<{ serviceConnected: boolean }>
   requestBatteryExemption(): Promise<{ granted: boolean }>
   listInstalledApps(): Promise<{ apps: InstalledApp[] }>
@@ -61,9 +60,6 @@ export async function getStatus(): Promise<SystemStatus> {
       listenerEnabled: false,
       serviceConnected: false,
       batteryExempt: false,
-      backgroundUnrestricted: null,
-      autostartAllowed: null,
-      oem: 'Web',
       batteryOptimized: false,
       notificationsEnabled: false,
       platform: 'web',
@@ -77,9 +73,6 @@ export async function getStatus(): Promise<SystemStatus> {
       listenerEnabled: false,
       serviceConnected: false,
       batteryExempt: false,
-      backgroundUnrestricted: null,
-      autostartAllowed: null,
-      oem: 'Android',
       batteryOptimized: false,
       notificationsEnabled: false,
       platform: 'android',
@@ -123,16 +116,6 @@ export async function openBatterySettings(): Promise<boolean> {
   if (!isAndroid()) return false
   try {
     await SoundQrNative.openBatterySettings()
-    return true
-  } catch {
-    return false
-  }
-}
-
-export async function openAutostartSettings(): Promise<boolean> {
-  if (!isAndroid()) return false
-  try {
-    await SoundQrNative.openAutostartSettings()
     return true
   } catch {
     return false
