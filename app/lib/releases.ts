@@ -11,6 +11,16 @@ export interface ReleaseNote {
  */
 export const releases: ReleaseNote[] = [
   {
+    version: '0.5.1',
+    date: '28 November 2026',
+    title: 'Nama merchant tidak terpotong',
+    highlights: [
+      'Nama merchant dan kota bisa diisi ulang saat menambah QRIS, jadi tidak lagi tampil terpotong.',
+      'Isi QR tetap sama; isian baru hanya untuk tampilan aplikasi.',
+      'Nama panjang di kartu QRIS membungkus dua baris.',
+    ],
+  },
+  {
     version: '0.5.0',
     date: '28 November 2026',
     title: 'Kunci aplikasi dan ikon asli',

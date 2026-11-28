@@ -3,6 +3,17 @@
 Semua perubahan penting dicatat di sini. Format mengikuti
 [Keep a Changelog](https://keepachangelog.com/id/1.1.0/); versi mengikuti SemVer.
 
+## [0.5.1] - 2026-11-28
+
+### Fixed
+- Nama merchant dan kota dari QRIS tidak lagi tampil terpotong. Penerbit sering
+  memotong nama (25 karakter) dan kota (15 karakter) di dalam payload; onboarding
+  dan **Tambah QRIS** kini punya isian nama merchant dan kota untuk tampilan
+  aplikasi. Isi QR tetap sama.
+- Nama panjang di kartu pratinjau QRIS membungkus dua baris, bukan dipotong satu
+  baris.
+- Versi aplikasi naik ke 0.5.1 (`versionCode 501`).
+
 ## [0.5.0] - 2026-11-28
 
 ### Added
