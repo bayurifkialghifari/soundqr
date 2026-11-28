@@ -1,16 +1,12 @@
 <script setup lang="ts">
 const {
   fixtures,
-  templates,
   settings,
   status,
   loadingFixture,
-  packageName,
-  templateId,
-  title,
-  text,
-  bigText,
+  selectedId,
   ingesting,
+  posting,
   spoolContent,
   spoolLoading,
   parsed,
@@ -19,6 +15,7 @@ const {
   init,
   pickFixture,
   ingest,
+  postTest,
   playVoice,
   refreshSpool,
   syncSpool,
@@ -34,7 +31,7 @@ onMounted(init)
     <SubpageHero
       eyebrow="Alat bantu"
       title="Simulator"
-      subtitle="Uji pembacaan notifikasi tanpa menunggu pembayaran asli."
+      subtitle="Uji pembacaan notifikasi tanpa pembayaran asli."
       back="/setelan"
     />
 
@@ -51,16 +48,15 @@ onMounted(init)
           <FixturePicker
             :fixtures="fixtures"
             :loading-fixture="loadingFixture"
+            :selected-id="selectedId"
             @pick="pickFixture"
           />
 
-          <SimulatorInput
-            v-model:package-name="packageName"
-            v-model:template-id="templateId"
-            v-model:title="title"
-            v-model:text="text"
-            v-model:big-text="bigText"
-            :templates="templates"
+          <SimulatorPush
+            :status="status"
+            :posting="posting"
+            @send="postTest"
+            @access="openAccess"
           />
         </div>
 

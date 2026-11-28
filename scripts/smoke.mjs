@@ -109,7 +109,7 @@ for (const [name, path] of routes) {
 }
 
 // Simulator: pick a fixture, ingest it, then confirm it lands in history.
-await page.getByRole('button', { name: 'dana-qris-in', exact: true }).click()
+await page.locator('[data-fixture="dana-qris-in"]').click()
 await page.waitForTimeout(400)
 await page.getByRole('button', { name: /Proses & simpan/ }).click()
 await page.waitForTimeout(1_500)

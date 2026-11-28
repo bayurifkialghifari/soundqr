@@ -1,12 +1,18 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
+import { getTemplate } from '~/lib/notif/templates'
 import type { Fixture } from '~/composables/useSimulator'
 
 defineProps<{
   fixtures: Fixture[]
   loadingFixture: string | null
+  selectedId: string
 }>()
 
 const emit = defineEmits<{ pick: [fixture: Fixture] }>()
+
+function label(fixture: Fixture): string {
+  return getTemplate(fixture.templateId)?.label ?? fixture.id
+}
 </script>
 
 <template>
@@ -20,15 +26,17 @@ const emit = defineEmits<{ pick: [fixture: Fixture] }>()
         v-for="fixture in fixtures"
         :key="fixture.id"
         type="button"
+        :data-fixture="fixture.id"
+        :aria-pressed="selectedId === fixture.id"
         class="shrink-0 rounded-full px-2.5 py-1 text-[10.5px] font-medium transition-colors"
         :class="
-          loadingFixture === fixture.id
+          selectedId === fixture.id || loadingFixture === fixture.id
             ? 'bg-brand text-white'
             : 'bg-surface text-muted-foreground shadow-card hover:text-foreground'
         "
         @click="emit('pick', fixture)"
       >
-        {{ fixture.id }}
+        {{ label(fixture) }}
       </button>
     </div>
   </section>

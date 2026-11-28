@@ -8,7 +8,12 @@ import {
 } from '~/lib/notif/parser'
 import { getTemplate } from '~/lib/notif/templates'
 import { buildSpeechText } from '~/lib/tts/terbilang'
-import { readSpool, openNotificationSettings } from '~/lib/native'
+import {
+  openNotificationSettings,
+  postTestNotification,
+  readSpool,
+  requestNotificationPermission,
+} from '~/lib/native'
 
 export interface Fixture {
   id: string
@@ -20,22 +25,7 @@ export interface Fixture {
   expect: { matched: boolean; amount?: number; sender?: string; minConfidence?: number }
 }
 
-export const SIMULATOR_TEMPLATES = [
-  'dana',
-  'gopay',
-  'gobiz',
-  'shopeepay',
-  'ovo',
-  'bca',
-  'livin',
-  'brimo',
-  'jago',
-  'seabank',
-  'generic',
-] as const
-
 export function useSimulator() {
-  const route = useRoute()
   const { settings, status, refreshStatus, refreshSummary } = useApp()
   const { refresh: refreshTransactions } = useTransactions()
   const { speakText } = useTts()
@@ -43,13 +33,15 @@ export function useSimulator() {
 
   const fixtures = fixtureJson.cases as Fixture[]
   const loadingFixture = ref<string | null>(null)
+  const selectedId = ref('')
 
-  const packageName = ref((route.query.package as string) || 'id.dana')
-  const templateId = ref((route.query.template as string) || 'dana')
+  const packageName = ref('id.dana')
+  const templateId = ref('dana')
   const title = ref('DANA')
-  const text = ref('Pembayaran QRIS berhasil. Rp50.000 telah diterima dari Budi.')
+  const text = ref('')
   const bigText = ref('')
   const ingesting = ref(false)
+  const posting = ref(false)
   const spoolContent = ref('')
   const spoolLoading = ref(false)
 
@@ -72,18 +64,24 @@ export function useSimulator() {
 
   const threshold = computed(() => autoAnnounceThreshold(settings.value.sensitivity))
 
-  async function init() {
-    await refreshStatus()
-    await refreshSpool()
-  }
-
-  function pickFixture(fixture: Fixture) {
-    loadingFixture.value = fixture.id
+  function applyFixture(fixture: Fixture) {
+    selectedId.value = fixture.id
     packageName.value = fixture.package
     templateId.value = fixture.templateId
     title.value = fixture.title
     text.value = fixture.text
     bigText.value = fixture.bigText ?? ''
+  }
+
+  async function init() {
+    await Promise.all([refreshStatus(), refreshSpool()])
+    const first = fixtures[0]
+    if (first) applyFixture(first)
+  }
+
+  function pickFixture(fixture: Fixture) {
+    loadingFixture.value = fixture.id
+    applyFixture(fixture)
     loadingFixture.value = null
   }
 
@@ -115,6 +113,40 @@ export function useSimulator() {
       toast.error(error instanceof Error ? error.message : 'Gagal memproses.')
     } finally {
       ingesting.value = false
+    }
+  }
+
+  async function postTest() {
+    if (status.value.platform !== 'android') {
+      toast.message('Notifikasi uji hanya tersedia di Android.')
+      return
+    }
+
+    posting.value = true
+    try {
+      if (!status.value.notificationsEnabled) {
+        await requestNotificationPermission()
+        await refreshStatus()
+        toast.message('Izinkan notifikasi, lalu tekan lagi.')
+        return
+      }
+
+      const sent = await postTestNotification({
+        title: title.value,
+        text: text.value,
+        template: templateId.value,
+      })
+
+      if (!sent) {
+        toast.error('Notifikasi uji gagal dikirim.')
+        return
+      }
+
+      toast.success('Notifikasi uji dikirim', {
+        description: 'Cek laci notifikasi. Listener akan memprosesnya.',
+      })
+    } finally {
+      posting.value = false
     }
   }
 
@@ -155,16 +187,17 @@ export function useSimulator() {
 
   return {
     fixtures,
-    templates: SIMULATOR_TEMPLATES,
     settings,
     status,
     loadingFixture,
+    selectedId,
     packageName,
     templateId,
     title,
     text,
     bigText,
     ingesting,
+    posting,
     spoolContent,
     spoolLoading,
     parsed,
@@ -173,6 +206,7 @@ export function useSimulator() {
     init,
     pickFixture,
     ingest,
+    postTest,
     playVoice,
     refreshSpool,
     syncSpool,
