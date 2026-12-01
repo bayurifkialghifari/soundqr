@@ -3,6 +3,28 @@
 Semua perubahan penting dicatat di sini. Format mengikuti
 [Keep a Changelog](https://keepachangelog.com/id/1.1.0/); versi mengikuti SemVer.
 
+## [0.5.5] - 2026-12-01
+
+### Fixed
+- Pembayaran berulang dengan nominal dan teks yang sama kini **dicatat dan
+  diumumkan semuanya**. Sebelumnya `dedupe_hash` hanya berisi
+  `paket|nominal|teks`, sehingga Rp1.000 kedua dan seterusnya dianggap
+  transaksi yang sama: dalam 90 detik tidak bunyi dan tidak tercatat, setelah
+  90 detik bunyi tetapi tetap tidak masuk riwayat.
+- Listener native tidak lagi `return` sebelum `appendEvent` saat mendeteksi
+  duplikat. Event tetap ditulis ke spool; hanya suaranya yang diredam.
+- Replay notifikasi setelah pembaruan aplikasi dikenali lewat
+  `findSameNotification()` (paket, nominal, teks, key, dan waktu posting),
+  sehingga tidak menambah baris ganda di riwayat.
+
+### Changed
+- Identitas notifikasi menjadi
+  `paket|nominal|teks|notification_key|posted_at(detik)` di native
+  (`identityHash()`) dan web (`eventHash()`), menggantikan hash berbasis konten.
+- Setelan **Jendela anti-duplikat** menjadi **Jendela anti-repost**: hanya
+  meredam repost notifikasi yang persis sama, bukan pembayaran berulang.
+- Versi aplikasi naik ke 0.5.5 (`versionCode 505`).
+
 ## [0.5.4] - 2026-12-01
 
 ### Added

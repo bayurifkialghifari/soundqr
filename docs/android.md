@@ -114,7 +114,11 @@ Aturan penting:
 - Jangan memblokir thread utama; parsing harus < 20 ms.
 - TTS memakai `TextToSpeech` dengan `AudioAttributes.USAGE_ASSISTANCE_SONIFICATION`
   atau `USAGE_MEDIA` agar terdengar.
-- Hindari pengumuman ganda: simpan hash terakhir di memori + cek `dedupeWindowSec`.
+- Hindari pengumuman ganda: hash identitas notifikasi = paket + nominal + teks +
+  `notification_key` + `posted_at` (detik), sama seperti `eventHash()` di
+  `app/lib/notif/hash.ts`. Pembayaran berulang dengan nominal sama tetap dicatat
+  dan dibacakan; hanya repost notifikasi yang persis sama yang diabaikan
+  (`dedupeWindowSec`, default 90 detik).
 
 ## Penjaga listener
 

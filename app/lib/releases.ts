@@ -11,6 +11,17 @@ export interface ReleaseNote {
  */
 export const releases: ReleaseNote[] = [
   {
+    version: '0.5.5',
+    date: '1 Desember 2026',
+    title: 'Pembayaran dengan nominal sama tidak hilang',
+    highlights: [
+      'Rp1.000 yang masuk dua atau empat kali kini dicatat dan diumumkan semua, tidak lagi hanya yang pertama.',
+      'Anti-duplikat memakai identitas notifikasi (key dan waktu posting), bukan sekadar nominal dan teks.',
+      'Notifikasi yang persis sama karena repost tetap diabaikan agar tidak dobel.',
+      'Riwayat tidak lagi menganggap pembayaran baru sebagai transaksi lama.',
+    ],
+  },
+  {
     version: '0.5.4',
     date: '1 Desember 2026',
     title: 'Pulihkan pembacaan tanpa buka-buka',
