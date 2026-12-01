@@ -118,7 +118,7 @@ Aturan penting:
   `notification_key` + `posted_at` (detik), sama seperti `eventHash()` di
   `app/lib/notif/hash.ts`. Pembayaran berulang dengan nominal sama tetap dicatat
   dan dibacakan; hanya repost notifikasi yang persis sama yang diabaikan
-  (`dedupeWindowSec`, default 90 detik).
+  (`dedupeWindowSec`, default 90 detik, `0` = nonaktif).
 
 ## Penjaga listener
 

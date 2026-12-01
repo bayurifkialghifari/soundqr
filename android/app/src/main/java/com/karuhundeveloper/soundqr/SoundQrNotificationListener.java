@@ -306,6 +306,9 @@ public class SoundQrNotificationListener extends NotificationListenerService {
     }
 
     private boolean isDuplicate(String hash, int windowSec) {
+        // 0 disables the anti-repost window: every delivery is processed.
+        if (windowSec <= 0) return false;
+
         long now = System.currentTimeMillis();
         long windowMs = Math.max(5, windowSec) * 1000L;
 

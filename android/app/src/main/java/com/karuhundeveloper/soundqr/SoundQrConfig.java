@@ -103,7 +103,8 @@ public final class SoundQrConfig {
             }
 
             config.sensitivity = root.optString("sensitivity", "normal");
-            config.dedupeWindowSec = Math.max(5, root.optInt("dedupeWindowSec", 90));
+            // 0 disables the anti-repost window; negative values are clamped.
+            config.dedupeWindowSec = Math.max(0, root.optInt("dedupeWindowSec", 90));
             config.reviewLowConfidence = root.optBoolean("reviewLowConfidence", true);
             config.captureEnabled = root.optBoolean("captureEnabled", false);
             if (root.has("captureUntil") && !root.isNull("captureUntil")) {

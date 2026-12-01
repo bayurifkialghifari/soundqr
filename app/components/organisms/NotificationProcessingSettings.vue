@@ -47,8 +47,9 @@ const emit = defineEmits<{
       <div class="min-w-0 flex-1">
         <p class="text-[12.5px] font-medium">Jendela anti-repost</p>
         <p class="mt-0.5 text-[11px] text-muted-foreground">
-          Repost notifikasi yang persis sama diabaikan dalam waktu ini. Pembayaran
-          berulang dengan nominal sama tetap dicatat.
+          Notifikasi yang persis sama (repost) tidak dibacakan ulang dalam waktu
+          ini. Pembayaran berulang dengan nominal sama selalu dicatat dan
+          dibacakan. Pilih Nonaktif untuk membacakan repost juga.
         </p>
       </div>
       <select
@@ -57,6 +58,8 @@ const emit = defineEmits<{
         aria-label="Jendela anti-repost"
         @change="emit('dedupe', Number(($event.target as HTMLSelectElement).value))"
       >
+        <option :value="0">Nonaktif</option>
+        <option :value="15">15 detik</option>
         <option :value="30">30 detik</option>
         <option :value="60">1 menit</option>
         <option :value="90">90 detik</option>
