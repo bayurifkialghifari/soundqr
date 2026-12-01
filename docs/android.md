@@ -134,6 +134,9 @@ Setelan selalu berhasil. `ListenerGuard` meniru cara itu:
   tengah toggle tidak meninggalkan komponen mati; `onResume()` memanggil
   `ensure()`.
 - `onListenerDisconnected()` meminta rebind segera.
+- Setelan → Sumber notifikasi → **Pulihkan sekarang** memanggil `rebindListener()`
+  yang memakai `ListenerGuard.restart()`, lalu melaporkan status koneksi
+  sebenarnya ke UI.
 
 Listener berjalan di proses aplikasi, jadi pemeriksaan `isConnected()`
 berdasarkan flag statis tetap akurat.

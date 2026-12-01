@@ -3,6 +3,20 @@
 Semua perubahan penting dicatat di sini. Format mengikuti
 [Keep a Changelog](https://keepachangelog.com/id/1.1.0/); versi mengikuti SemVer.
 
+## [0.5.4] - 2026-12-01
+
+### Added
+- Tombol **Pulihkan sekarang** di Setelan → Sumber notifikasi. Menekannya
+  memanggil `rebindListener()` (toggle komponen + rebind) tanpa perlu membuka
+  sakelar akses notifikasi di Setelan Android.
+- Tombol menampilkan status "Menghubungkan ulang…" dan hanya muncul bila akses
+  notifikasi sudah diberikan.
+- Toast hasil: berhasil bila `serviceConnected` true, atau petunjuk membuka
+  Setelan bila layanan tetap tidak tersambung.
+
+### Changed
+- Versi aplikasi naik ke 0.5.4 (`versionCode 504`).
+
 ## [0.5.3] - 2026-12-01
 
 ### Fixed

@@ -1,6 +1,6 @@
 {
   "name": "soundqr",
-  "version": "0.5.3",
+  "version": "0.5.4",
   "private": true,
   "type": "module",
   "description": "SoundQR - QRIS soundbox offline untuk merchant Indonesia",

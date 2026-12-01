@@ -11,6 +11,16 @@ export interface ReleaseNote {
  */
 export const releases: ReleaseNote[] = [
   {
+    version: '0.5.4',
+    date: '1 Desember 2026',
+    title: 'Pulihkan pembacaan tanpa buka-buka',
+    highlights: [
+      'Tombol "Pulihkan sekarang" di Setelan → Sumber notifikasi untuk menghubungkan ulang pembacaan secara manual.',
+      'Tombol menampilkan status proses dan memberi tahu bila izin perlu diperiksa ulang.',
+      'Watchdog 15 menit dan pemulihan otomatis tetap berjalan seperti 0.5.3.',
+    ],
+  },
+  {
     version: '0.5.3',
     date: '1 Desember 2026',
     title: 'Notifikasi tetap terbaca seharian',
