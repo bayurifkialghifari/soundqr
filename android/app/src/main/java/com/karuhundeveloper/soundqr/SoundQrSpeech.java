@@ -20,11 +20,17 @@ public final class SoundQrSpeech {
     private static final String TAG = "SoundQR";
     private static SoundQrSpeech instance;
 
+    private static final Locale INDONESIAN = new Locale("id", "ID");
+
     private final Context appContext;
     private final TextToSpeech tts;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private volatile boolean ready = false;
     private volatile boolean failed = false;
+    /** The engine accepted Indonesian; false when the data pack is missing. */
+    private volatile boolean languageSupported = false;
+    /** The engine accepted at least the device default language as a fallback. */
+    private volatile boolean fallbackUsable = false;
 
     private String pendingText;
     private double pendingSpeed = 1;
@@ -61,9 +67,14 @@ public final class SoundQrSpeech {
                 return;
             }
 
-            int language = engine.setLanguage(new Locale("id", "ID"));
-            if (language == TextToSpeech.LANG_MISSING_DATA || language == TextToSpeech.LANG_NOT_SUPPORTED) {
-                engine.setLanguage(Locale.getDefault());
+            int language = engine.setLanguage(INDONESIAN);
+            languageSupported = isLanguageUsable(language);
+            if (languageSupported) {
+                fallbackUsable = true;
+            } else {
+                // Some tablets ship without the Indonesian data pack. Keeping
+                // the device default avoids a completely silent announcement.
+                fallbackUsable = isLanguageUsable(engine.setLanguage(Locale.getDefault()));
             }
 
             engine.setAudioAttributes(
@@ -82,6 +93,22 @@ public final class SoundQrSpeech {
 
     public void speak(String text, double speed, double pitch, double volume, int repeat) {
         speak(text, speed, pitch, volume, repeat, false, null, 0.9, null);
+    }
+
+    public boolean isEngineReady() {
+        return ready && !failed;
+    }
+
+    public boolean hasIndonesian() {
+        return languageSupported;
+    }
+
+    private boolean deviceUsable() {
+        return ready && !failed && (languageSupported || fallbackUsable);
+    }
+
+    private static boolean isLanguageUsable(int result) {
+        return result != TextToSpeech.LANG_MISSING_DATA && result != TextToSpeech.LANG_NOT_SUPPORTED;
     }
 
     /** Voices that work offline, newest locale match first. */
@@ -137,7 +164,7 @@ public final class SoundQrSpeech {
 
         try {
             if (voiceName == null) {
-                tts.setLanguage(new Locale("id", "ID"));
+                applyIndonesianOrFallback();
                 return;
             }
             Set<Voice> all = tts.getVoices();
@@ -146,6 +173,8 @@ public final class SoundQrSpeech {
             for (Voice voice : all) {
                 if (voice != null && voiceName.equals(voice.getName())) {
                     tts.setVoice(voice);
+                    languageSupported = true;
+                    fallbackUsable = true;
                     return;
                 }
             }
@@ -156,7 +185,40 @@ public final class SoundQrSpeech {
         }
     }
 
-    public void speak(
+    private void applyIndonesianOrFallback() {
+        int result = tts.setLanguage(INDONESIAN);
+        languageSupported = isLanguageUsable(result);
+        if (languageSupported) {
+            fallbackUsable = true;
+            return;
+        }
+
+        result = tts.setLanguage(Locale.getDefault());
+        fallbackUsable = isLanguageUsable(result);
+        if (!fallbackUsable) {
+            Log.w(TAG, "No usable TTS language on this device");
+        }
+    }
+
+    /**
+     * @return true when something will actually be played. false means this
+     * device has neither a usable device voice nor the neural model.
+     */
+    public boolean speak(
+        String text,
+        double speed,
+        double pitch,
+        double volume,
+        int repeat,
+        boolean chime,
+        String chimePath,
+        double chimeVolume,
+        String voice
+    ) {
+        return startSpeech(text, speed, pitch, volume, repeat, chime, chimePath, chimeVolume, voice);
+    }
+
+    private boolean startSpeech(
         String text,
         double speed,
         double pitch,
@@ -168,20 +230,25 @@ public final class SoundQrSpeech {
         String voice
     ) {
         String clean = text == null ? "" : text.trim();
-        if (clean.isEmpty()) return;
+        if (clean.isEmpty()) return false;
 
-        if (NeuralTts.VOICE.equals(voice)) {
-            NeuralTts neural = NeuralTts.get(appContext);
+        NeuralTts neural = NeuralTts.get(appContext);
+        // Use the neural voice when it was picked, or when the device engine has
+        // no Indonesian voice. The second case is common on tablets that ship
+        // without the Google TTS data pack. While the engine is still starting,
+        // keep the request queued so a working device voice stays first choice.
+        boolean deviceLacksIndonesian = failed || (ready && !languageSupported);
+        if (NeuralTts.VOICE.equals(voice) || (deviceLacksIndonesian && neural.isReady())) {
             if (neural.isReady()) {
                 neural.speak(clean, speed, pitch, volume, repeat, chime, chimePath, chimeVolume);
-                return;
+                return true;
             }
             Log.w(TAG, "Neural voice not downloaded, using device voice");
         }
 
         synchronized (this) {
             if (!ready) {
-                if (failed) return;
+                if (failed) return false;
                 pendingText = clean;
                 pendingSpeed = speed;
                 pendingPitch = pitch;
@@ -191,12 +258,15 @@ public final class SoundQrSpeech {
                 pendingChimePath = chimePath;
                 pendingChimeVolume = chimeVolume;
                 pendingVoice = voice;
-                return;
+                return true;
             }
         }
 
         setVoice(voice);
         doSpeak(clean, speed, pitch, volume, repeat, chime, chimePath, chimeVolume);
+        // A named voice comes from the Indonesian list, so it is usable even
+        // when the language check has not run on this thread yet.
+        return deviceUsable() || voiceName != null;
     }
 
     public void playChime(String path, double volume) {
@@ -228,8 +298,7 @@ public final class SoundQrSpeech {
         String voice = pendingVoice;
         pendingText = null;
         pendingVoice = null;
-        setVoice(voice);
-        doSpeak(text, speed, pitch, volume, repeat, chime, chimePath, chimeVolume);
+        startSpeech(text, speed, pitch, volume, repeat, chime, chimePath, chimeVolume, voice);
     }
 
     private void doSpeak(

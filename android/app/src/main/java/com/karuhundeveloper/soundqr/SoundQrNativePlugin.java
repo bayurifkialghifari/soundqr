@@ -120,6 +120,18 @@ public class SoundQrNativePlugin extends Plugin {
     }
 
     @PluginMethod
+    public void getSpeechStatus(PluginCall call) {
+        SoundQrSpeech speech = SoundQrSpeech.get(getContext());
+        speech.voices(voices -> {
+            JSObject result = new JSObject();
+            result.put("engineReady", speech.isEngineReady());
+            result.put("indonesian", speech.hasIndonesian());
+            result.put("voiceCount", voices.size());
+            call.resolve(result);
+        });
+    }
+
+    @PluginMethod
     public void getVoiceModel(PluginCall call) {
         JSObject result = new JSObject();
         result.put("ready", VoiceModel.isReady(getContext()));
@@ -339,7 +351,7 @@ public class SoundQrNativePlugin extends Plugin {
         double chimeVolume = call.getDouble("chimeVolume", 0.9);
         String voice = call.getString("voice", null);
 
-        SoundQrSpeech.get(getContext()).speak(
+        boolean spoken = SoundQrSpeech.get(getContext()).speak(
             text,
             speed,
             pitch,
@@ -353,6 +365,7 @@ public class SoundQrNativePlugin extends Plugin {
 
         JSObject result = new JSObject();
         result.put("voice", voice == null ? "" : voice);
+        result.put("spoken", spoken);
         call.resolve(result);
     }
 

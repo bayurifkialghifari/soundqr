@@ -167,6 +167,13 @@ export interface VoiceModelStatus {
   progress: number
 }
 
+/** What the device TTS engine can actually do, reported by the native plugin. */
+export interface SpeechStatus {
+  engineReady: boolean
+  indonesian: boolean
+  voiceCount: number
+}
+
 export interface InstalledApp {
   package: string
   label: string

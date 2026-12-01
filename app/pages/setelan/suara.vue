@@ -5,6 +5,7 @@ const {
   voices,
   voicesLoading,
   voiceModel,
+  speech,
   draft,
   speaking,
   init,
@@ -43,6 +44,7 @@ onBeforeUnmount(dispose)
             :voices="voices"
             :loading="voicesLoading"
             :model="voiceModel"
+            :speech="speech"
             @preview="selectVoice"
             @download="downloadVoice"
             @remove="removeVoice"

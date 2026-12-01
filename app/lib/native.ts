@@ -4,6 +4,7 @@ import type {
   DeviceVoice,
   InstalledApp,
   NativeConfig,
+  SpeechStatus,
   SystemStatus,
   VoiceModelStatus,
 } from './types'
@@ -17,6 +18,7 @@ export interface SoundQrNativePlugin {
   listInstalledApps(): Promise<{ apps: InstalledApp[] }>
   getAppIcon(options: { package: string; size?: number }): Promise<{ icon: string | null }>
   listVoices(): Promise<{ voices: DeviceVoice[] }>
+  getSpeechStatus(): Promise<SpeechStatus>
   getVoiceModel(): Promise<VoiceModelStatus>
   downloadVoiceModel(): Promise<{ ready: boolean }>
   deleteVoiceModel(): Promise<void>
@@ -37,7 +39,7 @@ export interface SoundQrNativePlugin {
     chimeEnabled: boolean
     chimePath: string | null
     chimeVolume: number
-  }): Promise<{ voice: string }>
+  }): Promise<{ voice: string; spoken: boolean }>
   playChime(options: { path: string | null; volume: number }): Promise<void>
   pickSoundFile(): Promise<{ path: string; name: string }>
   clearSoundFile(): Promise<void>
@@ -142,6 +144,15 @@ export async function listVoices(): Promise<DeviceVoice[]> {
     return result.voices ?? []
   } catch {
     return []
+  }
+}
+
+export async function getSpeechStatus(): Promise<SpeechStatus> {
+  if (!isAndroid()) return { engineReady: false, indonesian: false, voiceCount: 0 }
+  try {
+    return await SoundQrNative.getSpeechStatus()
+  } catch {
+    return { engineReady: false, indonesian: false, voiceCount: 0 }
   }
 }
 

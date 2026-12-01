@@ -3,13 +3,14 @@ import {
   clearSoundFile,
   deleteVoiceModel,
   downloadVoiceModel,
+  getSpeechStatus,
   getVoiceModel,
   isAndroid,
   listVoices,
   pickSoundFile,
   SoundQrNative,
 } from '~/lib/native'
-import type { DeviceVoice, TtsSettings, VoiceModelStatus } from '~/lib/types'
+import type { DeviceVoice, SpeechStatus, TtsSettings, VoiceModelStatus } from '~/lib/types'
 import { isNeuralVoice, VOICE_CHARACTERS } from '~/lib/tts/voice'
 
 export const VOICE_PRESETS = [
@@ -39,6 +40,7 @@ export function useVoiceSettings() {
   const voices = ref<DeviceVoice[]>([])
   const voicesLoading = ref(false)
   const voiceModel = ref<VoiceModelStatus>({ ready: false, downloading: false, progress: 0 })
+  const speech = ref<SpeechStatus>({ engineReady: false, indonesian: false, voiceCount: 0 })
   let modelListener: { remove: () => Promise<void> } | null = null
 
   const draft = reactive({
@@ -83,6 +85,11 @@ export function useVoiceSettings() {
     }
   }
 
+  async function loadSpeechStatus() {
+    if (!isAndroid()) return
+    speech.value = await getSpeechStatus()
+  }
+
   async function loadVoiceModel() {
     if (!isAndroid()) return
     voiceModel.value = await getVoiceModel()
@@ -101,6 +108,7 @@ export function useVoiceSettings() {
 
   function init() {
     void loadVoices()
+    void loadSpeechStatus()
     void loadVoiceModel()
     setTimeout(() => {
       hydrating = false
@@ -234,6 +242,7 @@ export function useVoiceSettings() {
     voices,
     voicesLoading,
     voiceModel,
+    speech,
     draft,
     speaking,
     init,

@@ -2,12 +2,13 @@
 import { Check, Sparkles, Volume2 } from '@lucide/vue'
 import { isAndroid } from '~/lib/native'
 import { NEURAL_VOICE, NEURAL_VOICE_MB, voiceDetail, voiceTitle } from '~/lib/tts/voice'
-import type { DeviceVoice, VoiceModelStatus } from '~/lib/types'
+import type { DeviceVoice, SpeechStatus, VoiceModelStatus } from '~/lib/types'
 
 const props = defineProps<{
   voices: DeviceVoice[]
   loading: boolean
   model: VoiceModelStatus
+  speech: SpeechStatus
 }>()
 
 const voice = defineModel<string | null>('voice', { required: true })
@@ -43,6 +44,16 @@ function pick(name: string | null) {
         <p class="micro-label">Suara pengumuman</p>
         <p class="text-[10.5px] text-muted-foreground">
           {{ loading ? 'Memuat…' : `${options.length} suara offline` }}
+        </p>
+      </div>
+
+      <div
+        v-if="!loading && !model.ready && (!speech.engineReady || !speech.indonesian)"
+        class="border-y border-hairline bg-review-soft px-4 py-2.5"
+      >
+        <p class="text-[11px] leading-4 text-review">
+          Perangkat ini tidak punya suara Indonesia. Unduh suara neural sekali agar
+          pengumuman tetap berbunyi tanpa internet.
         </p>
       </div>
 
@@ -123,7 +134,11 @@ function pick(name: string | null) {
           <span class="min-w-0 flex-1">
             <span class="block text-[13px] font-medium">Bawaan sistem</span>
             <span class="mt-0.5 block text-[11px] leading-4 text-muted-foreground">
-              Suara Indonesia bawaan mesin TTS perangkat.
+              <template v-if="!speech.engineReady">Mesin TTS perangkat tidak tersedia.</template>
+              <template v-else-if="!speech.indonesian">
+                Mesin TTS perangkat tidak punya suara Indonesia.
+              </template>
+              <template v-else>Suara Indonesia bawaan mesin TTS perangkat.</template>
             </span>
           </span>
           <span

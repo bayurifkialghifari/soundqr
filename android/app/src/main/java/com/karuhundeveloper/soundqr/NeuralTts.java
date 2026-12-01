@@ -183,10 +183,17 @@ public final class NeuralTts {
         // Join repeats with a short gap so one track can be drained cleanly.
         int gap = total > 1 ? Math.round(rate * 0.22f) : 0;
         int frames = samples.length * total + gap * (total - 1);
-        float[] pcm = new float[frames];
+
+        // PCM 16-bit is accepted by every device. Some tablets reject the
+        // float track that older builds used, which made the neural voice
+        // completely silent there.
+        short[] pcm = new short[frames];
         int cursor = 0;
         for (int round = 0; round < total; round += 1) {
-            System.arraycopy(samples, 0, pcm, cursor, samples.length);
+            for (int index = 0; index < samples.length; index += 1) {
+                float sample = Math.max(-1f, Math.min(1f, samples[index]));
+                pcm[cursor + index] = (short) (sample * Short.MAX_VALUE);
+            }
             cursor += samples.length + gap;
         }
 
@@ -195,10 +202,10 @@ public final class NeuralTts {
         int minBuffer = AudioTrack.getMinBufferSize(
             rate,
             AudioFormat.CHANNEL_OUT_MONO,
-            AudioFormat.ENCODING_PCM_FLOAT
+            AudioFormat.ENCODING_PCM_16BIT
         );
-        if (minBuffer <= 0) minBuffer = rate * 4;
-        int bufferBytes = Math.max(minBuffer, rate * 4);
+        if (minBuffer <= 0) minBuffer = rate * 2;
+        int bufferBytes = Math.max(minBuffer, rate * 2);
 
         AudioTrack player = new AudioTrack.Builder()
             .setAudioAttributes(
@@ -209,7 +216,7 @@ public final class NeuralTts {
             )
             .setAudioFormat(
                 new AudioFormat.Builder()
-                    .setEncoding(AudioFormat.ENCODING_PCM_FLOAT)
+                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
                     .setSampleRate(rate)
                     .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
                     .build()
@@ -230,7 +237,7 @@ public final class NeuralTts {
             player.setVolume(level);
 
             // Fill the buffer before play() so the first syllable is not dropped.
-            int prefill = Math.min(pcm.length, Math.max(rate / 2, minBuffer / 4));
+            int prefill = Math.min(pcm.length, Math.max(rate / 2, minBuffer / 2));
             int written = player.write(pcm, 0, prefill, AudioTrack.WRITE_BLOCKING);
             if (written < 0) return;
 

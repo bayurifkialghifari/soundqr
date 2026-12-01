@@ -125,7 +125,7 @@ async function speakText(text: string, override?: Partial<TtsSettings>): Promise
   speaking.value = true
   try {
     if (isAndroid()) {
-      await SoundQrNative.speak({
+      const result = await SoundQrNative.speak({
         text: clean,
         speed: tts.speed,
         pitch: tts.pitch,
@@ -136,6 +136,11 @@ async function speakText(text: string, override?: Partial<TtsSettings>): Promise
         chimePath: tts.chime.path,
         chimeVolume: tts.chime.volume,
       })
+      if (!result.spoken) {
+        toast.error('Suara tidak tersedia', {
+          description: 'Unduh suara neural di Setelan → Suara.',
+        })
+      }
       return
     }
 
