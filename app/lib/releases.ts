@@ -11,6 +11,18 @@ export interface ReleaseNote {
  */
 export const releases: ReleaseNote[] = [
   {
+    version: '0.5.2',
+    date: '1 Desember 2026',
+    title: 'Basis data stabil dan suara cadangan',
+    highlights: [
+      'Aplikasi tidak lagi menampilkan “Basis data gagal dibuka” di sebagian HP.',
+      'Cadangan otomatis Android dimatikan supaya data tidak rusak saat dipulihkan. Ekspor manual di Setelan → Data tetap ada.',
+      'Setelan → Suara memberi tahu bila perangkat tidak punya suara Indonesia.',
+      'Suara neural kini terdengar juga di tablet yang sebelumnya senyap.',
+      'Pratinjau suara menampilkan pesan bila suara tidak bisa diputar, tidak diam saja.',
+    ],
+  },
+  {
     version: '0.5.1',
     date: '28 November 2026',
     title: 'Nama merchant tidak terpotong',
