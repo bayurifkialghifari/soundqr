@@ -8,8 +8,10 @@ import {
   templateToCustomRule,
 } from '~/lib/notif/templates'
 import {
+  isAndroid,
   listInstalledApps,
   openNotificationSettings,
+  rebindListener,
 } from '~/lib/native'
 import type { CustomRule, InstalledApp, NotificationSource } from '~/lib/types'
 
@@ -20,6 +22,7 @@ export function useNotificationSources() {
   const sources = ref<NotificationSource[]>([])
   const apps = ref<InstalledApp[]>([])
   const loading = ref(false)
+  const repairing = ref(false)
   const addOpen = ref(false)
   const editorOpen = ref(false)
   const appSearch = ref('')
@@ -235,6 +238,31 @@ export function useNotificationSources() {
     }
   }
 
+  /** Force the listener to rebind when access is granted but the service died. */
+  async function repairListener() {
+    if (repairing.value) return
+    repairing.value = true
+    try {
+      if (!isAndroid()) {
+        toast.message('Pemulihan hanya tersedia di Android.')
+        return
+      }
+      await rebindListener()
+      await refreshStatus()
+      if (status.value.serviceConnected) {
+        toast.success('Pembacaan notifikasi aktif kembali')
+      } else {
+        toast.error('Belum tersambung', {
+          description: 'Buka Setelan → Akses notifikasi, matikan lalu nyalakan SoundQR.',
+        })
+      }
+    } catch {
+      toast.error('Gagal memulihkan pembacaan notifikasi.')
+    } finally {
+      repairing.value = false
+    }
+  }
+
   return {
     templates: TEMPLATES,
     settings,
@@ -242,6 +270,7 @@ export function useNotificationSources() {
     sources,
     apps,
     loading,
+    repairing,
     addOpen,
     editorOpen,
     appSearch,
@@ -267,5 +296,6 @@ export function useNotificationSources() {
     toggleCapture,
     battery,
     openAccess,
+    repairListener,
   }
 }

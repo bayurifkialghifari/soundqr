@@ -7,6 +7,7 @@ const {
   status,
   sources,
   loading,
+  repairing,
   addOpen,
   editorOpen,
   appSearch,
@@ -32,6 +33,7 @@ const {
   toggleCapture,
   battery,
   openAccess,
+  repairListener,
 } = useNotificationSources()
 
 onMounted(init)
@@ -65,7 +67,13 @@ function setDraftField(key: keyof typeof draft, value: string) {
     <div class="relative -mt-10 px-5 pb-8 md:mt-0 md:px-8">
       <div class="space-y-4 md:grid md:grid-cols-2 md:items-start md:gap-5 md:space-y-0">
         <div class="space-y-4">
-          <SourceAccessPanel :status="status" @access="openAccess" @battery="battery" />
+          <SourceAccessPanel
+            :status="status"
+            :repairing="repairing"
+            @access="openAccess"
+            @battery="battery"
+            @repair="repairListener"
+          />
 
           <SourceList
             :sources="sources"
