@@ -116,6 +116,28 @@ Aturan penting:
   atau `USAGE_MEDIA` agar terdengar.
 - Hindari pengumuman ganda: simpan hash terakhir di memori + cek `dedupeWindowSec`.
 
+## Penjaga listener
+
+Sistem melepas `NotificationListenerService` saat aplikasi di-swipe atau
+didiamkan lama. Di MIUI/ZUI, `NotificationListenerService.requestRebind()` saja
+sering diabaikan, sedangkan mematikan-nyalakan sakelar akses notifikasi di
+Setelan selalu berhasil. `ListenerGuard` meniru cara itu:
+
+- `restart()` → `setComponentEnabledSetting(DISABLED)`, tunggu 250 ms,
+  `ENABLED`, lalu `requestRebind()`. Dibatasi sekali per 20 detik.
+- `ensure()` → hanya bekerja bila izin ada dan `isConnected()` false.
+- `schedule()` → `JobScheduler` periodik 15 menit (`ListenerGuardJob`,
+  `setPersisted(true)`), sehingga listener hidup lagi tanpa membuka aplikasi.
+- `ListenerBootReceiver` memanggil `ensure()` setelah `BOOT_COMPLETED` (tunda
+  8 detik agar tidak berlomba dengan bind sistem) dan `MY_PACKAGE_REPLACED`.
+- `MainActivity.onCreate()` selalu `ensureComponentEnabled()` supaya crash di
+  tengah toggle tidak meninggalkan komponen mati; `onResume()` memanggil
+  `ensure()`.
+- `onListenerDisconnected()` meminta rebind segera.
+
+Listener berjalan di proses aplikasi, jadi pemeriksaan `isConnected()`
+berdasarkan flag statis tetap akurat.
+
 ## Spool
 
 File: `filesDir/soundqr-spool.jsonl`.
@@ -133,10 +155,11 @@ Implementasi `@CapacitorPlugin(name = "SoundQrNative")` dengan method sesuai
 
 - `getStatus` → listener enabled/connected, battery exemption, platform.
 - `openNotificationSettings`, `openAppSettings`.
+- `rebindListener` → toggle komponen lalu tunggu sampai 2,5 detik.
 - `requestBatteryExemption`.
 - `listInstalledApps` → aplikasi yang bisa diluncurkan + ikon base64 (opsional).
 - `syncConfig`, `readSpool`, `clearSpool`.
-- `speak`, `stop`.
+- `speak`, `stop`, `getSpeechStatus`, `getVoiceModel`.
 - `setBrightness`.
 - `getDeviceInfo`.
 
@@ -155,6 +178,8 @@ Default: `TextToSpeech(context, listener)` dengan locale `id-ID`.
   fallback ke sistem. Pemutaran neural memakai PCM 16-bit karena PCM float
   tidak didukung semua tablet.
 - Antrean: hentikan ucapan sebelumnya (`stop()`), lalu `speak()`.
+- Engine dibuat ulang otomatis (`initEngine()`) bila sistem melepasnya atau
+  `speak()` mengembalikan `ERROR`; percobaan dibatasi sekali per 5 detik.
 - Ucapkan `tts_text` yang sudah dirakit JS/native; jangan merakit ulang di native
   dengan aturan berbeda.
 
