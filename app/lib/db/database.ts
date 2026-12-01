@@ -134,6 +134,21 @@ async function seed(connection: SQLiteDBConnection): Promise<void> {
   )
 }
 
+/**
+ * The plugin reports a failed `load()` as "CapacitorSQLitePlugin: <cause>".
+ * That text is opaque to users, so point them at the two things that actually
+ * fix it: a newer build (encryption off) or clearing restored app data.
+ */
+function describeStartupError(error: unknown): Error {
+  const message = error instanceof Error ? error.message : String(error)
+  if (/CapacitorSQLitePlugin|not implemented on android/i.test(message)) {
+    return new Error(
+      'Mesin basis data gagal dimuat di perangkat ini. Pasang versi SoundQR terbaru atau hapus data aplikasi.'
+    )
+  }
+  return error instanceof Error ? error : new Error('Gagal membuka basis data.')
+}
+
 export async function getDatabase(): Promise<SQLiteDBConnection> {
   if (db) return db
   if (initialization) return initialization
@@ -182,7 +197,8 @@ export async function getDatabase(): Promise<SQLiteDBConnection> {
   } catch (error) {
     initialization = null
     db = null
-    throw error
+    sqlite = null
+    throw describeStartupError(error)
   }
 }
 

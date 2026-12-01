@@ -12,6 +12,16 @@ const config: CapacitorConfig = {
     captureInput: false,
     webContentsDebuggingEnabled: false,
   },
+  plugins: {
+    // The app always opens its database with the 'no-encryption' mode. Leaving
+    // the plugin default (true) makes it build an AndroidKeyStore master key and
+    // an EncryptedSharedPreferences file at load time; when that file is restored
+    // from a backup without its keystore key, every SQLite call rejects with the
+    // unhelpful "CapacitorSQLitePlugin: null".
+    CapacitorSQLite: {
+      androidIsEncryption: false,
+    },
+  },
 }
 
 export default config
