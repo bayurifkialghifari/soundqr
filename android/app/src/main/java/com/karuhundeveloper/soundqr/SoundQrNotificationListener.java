@@ -1,7 +1,6 @@
 package com.karuhundeveloper.soundqr;
 
 import android.app.Notification;
-import android.content.ComponentName;
 import android.content.Context;
 import android.os.Bundle;
 import android.service.notification.NotificationListenerService;
@@ -57,12 +56,7 @@ public class SoundQrNotificationListener extends NotificationListenerService {
 
     /** Ask the system to bind the listener again after an OEM kill. */
     public static void rebind(Context context) {
-        try {
-            requestRebind(new ComponentName(context, SoundQrNotificationListener.class));
-            Log.i(TAG, "Requested listener rebind");
-        } catch (Exception error) {
-            Log.w(TAG, "Cannot request listener rebind", error);
-        }
+        ListenerGuard.requestRebind(context);
     }
 
     @Override
@@ -71,6 +65,9 @@ public class SoundQrNotificationListener extends NotificationListenerService {
         connected = true;
         currentConfig();
         Log.i(TAG, "Notification listener connected");
+        // Keep the watchdog job alive even if the app has not been opened since
+        // the last update.
+        ListenerGuard.schedule(this);
         catchUp();
     }
 
@@ -100,6 +97,9 @@ public class SoundQrNotificationListener extends NotificationListenerService {
         connected = false;
         super.onListenerDisconnected();
         Log.i(TAG, "Notification listener disconnected");
+        // The system drops the binding when the app is swiped away or the
+        // process is trimmed; ask for it back immediately.
+        ListenerGuard.requestRebind(this);
     }
 
     @Override

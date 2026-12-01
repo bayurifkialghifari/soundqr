@@ -8,6 +8,28 @@ const props = defineProps<{ status: SystemStatus }>()
 const emit = defineEmits<{ access: []; battery: [] }>()
 
 const battery = computed(() => batteryState(props.status))
+
+const access = computed<{ tone: 'paid' | 'review'; label: string; hint: string; attention: boolean }>(
+  () => {
+    if (!props.status.listenerEnabled) {
+      return {
+        tone: 'review',
+        label: 'Buka',
+        hint: 'Wajib aktif agar notifikasi terbaca',
+        attention: true,
+      }
+    }
+    if (!props.status.serviceConnected) {
+      return {
+        tone: 'review',
+        label: 'Pulihkan',
+        hint: 'Izin aktif, layanan sedang dipulihkan',
+        attention: true,
+      }
+    }
+    return { tone: 'paid', label: 'Aktif', hint: 'Sudah aktif dan terhubung', attention: false }
+  }
+)
 </script>
 
 <template>
@@ -15,24 +37,20 @@ const battery = computed(() => batteryState(props.status))
     <button
       type="button"
       class="flex items-center gap-3 rounded-card px-4 py-3 text-left shadow-card"
-      :class="status.listenerEnabled ? 'bg-surface' : 'bg-review-soft'"
+      :class="access.attention ? 'bg-review-soft' : 'bg-surface'"
       @click="emit('access')"
     >
       <span
         class="grid size-9 shrink-0 place-items-center rounded-xl"
-        :class="status.listenerEnabled ? 'bg-paid-soft text-paid' : 'bg-review-soft text-review'"
+        :class="access.attention ? 'bg-review-soft text-review' : 'bg-paid-soft text-paid'"
       >
         <BellRing class="size-4" />
       </span>
       <span class="min-w-0 flex-1">
         <span class="block text-[12.5px] font-medium">Akses notifikasi Android</span>
-        <span class="mt-0.5 block text-[11px] text-muted-foreground">
-          {{ status.listenerEnabled ? 'Sudah aktif dan terhubung' : 'Wajib aktif agar notifikasi terbaca' }}
-        </span>
+        <span class="mt-0.5 block text-[11px] text-muted-foreground">{{ access.hint }}</span>
       </span>
-      <StatusPill :tone="status.listenerEnabled ? 'paid' : 'review'" dot>
-        {{ status.listenerEnabled ? 'Aktif' : 'Buka' }}
-      </StatusPill>
+      <StatusPill :tone="access.tone" dot>{{ access.label }}</StatusPill>
     </button>
 
     <button

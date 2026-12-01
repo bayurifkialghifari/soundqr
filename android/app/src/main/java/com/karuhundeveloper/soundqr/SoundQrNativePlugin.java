@@ -95,9 +95,27 @@ public class SoundQrNativePlugin extends Plugin {
 
     @PluginMethod
     public void rebindListener(PluginCall call) {
-        SoundQrNotificationListener.rebind(getContext());
+        Context context = getContext();
+        // Toggle the component like the Settings switch does: requestRebind()
+        // alone is ignored by several OEM builds.
+        boolean restarted = ListenerGuard.restart(context);
+        if (!restarted) ListenerGuard.requestRebind(context);
+        resolveListenerState(call, System.currentTimeMillis());
+    }
+
+    /** The rebind is asynchronous, so give the system a moment before answering. */
+    private void resolveListenerState(PluginCall call, long startedAt) {
+        boolean connected = SoundQrNotificationListener.isConnected();
+        if (!connected && System.currentTimeMillis() - startedAt < 2500) {
+            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(
+                () -> resolveListenerState(call, startedAt),
+                250
+            );
+            return;
+        }
+
         JSObject result = new JSObject();
-        result.put("serviceConnected", SoundQrNotificationListener.isConnected());
+        result.put("serviceConnected", connected);
         call.resolve(result);
     }
 

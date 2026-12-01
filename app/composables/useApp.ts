@@ -1,6 +1,6 @@
 import { toast } from 'vue-sonner'
 import { DEFAULT_SETTINGS, countReview, loadSettings, saveSettings as persistSettings, todayStats } from '~/lib/db/repo'
-import { getStatus, syncNativeConfig } from '~/lib/native'
+import { getStatus, rebindListener, syncNativeConfig } from '~/lib/native'
 import type { AppSettings, SystemStatus } from '~/lib/types'
 
 const settings = ref<AppSettings>(structuredClone(DEFAULT_SETTINGS))
@@ -107,6 +107,12 @@ async function boot(): Promise<void> {
       applyTheme(stored.theme)
       await refreshSummary()
       await refreshStatus()
+      // A cold start does not fire appStateChange, so repair a listener that
+      // the system unbound while the app was closed.
+      if (status.value.listenerEnabled && !status.value.serviceConnected) {
+        await rebindListener()
+        await refreshStatus()
+      }
       await pushNativeConfig()
       booted.value = true
     } catch (error) {
