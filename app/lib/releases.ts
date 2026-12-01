@@ -11,6 +11,18 @@ export interface ReleaseNote {
  */
 export const releases: ReleaseNote[] = [
   {
+    version: '0.5.3',
+    date: '1 Desember 2026',
+    title: 'Notifikasi tetap terbaca seharian',
+    highlights: [
+      'Pembacaan notifikasi tidak lagi mati setelah aplikasi ditutup atau didiamkan lama.',
+      'Aplikasi memeriksa sendiri setiap 15 menit dan menyalakan ulang pembacaan bila sistem mematikannya.',
+      'Pembacaan juga dipulihkan otomatis setelah HP di-restart atau aplikasi diperbarui.',
+      'Suara pengumuman ikut dinyalakan ulang bila mesin suara perangkat berhenti.',
+      'Di Setelan → Sumber notifikasi, status "Pulihkan" muncul bila izin aktif tetapi layanannya sedang mati.',
+    ],
+  },
+  {
     version: '0.5.2',
     date: '1 Desember 2026',
     title: 'Basis data stabil dan suara cadangan',

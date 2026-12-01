@@ -3,6 +3,35 @@
 Semua perubahan penting dicatat di sini. Format mengikuti
 [Keep a Changelog](https://keepachangelog.com/id/1.1.0/); versi mengikuti SemVer.
 
+## [0.5.3] - 2026-12-01
+
+### Fixed
+- Pembacaan notifikasi tidak lagi berhenti setelah aplikasi ditutup atau
+  didiamkan lama. Sebelumnya `onListenerDisconnected()` hanya mencatat log,
+  jadi layanan yang dilepas sistem (MIUI, ZUI) tidak pernah dipasang ulang
+  sampai aplikasi dibuka.
+- Mesin TTS perangkat dibuat ulang saat sistem melepasnya. Sebelumnya satu
+  kegagalan init menandai `failed` selamanya dan semua pengumuman senyap
+  sampai aplikasi di-restart.
+- Setelah `TextToSpeech.speak()` mengembalikan `ERROR`, engine dibangun ulang
+  agar pengumuman berikutnya tetap berbunyi.
+
+### Added
+- `ListenerGuard`: toggle komponen listener (disable → enable → `requestRebind`)
+  seperti sakelar akses notifikasi di Setelan. `requestRebind()` saja diabaikan
+  sebagian ROM.
+- `ListenerGuardJob`: watchdog `JobScheduler` tiap 15 menit untuk memasang ulang
+  listener yang mati tanpa perlu membuka aplikasi.
+- `ListenerBootReceiver`: memulihkan listener setelah `BOOT_COMPLETED` dan
+  `MY_PACKAGE_REPLACED`; izin `RECEIVE_BOOT_COMPLETED` ditambahkan.
+- `MainActivity.onResume()` dan boot aplikasi ikut memulihkan listener.
+- `rebindListener()` menunggu sampai 2,5 detik lalu mengembalikan status
+  koneksi yang sebenarnya.
+- Setelan → Sumber notifikasi membedakan "Aktif" dan "Pulihkan".
+
+### Changed
+- Versi aplikasi naik ke 0.5.3 (`versionCode 503`).
+
 ## [0.5.2] - 2026-12-01
 
 ### Fixed
