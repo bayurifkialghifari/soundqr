@@ -3,6 +3,39 @@
 Semua perubahan penting dicatat di sini. Format mengikuti
 [Keep a Changelog](https://keepachangelog.com/id/1.1.0/); versi mengikuti SemVer.
 
+## [0.5.2] - 2026-12-01
+
+### Fixed
+- Basis data tidak lagi gagal dibuka dengan pesan mentah
+  `CapacitorSQLitePlugin: null`. Plugin SQLite tidak dipakai dalam mode
+  terenkripsi (`androidIsEncryption: false`), jadi ia tidak lagi membuat
+  AndroidKeyStore master key dan `EncryptedSharedPreferences` saat dimuat.
+  Berkas prefs yang terpulihkan tanpa kuncinya adalah penyebab error di
+  sebagian perangkat.
+- Pesan kegagalan basis data kini menjelaskan tindakan yang bisa dilakukan,
+  bukan meneruskan teks plugin.
+- Mesin TTS perangkat dilacak statusnya. Bila paket suara Indonesia tidak ada,
+  aplikasi memakai bahasa bawaan perangkat dan tidak lagi diam setelah
+  `setLanguage` gagal.
+- Suara neural otomatis dipakai saat perangkat tidak punya suara Indonesia dan
+  model sudah diunduh.
+- Pemutaran suara neural memakai PCM 16-bit; sebagian tablet menolak PCM float
+  sehingga pengumuman senyap.
+- Pratinjau suara memberi tahu bila tidak ada yang bisa diputar.
+
+### Added
+- `getSpeechStatus()` di plugin `SoundQrNative`: `engineReady`, `indonesian`,
+  dan `voiceCount`.
+- `speak()` mengembalikan `spoken` supaya JS tahu permintaan benar-benar
+  diputar.
+- Peringatan di Setelan → Suara saat perangkat tidak punya mesin TTS atau suara
+  Indonesia.
+
+### Changed
+- `android:allowBackup="false"`. Backup otomatis tidak boleh memulihkan
+  `shared_prefs`, SQLite, dan WAL dalam keadaan tidak konsisten.
+- Versi aplikasi naik ke 0.5.2 (`versionCode 502`).
+
 ## [0.5.1] - 2026-11-28
 
 ### Fixed
