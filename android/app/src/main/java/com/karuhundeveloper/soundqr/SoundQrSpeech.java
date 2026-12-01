@@ -23,7 +23,7 @@ public final class SoundQrSpeech {
     private static final Locale INDONESIAN = new Locale("id", "ID");
 
     private final Context appContext;
-    private final TextToSpeech tts;
+    private TextToSpeech tts;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private volatile boolean ready = false;
     private volatile boolean failed = false;
@@ -31,6 +31,7 @@ public final class SoundQrSpeech {
     private volatile boolean languageSupported = false;
     /** The engine accepted at least the device default language as a fallback. */
     private volatile boolean fallbackUsable = false;
+    private long lastInitAttempt = 0;
 
     private String pendingText;
     private double pendingSpeed = 1;
@@ -56,10 +57,38 @@ public final class SoundQrSpeech {
 
     private SoundQrSpeech(Context context) {
         appContext = context;
+        initEngine();
+    }
+
+    /**
+     * Create the engine, or recreate it after the system released it. A long
+     * idle period or an OEM cleanup can shut the engine down silently, which
+     * used to leave every announcement mute until the app restarted.
+     */
+    private synchronized void initEngine() {
+        long now = System.currentTimeMillis();
+        if (ready && !failed) return;
+        if (now - lastInitAttempt < 5000) return;
+        lastInitAttempt = now;
+
+        failed = false;
+        ready = false;
+        languageSupported = false;
+        fallbackUsable = false;
+
+        TextToSpeech previous = tts;
+        if (previous != null) {
+            try {
+                previous.shutdown();
+            } catch (Exception ignored) {
+                // Engine may already be gone.
+            }
+        }
+
         // The init callback can fire before the final field assignment, so keep
         // the engine in a local holder the callback can read safely.
         TextToSpeech[] holder = new TextToSpeech[1];
-        holder[0] = new TextToSpeech(context, status -> {
+        holder[0] = new TextToSpeech(appContext, status -> {
             TextToSpeech engine = holder[0];
             if (status != TextToSpeech.SUCCESS || engine == null) {
                 failed = true;
@@ -232,6 +261,9 @@ public final class SoundQrSpeech {
         String clean = text == null ? "" : text.trim();
         if (clean.isEmpty()) return false;
 
+        // Rebuild a released engine before deciding the device has no voice.
+        if (failed) initEngine();
+
         NeuralTts neural = NeuralTts.get(appContext);
         // Use the neural voice when it was picked, or when the device engine has
         // no Indonesian voice. The second case is common on tablets that ship
@@ -278,7 +310,7 @@ public final class SoundQrSpeech {
         NeuralTts.get(appContext).stop();
         mainHandler.post(() -> {
             try {
-                tts.stop();
+                if (tts != null) tts.stop();
             } catch (Exception ignored) {
                 // Engine may already be shutting down.
             }
@@ -336,12 +368,19 @@ public final class SoundQrSpeech {
                 int total = Math.max(1, Math.min(5, repeat));
                 long stamp = System.currentTimeMillis();
                 for (int index = 0; index < total; index += 1) {
-                    tts.speak(
+                    int result = tts.speak(
                         text,
                         index == 0 ? TextToSpeech.QUEUE_FLUSH : TextToSpeech.QUEUE_ADD,
                         params,
                         "soundqr-" + stamp + "-" + index
                     );
+                    if (result == TextToSpeech.ERROR) {
+                        // The engine died between the check and the call; build
+                        // a new one so the next announcement still plays.
+                        failed = true;
+                        initEngine();
+                        return;
+                    }
                 }
             } catch (Exception error) {
                 Log.w(TAG, "Failed to speak", error);
