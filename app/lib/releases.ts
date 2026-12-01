@@ -11,6 +11,16 @@ export interface ReleaseNote {
  */
 export const releases: ReleaseNote[] = [
   {
+    version: '0.5.6',
+    date: '1 Desember 2026',
+    title: 'Atur sendiri jendela anti-repost',
+    highlights: [
+      'Pilihan jendela anti-repost kini termasuk Nonaktif, 15 detik, dan 30 detik.',
+      'Pilih Nonaktif bila ingin setiap repost notifikasi tetap dibacakan.',
+      'Pembayaran berulang dengan nominal sama tetap dicatat dan dibacakan semua, apa pun setelannya.',
+    ],
+  },
+  {
     version: '0.5.5',
     date: '1 Desember 2026',
     title: 'Pembayaran dengan nominal sama tidak hilang',

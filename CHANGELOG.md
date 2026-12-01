@@ -3,6 +3,17 @@
 Semua perubahan penting dicatat di sini. Format mengikuti
 [Keep a Changelog](https://keepachangelog.com/id/1.1.0/); versi mengikuti SemVer.
 
+## [0.5.6] - 2026-12-01
+
+### Changed
+- Pilihan **Jendela anti-repost** kini: Nonaktif (0), 15 detik, 30 detik,
+  1 menit, 90 detik, 3 menit, dan 5 menit. Sebelumnya minimal 30 detik.
+- Nilai `0` benar-benar mematikan penekanan repost: `isDuplicate()` langsung
+  mengembalikan `false` dan `SoundQrConfig` tidak lagi memaksa minimum 5 detik.
+- Teks bantuan diperjelas: pembayaran berulang dengan nominal sama selalu
+  dicatat dan dibacakan; jendela hanya meredam repost notifikasi yang persis sama.
+- Versi aplikasi naik ke 0.5.6 (`versionCode 506`).
+
 ## [0.5.5] - 2026-12-01
 
 ### Fixed
