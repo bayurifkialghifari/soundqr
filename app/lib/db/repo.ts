@@ -436,6 +436,29 @@ export async function getTransactionByHash(hash: string): Promise<Transaction | 
   return rows[0] ? mapTransaction(rows[0]) : null
 }
 
+/**
+ * Rows stored before 0.5.5 used a content-only hash. Match the identity of the
+ * same notification (package, amount, text, key, post time) so a replay after
+ * an update does not add a duplicate entry.
+ */
+export async function findSameNotification(
+  packageName: string,
+  amount: number,
+  rawText: string,
+  notificationKey: string | null,
+  postedAt: number
+): Promise<Transaction | null> {
+  const rows = await query<TransactionRow>(
+    `SELECT * FROM transactions
+      WHERE source_package = ? AND amount = ? AND raw_text = ?
+        AND IFNULL(notification_key, '') = IFNULL(?, '')
+        AND ABS(posted_at - ?) <= 3000
+      LIMIT 1`,
+    [packageName, amount, rawText, notificationKey, postedAt]
+  )
+  return rows[0] ? mapTransaction(rows[0]) : null
+}
+
 export async function getTransaction(id: string): Promise<Transaction | null> {
   const rows = await query<TransactionRow>('SELECT * FROM transactions WHERE id = ?', [id])
   return rows[0] ? mapTransaction(rows[0]) : null

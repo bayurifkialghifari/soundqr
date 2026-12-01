@@ -19,6 +19,20 @@ export function fnv1a(value: string): string {
   return (hash >>> 0).toString(16).padStart(8, '0')
 }
 
-export function dedupeHash(packageName: string, amount: number, text: string): string {
-  return fnv1a(`${packageName}|${amount}|${normalizeForMatch(text)}`)
+/**
+ * Identity of one notification. Two payments with the same amount and text are
+ * still two different notifications, so the notification key and post time are
+ * part of the hash. A re-delivered or replayed notification keeps the same
+ * hash and is not counted twice.
+ */
+export function eventHash(
+  packageName: string,
+  amount: number,
+  text: string,
+  notificationKey: string | null | undefined,
+  postedAt: number
+): string {
+  const key = notificationKey ?? ''
+  const seconds = Number.isFinite(postedAt) ? Math.floor(postedAt / 1000) : 0
+  return fnv1a(`${packageName}|${amount}|${normalizeForMatch(text)}|${key}|${seconds}`)
 }

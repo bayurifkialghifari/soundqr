@@ -205,8 +205,19 @@ public class SoundQrNotificationListener extends NotificationListenerService {
         String decision = NotificationParser.shouldAnnounce(parsed, snapshot.sensitivity, snapshot.reviewLowConfidence);
         if ("ignore".equals(decision) && !capture) return;
 
-        String hash = dedupeHash(packageName, parsed.amount, parsed.text);
-        if (isDuplicate(hash, snapshot.dedupeWindowSec)) return;
+        // Identify one notification, not one amount. A merchant can receive the
+        // same nominal several times in a row; each call carries its own key and
+        // post time, so each one is a real payment. Only a re-delivery of the
+        // very same notification is treated as a duplicate.
+        String identity = identityHash(
+            packageName,
+            parsed.amount,
+            parsed.text,
+            sbn.getKey(),
+            postedAt
+        );
+        boolean duplicate = isDuplicate(identity, snapshot.dedupeWindowSec);
+        if (duplicate) Log.i(TAG, "Duplicate notification, recorded without sound");
 
         String status = "announce".equals(decision) ? "announced" : "review";
         if ("ignore".equals(decision)) status = "ignored";
@@ -220,7 +231,7 @@ public class SoundQrNotificationListener extends NotificationListenerService {
         );
 
         Long spokenAt = null;
-        if ("announced".equals(status) && !catchUp) {
+        if ("announced".equals(status) && !catchUp && !duplicate) {
             SoundQrSpeech.get(this).speak(
                 ttsText,
                 snapshot.tts.speed,
@@ -286,7 +297,7 @@ public class SoundQrNotificationListener extends NotificationListenerService {
             event.put("captured_at", capturedAt);
             event.put("spoken_at", spokenAt == null ? JSONObject.NULL : spokenAt);
             event.put("tts_text", ttsText == null ? JSONObject.NULL : ttsText);
-            event.put("dedupe_hash", dedupeHash(packageName, amount, rawText));
+            event.put("dedupe_hash", identityHash(packageName, amount, rawText, notificationKey, postedAt));
 
             SoundQrSpool.append(this, event);
         } catch (Exception error) {
@@ -313,9 +324,21 @@ public class SoundQrNotificationListener extends NotificationListenerService {
         }
     }
 
-    /** FNV-1a 32-bit over UTF-16 chars, matching fnv1a() in app/lib/notif/hash.ts. */
-    private static String dedupeHash(String packageName, long amount, String text) {
-        String value = packageName + "|" + amount + "|" + NotificationParser.normalizeForMatch(text);
+    /**
+     * FNV-1a 32-bit over UTF-16 chars, matching eventHash() in
+     * app/lib/notif/hash.ts. The key and post time make every notification
+     * unique, so repeated payments with the same nominal are all recorded.
+     */
+    private static String identityHash(
+        String packageName,
+        long amount,
+        String text,
+        String notificationKey,
+        long postedAt
+    ) {
+        String value = packageName + "|" + amount + "|" + NotificationParser.normalizeForMatch(text)
+            + "|" + (notificationKey == null ? "" : notificationKey)
+            + "|" + (postedAt / 1000L);
         int hash = 0x811c9dc5;
         for (int index = 0; index < value.length(); index += 1) {
             hash ^= value.charAt(index);

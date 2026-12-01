@@ -1,5 +1,6 @@
 import { withTransaction } from './db/database'
 import {
+  findSameNotification,
   getPendingChargeByAmount,
   getSource,
   getTransactionByHash,
@@ -7,7 +8,7 @@ import {
   loadSettings,
   mapTransaction,
 } from './db/repo'
-import { dedupeHash } from './notif/hash'
+import { eventHash } from './notif/hash'
 import { autoAnnounceThreshold, parseNotification, shouldAnnounce } from './notif/parser'
 import { getGenericTemplate, findTemplateForPackage } from './notif/templates'
 import { buildSpeechText } from './tts/terbilang'
@@ -132,8 +133,16 @@ export async function ingestNotification(
     }
   }
 
-  const bucket = Math.floor(capturedAt / Math.max(settings.dedupeWindowSec, 5) / 1000)
-  const hash = dedupeHash(packageName, parsed.amount, `${parsed.text}|${bucket}`)
+  // The hash covers the notification identity, not a time bucket: two real
+  // payments of the same amount must both be stored, while a replay of the
+  // same notification is still recognised.
+  const hash = eventHash(
+    packageName,
+    parsed.amount,
+    parsed.text,
+    payload.notification_key ?? input.notificationKey,
+    postedAt
+  )
   const existing = await getTransactionByHash(hash)
 
   if (existing) {
@@ -261,7 +270,18 @@ export async function ingestNativeEvent(event: NativeEvent): Promise<IngestResul
     }
   }
 
-  const existing = await getTransactionByHash(event.dedupe_hash)
+  let existing = await getTransactionByHash(event.dedupe_hash)
+  if (!existing) {
+    // Older releases hashed only package + amount + text, so a notification
+    // replayed after the update can still be recognised by its identity.
+    existing = await findSameNotification(
+      event.package,
+      event.amount,
+      event.raw_text,
+      event.notification_key ?? null,
+      event.posted_at
+    )
+  }
   if (existing) {
     return {
       stored: false,

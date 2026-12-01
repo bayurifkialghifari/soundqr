@@ -45,13 +45,16 @@ const emit = defineEmits<{
 
     <div class="flex items-center gap-3 px-4 py-3">
       <div class="min-w-0 flex-1">
-        <p class="text-[12.5px] font-medium">Jendela anti-duplikat</p>
-        <p class="mt-0.5 text-[11px] text-muted-foreground">Notifikasi serupa dalam waktu ini diabaikan.</p>
+        <p class="text-[12.5px] font-medium">Jendela anti-repost</p>
+        <p class="mt-0.5 text-[11px] text-muted-foreground">
+          Repost notifikasi yang persis sama diabaikan dalam waktu ini. Pembayaran
+          berulang dengan nominal sama tetap dicatat.
+        </p>
       </div>
       <select
         :value="settings.dedupeWindowSec"
         class="h-9 rounded-md border border-hairline bg-surface px-2 text-[12px]"
-        aria-label="Jendela anti-duplikat"
+        aria-label="Jendela anti-repost"
         @change="emit('dedupe', Number(($event.target as HTMLSelectElement).value))"
       >
         <option :value="30">30 detik</option>
