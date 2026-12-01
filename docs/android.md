@@ -60,6 +60,22 @@ Untuk CI, simpan isi keystore sebagai secret base64 lalu tulis ulang
 Catatan: kunci debug dan kunci rilis berbeda, jadi APK rilis tidak bisa dipasang
 menimpa APK debug. Pilih satu jalur pemasangan sejak awal.
 
+## Basis data
+
+- `capacitor.config.ts` wajib memuat
+  `plugins.CapacitorSQLite.androidIsEncryption: false`.
+  Default plugin adalah `true`: saat load ia membuat master key AndroidKeyStore
+  dan `EncryptedSharedPreferences`. Kalau file prefs itu dipulihkan dari backup
+  tanpa kunci keystore, semua panggilan SQLite ditolak dengan pesan
+  `CapacitorSQLitePlugin: null` dan aplikasi menampilkan "Basis data gagal
+  dibuka". Aplikasi selalu membuka koneksi dengan mode `no-encryption`, jadi
+  jalur enkripsi plugin tidak dibutuhkan.
+- `android:allowBackup="false"`. Backup otomatis tidak boleh memulihkan
+  `shared_prefs` atau SQLite + WAL; pengguna memakai ekspor JSON/CSV di
+  Setelan → Data.
+- Pengguna lama yang terkena error di atas: hapus data aplikasi (riwayat memang
+  belum bisa dibaca) atau pasang build 0.5.2+.
+
 ## Izin
 
 | Izin | Alasan |
@@ -73,6 +89,14 @@ menimpa APK debug. Pilih satu jalur pemasangan sejak awal.
 
 Akses notifikasi tidak bisa diminta lewat runtime permission biasa. Buka
 `Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS` dan arahkan pengguna.
+
+Android 13+ menyembunyikan toggle itu untuk APK sideload sampai "setelan
+terbatas" diizinkan: Setelan → Aplikasi → SoundQR → ⋮ → Izinkan setelan
+terbatas. Tanpa UI, aktifkan langsung lewat adb/Shizuku:
+
+```bash
+adb shell cmd notification allow_listener com.karuhundeveloper.soundqr/com.karuhundeveloper.soundqr.SoundQrNotificationListener
+```
 
 ## Layanan notifikasi
 
@@ -123,8 +147,13 @@ dikembalikan sebagai error yang ditangkap helper di `native.ts`.
 
 Default: `TextToSpeech(context, listener)` dengan locale `id-ID`.
 
+- `getSpeechStatus()` melaporkan `engineReady`, `indonesian`, dan `voiceCount`.
+  Tablet tanpa paket suara Indonesia (mis. Lenovo TB320FC) memakai
+  `Locale.getDefault()` sebagai fallback, dan otomatis memakai model neural
+  bila sudah diunduh.
 - Jika `engine = "piper"` dan model tersedia → pakai sherpa-onnx; jika tidak,
-  fallback ke sistem.
+  fallback ke sistem. Pemutaran neural memakai PCM 16-bit karena PCM float
+  tidak didukung semua tablet.
 - Antrean: hentikan ucapan sebelumnya (`stop()`), lalu `speak()`.
 - Ucapkan `tts_text` yang sudah dirakit JS/native; jangan merakit ulang di native
   dengan aturan berbeda.
