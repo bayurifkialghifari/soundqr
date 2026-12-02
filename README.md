@@ -5,6 +5,15 @@ aplikasi pembayaran (DANA, GoPay, ShopeePay, bank, dan lainnya), mengumumkan nom
 yang masuk lewat suara, dan menyimpan riwayat transaksi — semuanya di perangkat,
 tanpa internet.
 
+## ❤️ Dukung Project Ini
+
+Jika project ini bermanfaat, dukung pengembangan lebih lanjut:
+
+Saweria: [https://saweria.co/warukunai](https://saweria.co/warukunai)
+Clicky: [https://clicky.id/karuhun-developer/soundqr](https://clicky.id/karuhun-developer/soundqr)
+
+Mau custom project? Hubungi [Telegram](https://t.me/bayurifkialgh).
+
 ## Kenapa
 
 Merchant yang memakai QRIS sering harus mengecek ponsel setiap kali ada pembayaran.
