@@ -9,7 +9,7 @@ tanpa internet.
 
 Jika project ini bermanfaat, dukung pengembangan lebih lanjut:
 
-Saweria: [https://saweria.co/warukunai](https://saweria.co/warukunai)
+Saweria: [https://saweria.co/warukunai](https://saweria.co/warukunai) <br>
 Clicky: [https://clicky.id/karuhun-developer/soundqr](https://clicky.id/karuhun-developer/soundqr)
 
 Mau custom project? Hubungi [Telegram](https://t.me/bayurifkialgh).
